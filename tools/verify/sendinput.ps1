@@ -39,6 +39,8 @@ public static class Si {
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hh, bool r);
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr pid);
+  [DllImport("user32.dll", EntryPoint = "GetWindowThreadProcessId")] public static extern uint GetWindowPid(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
   [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
   [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint a, uint b, bool on);
   [DllImport("user32.dll")] public static extern uint MapVirtualKeyW(uint code, uint type);
@@ -57,6 +59,14 @@ public static class Si {
   }
   [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
   public static bool CursorAt(int x, int y) { POINT p; return GetCursorPos(out p) && p.x == x && p.y == y; }
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassNameW(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowTextW(IntPtr h, StringBuilder s, int n);
+  /// 报错时说清楚那是个什么窗口：类名、标题、进程号
+  public static string Describe(IntPtr h) {
+    var c = new StringBuilder(128); var t = new StringBuilder(128); uint pid;
+    GetClassNameW(h, c, 128); GetWindowTextW(h, t, 128); GetWindowPid(h, out pid);
+    return h + " [" + c + "] \"" + t + "\" pid " + pid;
+  }
   public static IntPtr At(int x, int y) { return GetAncestor(WindowFromPoint(new POINT { x = x, y = y }), 2); }
   public static IntPtr Fg() { return GetAncestor(GetForegroundWindow(), 2); }
   public static void Key(ushort vk, bool up) {
@@ -79,6 +89,11 @@ public static class Si {
   public static int TextLength(IntPtr h) {
     var edit = FindWindowExW(h, IntPtr.Zero, "Edit", null);
     if (edit == IntPtr.Zero) edit = FindWindowExW(h, IntPtr.Zero, "RichEditD2DPT", null);
+    if (edit == IntPtr.Zero) {
+      // 新版记事本（11.25 以后）：编辑框套在 NotepadTextBox 里面
+      var box = FindWindowExW(h, IntPtr.Zero, "NotepadTextBox", null);
+      if (box != IntPtr.Zero) edit = FindWindowExW(box, IntPtr.Zero, "RichEditD2DPT", null);
+    }
     return edit == IntPtr.Zero ? -1 : (int)SendMessageW(edit, 0x000E, IntPtr.Zero, IntPtr.Zero); // WM_GETTEXTLENGTH
   }
 }
@@ -87,9 +102,15 @@ public static class Si {
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 
 function Reply($o) { [Console]::Out.WriteLine(($o | ConvertTo-Json -Compress)); [Console]::Out.Flush() }
+function NotepadWindows {
+  $list = @(); $h = [IntPtr]::Zero
+  while (($h = [Si]::FindWindowExW([IntPtr]::Zero, $h, 'Notepad', [NullString]::Value)) -ne [IntPtr]::Zero) { if ([Si]::IsWindowVisible($h)) { $list += $h } }
+  return $list
+}
+$script:np = $null
 function Guard([IntPtr]$h) { if ([Si]::Fg() -ne $h) { throw "前台不是指定窗口（前台 $([Si]::Fg())，要求 $h），停止发键" } }
 function Untouched($x, $y) { if (-not [Si]::CursorAt($x, $y)) { throw "指针不在 ($x, $y)：有人在动鼠标，停止（测试环境被打扰，不算结果）" } }
-function GuardAt([IntPtr]$h, $x, $y) { if ([Si]::At($x, $y) -ne $h) { throw "($x, $y) 上不是指定窗口（是 $([Si]::At($x, $y))，要求 $h），停止点击" } }
+function GuardAt([IntPtr]$h, $x, $y) { if ([Si]::At($x, $y) -ne $h) { throw "($x, $y) 上不是指定窗口（是 $([Si]::Describe([Si]::At($x, $y)))，要求 $h），停止点击" } }
 $VK_1 = 0x31; $VK_SHIFT = 0x10  # 数字 1：中文输入法不拦（不在组字时直接上屏），字母会进拼音组字
 $down = @{ left = 0x2; middle = 0x20 }; $up = @{ left = 0x4; middle = 0x40 }
 
@@ -98,11 +119,33 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
   try {
     switch ($a[0]) {
       'notepad' {
+        # 新版记事本（Windows 11 商店版）启动的那个进程自己不出窗口，窗口开在另一个记事本进程里（已经开着记事本时就并进那个进程）。
+        # 所以不认启动的进程，认"新冒出来的记事本窗口"；窗口所在的进程如果启动前就在（用户自己开着记事本），收尾时只关这一个窗口，不结束进程。
+        $before = @(NotepadWindows)
+        $hadPids = @(Get-Process Notepad -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
         $p = Start-Process (Join-Path $env:windir 'system32\notepad.exe') -PassThru
-        for ($i = 0; $i -lt 100 -and $p.MainWindowHandle -eq 0; $i++) { Start-Sleep -Milliseconds 100; $p.Refresh() }
-        Reply @{ ok = $true; hwnd = [long]$p.MainWindowHandle; pid = $p.Id }
+        $h = [IntPtr]::Zero
+        for ($i = 0; $i -lt 100 -and $h -eq [IntPtr]::Zero; $i++) {
+          Start-Sleep -Milliseconds 100
+          foreach ($w in @(NotepadWindows)) { if ($before -notcontains $w) { $h = [IntPtr]$w; break } }
+        }
+        if ($h -eq [IntPtr]::Zero) { throw '记事本窗口没出来' }
+        $owner = [uint32]0
+        [Si]::GetWindowPid($h, [ref]$owner) | Out-Null
+        $script:np = @{ hwnd = $h; pid = [int]$owner; stub = $p.Id; shared = ($hadPids -contains [int]$owner) }
+        Reply @{ ok = $true; hwnd = [long]$h; pid = [int]$owner }
       }
-      'kill' { Stop-Process -Id ([int]$a[1]) -Force -ErrorAction SilentlyContinue; Reply @{ ok = $true } }
+      'kill' {
+        $id = [int]$a[1]
+        if ($script:np -and $script:np.pid -eq $id) {
+          if ($script:np.shared) { [Si]::SendMessageW($script:np.hwnd, 0x10, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null } # WM_CLOSE：只关这一个窗口
+          else { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
+          if ($script:np.stub -ne $id) { Stop-Process -Id $script:np.stub -Force -ErrorAction SilentlyContinue }
+          $script:np = $null
+        }
+        else { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
+        Reply @{ ok = $true }
+      }
       'fg' { Reply @{ ok = $true; hwnd = [long][Si]::Fg() } }
       'focus' { $ok = [Si]::Focus([IntPtr][long]$a[1]); Start-Sleep -Milliseconds 150; Reply @{ ok = ([Si]::Fg() -eq [IntPtr][long]$a[1]) } }
       'move' { [Si]::MoveWindow([IntPtr][long]$a[1], [int]$a[2], [int]$a[3], [int]$a[4], [int]$a[5], $true) | Out-Null; Reply @{ ok = $true } }
