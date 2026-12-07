@@ -339,9 +339,9 @@ await runBatch({
       const gotCards = await all([A, C, D], `window.__t.cards().some(c => c.id === 'u-B')`, 5000);
       const heads = await Promise.all([A, C, D].map(p => p.T('cards()')));
       const after = await Promise.all([A, C, D].map(p => p.profile().then(x => ({ fish: x.Fish.length, coins: x.Coins, inputs: x.LifetimeInputs }))));
-      // 等卡片消失（4 秒），再让回环服务把 B 发给 A 的最后一条（就是这条收获）重发一次
+      // 等卡片消失（4 秒），再让回环服务把 B 发给 A 的最后一条收获消息（就是这条）重发一次
       await A.waitFor(`window.__t.cards().length === 0`, 6000);
-      const replayed = relay.replay('B', 'A');
+      const replayed = relay.replay('B', 'A', 'C');
       await sleep(1500);
       const again = await A.T('cards()');
       check('B9-31 B 出一条鱼：A、C、D 各出一张"B的新鱼获"卡片，三人的鱼、金币、输入次数都不变；把这条消息重发给 A，不再出卡片',

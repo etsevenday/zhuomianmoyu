@@ -7,7 +7,8 @@ import http from 'node:http';
 export async function startRelay({ port = Number(process.env.RELAY_PORT || 5197), ownerFirst = false } = {}) {
   const users = new Map();   // id → { id, name, playing, res（连着时的 SSE 响应）, lobby }
   const lobbies = new Map(); // id → { id, owner, members: [], data: {}, memberData: {} }
-  const lastMsg = new Map(); // "from→to" → 最后一条消息
+  const lastMsg = new Map(); // "from→to→类别" → 这一类的最后一条消息
+  const kindOf = text => String(text).split('|')[0];
   const log = [];
   let lobbySeq = 0;
 
@@ -65,11 +66,11 @@ export async function startRelay({ port = Number(process.env.RELAY_PORT || 5197)
         for (const m of l.members) if (m !== u.id) push(m, { type: 'memberData', id: u.id, text: c.text });
         return;
       case 'send':
-        lastMsg.set(`${u.id}→${c.to}`, c.text);
+        lastMsg.set(`${u.id}→${c.to}→${kindOf(c.text)}`, c.text);
         return push(c.to, { type: 'message', from: u.id, text: c.text });
       case 'broadcast':
         if (!l) return;
-        for (const m of l.members) if (m !== u.id) { lastMsg.set(`${u.id}→${m}`, c.text); push(m, { type: 'message', from: u.id, text: c.text }); }
+        for (const m of l.members) if (m !== u.id) { lastMsg.set(`${u.id}→${m}→${kindOf(c.text)}`, c.text); push(m, { type: 'message', from: u.id, text: c.text }); }
         return;
       case 'invite':
         if (!l || !users.get(c.to)) return push(u.id, { type: 'inviteFailed', to: c.to });
@@ -140,9 +141,9 @@ export async function startRelay({ port = Number(process.env.RELAY_PORT || 5197)
       pushFriends();
       return true;
     },
-    /** 把 from 发给 to 的最后一条消息原样再送一次。 */
-    replay: (from, to) => {
-      const text = lastMsg.get(`${idOf(from)}→${idOf(to)}`);
+    /** 把 from 发给 to 的最后一条 kind 类消息（第一段，如收获是 C）原样再送一次。成员每 2 秒还会发"还在"，所以要说哪一类。 */
+    replay: (from, to, kind) => {
+      const text = lastMsg.get(`${idOf(from)}→${idOf(to)}→${kind}`);
       if (text) push(idOf(to), { type: 'message', from: idOf(from), text });
       return text ?? null;
     },

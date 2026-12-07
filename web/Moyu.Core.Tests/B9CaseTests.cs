@@ -30,6 +30,8 @@ public partial class B9CaseTests
         public string? NextOwner;
         /// <summary>所有者走了先通知"所有者变了"再通知"离开"。</summary>
         public bool OwnerFirst;
+        /// <summary>断了网的人：发给他的、他发出的都到不了；服务那边还挂着名（Steam 实测约 97 秒后才移出，B10-M7）。</summary>
+        public readonly HashSet<string> Cut = new();
         private readonly Queue<(string To, Action<RoomLink> Do)> _queue = new();
 
         public RoomLink Make(string id, FishingMode mode = FishingMode.Lure, string version = Ver) =>
@@ -82,6 +84,11 @@ public partial class B9CaseTests
         public void Flush(string id)
         {
             var link = Links[id];
+            if (Cut.Contains(id))
+            {
+                link.Out.Clear();
+                return;
+            }
             var cmds = link.Out.ToList();
             link.Out.Clear();
             foreach (var c in cmds)
@@ -123,7 +130,7 @@ public partial class B9CaseTests
             while (_queue.Count > 0)
             {
                 var (to, act) = _queue.Dequeue();
-                if (!Members.Contains(to)) continue;
+                if (!Members.Contains(to) || Cut.Contains(to)) continue;
                 act(Links[to]);
                 Flush(to);
             }
