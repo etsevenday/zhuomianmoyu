@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "document_only": true,
-  "date": "2026-11-18",
-  "rules_version": "room_rules_0.2",
+  "date": "2026-12-07",
+  "rules_version": "room_rules_0.3",
   "scope": {
     "web_mode": "local_simulation",
     "real_web_network": false,
@@ -60,6 +60,16 @@
   "lifecycle": {
     "host_departure": "automatic_host_migration",
     "host_disconnect": "remove_then_migrate",
+    "host_disconnect_confirmation_target_seconds": 8,
+    "disconnect_confirmation_is_not_seat_retention": true,
+    "host_disconnect_migration_timeout_seconds": 120,
+    "host_normal_leave_migration_timeout_seconds": 10,
+    "migration_timer_starts_at": "confirmed_disconnect_or_leave_entering_migration",
+    "migration_wait_can_leave": true,
+    "migration_wait_can_place_or_switch_map": false,
+    "host_disconnect_wait_copy": "TXT-ROOM-029",
+    "host_disconnect_additional_copy": false,
+    "host_disconnect_policy_source": "user_explicit_Q28_A",
     "old_host_return": "ordinary_new_join",
     "migration_retains_map_and_remaining_member_spots": true,
     "migration_adopts_new_host_theme_and_background": true,
@@ -135,7 +145,7 @@
     "simulation_prefix": "SIM",
     "simulation_count": 13,
     "real_pc_prefix": "NET",
-    "real_pc_count": 7,
+    "real_pc_count": 8,
     "simulation_does_not_prove_real_network": true
   }
 }

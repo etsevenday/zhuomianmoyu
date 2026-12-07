@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "document_only": true,
-  "rules_version": "pc_input_0.2",
-  "date": "2026-11-18",
-  "status": "Q23—Q25已答，B5已接入，人工验收见B5用例表",
+  "rules_version": "pc_input_0.3",
+  "date": "2026-12-07",
+  "status": "Q23—Q25已答且B5已接入；Q29后续改为要求支持管理员程序输入、Q30A要求处理解锁前台，待开发评估及复测",
   "platform": "Windows PC",
   "decision_sources": {
-    "source": "Q23系统级计数默认开及手竿规则，Q24总控文案及缩放光标，Q25系统模拟输入与物理输入采用相同资格条件",
+    "source": "Q23系统级计数默认开及手竿规则，Q24总控文案及缩放光标，Q25系统模拟输入口径，Q29用户后续要求支持管理员程序输入取代原B，Q30A先评估解锁前台处理",
     "direct_user_choices": true
   },
   "background_input": {
@@ -45,6 +45,28 @@
     "time_merge_window_ms": 0,
     "extra_rate_cap": null,
     "delayed_old_session_input_counts": false
+  },
+  "administrator_app_input": {
+    "source": "user_Q29_later_requirement_supersedes_B",
+    "desired_support": true,
+    "implementation_verified": false,
+    "current_handoff": "developer_feasibility_test_and_concrete_proposal",
+    "prefer_existing_normal_privilege_capture_when_verified": true,
+    "separate_physical_hyperv_and_sendinput_evidence": true,
+    "sendinput_injection_failure_does_not_prove_listener_failure": true,
+    "whole_game_elevation_or_each_start_uac_approved": false,
+    "new_privilege_user_flow_requires_concrete_user_decision": true,
+    "uac_secure_desktop_and_lock_screen_in_scope": false,
+    "new_fixed_unsupported_copy_adopted": false
+  },
+  "unlock_foreground": {
+    "source": "user_explicit_Q30_A",
+    "developer_reliability_evaluation_required": true,
+    "when_game_became_foreground": "restore_previous_work_window_or_relinquish_game_foreground",
+    "retain_topmost_and_capture_preferences": true,
+    "window_reference_temporary_only": true,
+    "unreliable_solution_must_be_reported": true,
+    "implemented_or_verified": false
   },
   "privacy": {
     "persist_key_names": false,
@@ -94,7 +116,7 @@
   },
   "acceptance": {
     "prefix": "PCI",
-    "count": 13,
+    "count": 15,
     "real_os_external_app_evidence_required": true,
     "browser_or_game_simulation_alone_is_insufficient": true
   }
