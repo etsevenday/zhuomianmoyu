@@ -42,6 +42,8 @@ if (info.test) {
     drag: (dx, dy, release) => ipcRenderer.invoke('pc:test:drag', dx, dy, release),
     release: () => ipcRenderer.invoke('pc:test:release'),
     screenPoint: (x, y) => ipcRenderer.invoke('pc:test:screen-point', x, y),
+    /** 模拟锁屏（true）/ 解锁（false），B12。 */
+    lock: on => ipcRenderer.invoke('pc:test:lock', !!on),
   };
 }
 contextBridge.exposeInMainWorld('moyuPc', api);

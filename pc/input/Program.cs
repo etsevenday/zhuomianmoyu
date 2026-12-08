@@ -8,6 +8,9 @@
 // 口径和网页版 play.js 一致（01 §1、评估请求 §4）。键是否按着只在内存里记到松开为止，只用来去掉自动连发。
 //
 // 用法：MoyuInput <小窗窗口句柄（十进制）>。外壳关掉标准输入（包括外壳退出）时本程序随之退出。
+//
+// 诊断（INPUT-EVAL-002）：只有环境变量 MOYU_INPUT_DIAG=1 时，每秒把各层计数（收到几条 WM_INPUT、读坏几条、自动连发/松开/假键/小窗自己
+// 各滤掉几次、输出几次）和"前台是不是管理员程序"写到标准错误（外壳不读）。只有计数，不记键名、字符、坐标、窗口标题、应用名。
 using System.Runtime.InteropServices;
 
 namespace Moyu.PcInput;
@@ -69,6 +72,7 @@ internal static unsafe class Program
         if (!RegisterRawInputDevices(devices, 2, (uint)sizeof(RAWINPUTDEVICE))) return Fail("RegisterRawInputDevices");
 
         output.WriteLine("ready");
+        if (Diag.On) Diag.Start(hwnd);
         MSG msg;
         while (GetMessageW(&msg, IntPtr.Zero, 0, 0) > 0)
         {
@@ -104,6 +108,7 @@ internal static unsafe class Program
             try { OnInput(lParam); }
             catch { /* 一条读坏了不影响后面的 */ }
         }
+        else if (msg == Diag.WM_TIMER && Diag.On) Diag.Tick();
         return DefWindowProcW(hwnd, msg, wParam, lParam);
     }
 
@@ -114,25 +119,27 @@ internal static unsafe class Program
         uint size = Cap;
         uint header = (uint)sizeof(RAWINPUTHEADER);
         var got = GetRawInputData(raw, RID_INPUT, buf, &size, header);
-        if (got == uint.MaxValue || got < header) return;
+        if (got == uint.MaxValue || got < header) { Diag.C[Diag.ReadFail]++; return; }
         var h = (RAWINPUTHEADER*)buf;
         var data = buf + header;
+        if (Diag.On) Diag.Arrived(h->dwType == RIM_TYPEKEYBOARD, h->hDevice == IntPtr.Zero);
         if (h->dwType == RIM_TYPEKEYBOARD) OnKey(*(RAWKEYBOARD*)data);
         else if (h->dwType == RIM_TYPEMOUSE) OnMouse(*(RAWMOUSE*)data);
     }
 
     static void OnKey(RAWKEYBOARD k)
     {
-        if (k.VKey == 0xFF) return; // 键盘驱动补发的假键（Pause 等的前缀）
+        if (k.VKey == 0xFF) { Diag.C[Diag.KeyFake]++; return; } // 键盘驱动补发的假键（Pause 等的前缀）
         bool e0 = (k.Flags & RI_KEY_E0) != 0;
-        if (e0 && (k.MakeCode == 0x2A || k.MakeCode == 0x36)) return; // NumLock 下按方向键等时补发的假 Shift
+        if (e0 && (k.MakeCode == 0x2A || k.MakeCode == 0x36)) { Diag.C[Diag.KeyFake]++; return; } // NumLock 下按方向键等时补发的假 Shift
         long id = ((long)k.VKey << 16) | k.MakeCode | (e0 ? 0x1000L : 0) | ((k.Flags & RI_KEY_E1) != 0 ? 0x2000L : 0);
         if ((k.Flags & RI_KEY_BREAK) != 0)
         {
             held.Remove(id);
+            Diag.C[Diag.KeyUp]++;
             return;
         }
-        if (!held.Add(id)) return; // 还按着：自动连发
+        if (!held.Add(id)) { Diag.C[Diag.KeyRepeat]++; return; } // 还按着：自动连发
         Emit('k', GetAncestor(GetForegroundWindow(), GA_ROOT) == own);
     }
 
@@ -144,11 +151,15 @@ internal static unsafe class Program
         for (int i = 0; i < Down.Length; i++)
         {
             if ((m.usButtonFlags & Down[i]) != 0)
+            {
                 presses[i] = new Press { X = pos.x, Y = pos.y, Own = IsOwnAt(pos), Limit = Limit(pos) };
+                Diag.C[Diag.MouseDown]++;
+            }
             if ((m.usButtonFlags & Up[i]) != 0 && presses[i] is { } p)
             {
                 presses[i] = null;
                 if (!p.Moved && !Far(p, pos)) Emit('c', p.Own);
+                else Diag.C[Diag.MouseDrag]++;
             }
         }
     }
@@ -174,7 +185,76 @@ internal static unsafe class Program
         return GetDpiForMonitor(mon, 0, out var dpi, out _) == 0 && dpi > 0 ? DRAG_THRESHOLD * dpi / 96.0 : DRAG_THRESHOLD;
     }
 
-    static void Emit(char kind, bool isOwn) => output.WriteLine(isOwn ? $"{kind} 1" : $"{kind} 0");
+    static void Emit(char kind, bool isOwn)
+    {
+        Diag.C[kind == 'k' ? (isOwn ? Diag.KeyOwn : Diag.KeyEmit) : (isOwn ? Diag.ClickOwn : Diag.ClickEmit)]++;
+        output.WriteLine(isOwn ? $"{kind} 1" : $"{kind} 0");
+    }
+
+    // ───── 诊断（INPUT-EVAL-002，MOYU_INPUT_DIAG=1 才输出） ─────
+    // 计数总是在内存里加（几个整数，不影响正常使用），只有开了诊断才定时写到标准错误。
+    // 一行：self=本进程是否管理员 fg=此刻前台是否管理员程序（hi/lo/?=查不到）以及各层计数：
+    //   wk/wm 收到的键盘/鼠标 WM_INPUT 条数，inj 其中设备句柄为 0 的（SendInput 等注入），hiK 收到键盘 WM_INPUT 时前台是管理员程序的条数，
+    //   rf 读坏，up 松开，rep 自动连发，fake 假键，kOwn/kOut 按下被当成小窗自己/输出给外壳，md 鼠标键按下，drag 拖动，cOwn/cOut 点击小窗自己/输出
+    static class Diag
+    {
+        public const uint WM_TIMER = 0x0113;
+        public const int WmKey = 0, WmMouse = 1, Injected = 2, HiKey = 3, ReadFail = 4, KeyUp = 5, KeyRepeat = 6, KeyFake = 7,
+            KeyOwn = 8, KeyEmit = 9, MouseDown = 10, MouseDrag = 11, ClickOwn = 12, ClickEmit = 13;
+        static readonly string[] Names = { "wk", "wm", "inj", "hiK", "rf", "up", "rep", "fake", "kOwn", "kOut", "md", "drag", "cOwn", "cOut" };
+        public static readonly long[] C = new long[Names.Length];
+        public static readonly bool On = Environment.GetEnvironmentVariable("MOYU_INPUT_DIAG") == "1";
+        static string last = "";
+
+        public static void Start(IntPtr hwnd)
+        {
+            SetTimer(hwnd, (UIntPtr)1, 1000, IntPtr.Zero);
+            Console.Error.WriteLine($"diag start self={Elevation(GetCurrentProcessId())}");
+        }
+
+        public static void Arrived(bool keyboard, bool injected)
+        {
+            C[keyboard ? WmKey : WmMouse]++;
+            if (injected) C[Injected]++;
+            if (keyboard && ForegroundElevation() == "hi") C[HiKey]++;
+        }
+
+        public static void Tick()
+        {
+            var parts = new string[Names.Length];
+            for (int i = 0; i < Names.Length; i++) parts[i] = $"{Names[i]}={C[i]}";
+            var line = $"fg={ForegroundElevation()} " + string.Join(' ', parts);
+            if (line == last) return;
+            last = line;
+            Console.Error.WriteLine($"{DateTime.Now:HH:mm:ss} {line}");
+        }
+
+        static string ForegroundElevation()
+        {
+            var fg = GetForegroundWindow();
+            if (fg == IntPtr.Zero) return "none";
+            GetWindowThreadProcessId(fg, out var pid);
+            return Elevation(pid);
+        }
+
+        /// <summary>进程的令牌是否提升：hi / lo，打不开令牌时 ?（只看权限，不取进程名）。</summary>
+        static string Elevation(uint pid)
+        {
+            var p = OpenProcess(0x1000 /* PROCESS_QUERY_LIMITED_INFORMATION */, false, pid);
+            if (p == IntPtr.Zero) return "?";
+            try
+            {
+                if (!OpenProcessToken(p, 0x0008 /* TOKEN_QUERY */, out var token)) return "?";
+                try
+                {
+                    uint elevated, len;
+                    return GetTokenInformation(token, 20 /* TokenElevation */, &elevated, 4, &len) ? (elevated != 0 ? "hi" : "lo") : "?";
+                }
+                finally { CloseHandle(token); }
+            }
+            finally { CloseHandle(p); }
+        }
+    }
 
     // ───── Win32 ─────
 
@@ -231,4 +311,11 @@ internal static unsafe class Program
     [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(POINT pt, uint flags);
     [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(nint value);
     [DllImport("shcore.dll")] static extern int GetDpiForMonitor(IntPtr monitor, int type, out uint dpiX, out uint dpiY);
+    [DllImport("user32.dll")] static extern UIntPtr SetTimer(IntPtr hwnd, UIntPtr id, uint ms, IntPtr proc);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+    [DllImport("kernel32.dll")] static extern uint GetCurrentProcessId();
+    [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+    [DllImport("advapi32.dll")] static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+    [DllImport("advapi32.dll")] static extern bool GetTokenInformation(IntPtr token, int cls, void* info, uint len, uint* retLen);
 }

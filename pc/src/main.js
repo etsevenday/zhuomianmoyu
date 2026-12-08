@@ -1,7 +1,8 @@
 // 桌面摸鱼 PC 外壳：透明无框窗口装网页版的 Blazor 包（界面和 C# 内核与网页同一份）。
 // 外壳管窗口：分区穿透、拖窗、右下角缩放、收起成头像、置顶、跨屏与重启恢复（05 §6.1）、关闭即退出；
 // 以及后台输入（B5）："后台输入"开着时起采集程序（pc/input），把别的程序里的按下、点击一次次转给页面计数；
-// 以及联机（B10）：起 Steam 小程序（pc/steam），在它和页面之间转事件、命令。
+// 以及联机（B10）：起 Steam 小程序（pc/steam），在它和页面之间转事件、命令；
+// 以及锁屏解锁后不让置顶小窗占住前台（B12）。
 // 窗口设置（显示器、相对位置、占屏比例 s）存在数据目录的 window.json，和玩法存档分开。
 //
 // 环境变量：
@@ -17,7 +18,7 @@
 //   MOYU_NET_RETRY_MS  小程序没就绪时多久再试、断了多久重新拉起，默认 3000
 'use strict';
 
-const { app, BrowserWindow, ipcMain, protocol, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, powerMonitor, protocol, screen } = require('electron');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -160,7 +161,10 @@ function resizeEnd(cancel) {
 // ───── 收起、置顶、穿透 ─────
 
 function sync(state) {
-  if (typeof state.topmost === 'boolean' && win.isAlwaysOnTop() !== state.topmost) win.setAlwaysOnTop(state.topmost);
+  if (typeof state.topmost === 'boolean') {
+    topmostWanted = state.topmost;
+    applyTopmost();
+  }
   if (typeof state.collapsed === 'boolean' && state.collapsed !== collapsed) {
     if (state.collapsed) {
       collapsed = true;
@@ -180,6 +184,57 @@ function setIgnore(on) {
   // CDP 的指针事件直接送进页面，不受影响；穿透状态照样按页面要求记着（真实系统穿透见人工用例 B4-M2）
   if (!OS_MOUSE) win.setIgnoreMouseEvents(true);
   else win.setIgnoreMouseEvents(on, { forward: true });
+}
+
+// ───── 锁屏解锁后的前台（B12，PC 输入 v0.1 §4.6，Q30） ─────
+// 置顶开着时锁屏再解锁，Windows 会把前台给置顶窗口（B5-M4 的对照：置顶的换成记事本也一样），小窗就成了前台，之后的按键算管理操作、也进不了原程序。
+// 做法：锁屏时把系统层面的置顶暂时撤掉（玩家的置顶偏好 topmostWanted 不变，页面看到的设置不变），等解锁后 RESTORE_MS 再放回去
+// （setAlwaysOnTop 不激活窗口）。实测光撤置顶不够，Windows 解锁时仍会先把焦点给小窗（B12 开发记录 §1），所以：
+// 解锁后 YIELD_MS 内小窗被设成了前台、而锁屏前小窗不在前台，就让小窗退出前台一次（blur）。blur 把前台交给 z 序里小窗下面
+// 第一个可见窗口；小窗这时已撤置顶、在普通窗口最上层，下面那个就是解锁前最后在用的窗口（它关了就是再下一个）。
+// 只在这一小段时间里管一次；之后玩家自己点小窗、点别的窗口都不再动。不取、不存别的窗口的任何信息（句柄、标题、程序名都不碰）。
+// 后台输入开关、采集进程、计数都不因锁屏改变；锁屏期间本来就收不到输入，不补。
+const RESTORE_MS = 1500;
+const YIELD_MS = 2500;
+let topmostWanted = null;  // 玩家的置顶选择（页面同步来的）；null = 页面还没同步过
+let locked = false;
+let focusAtLock = false;   // 锁屏前小窗是不是前台（是的话解锁后回到小窗是对的，不让）
+let blurredAt = 0;         // 小窗最近一次失去前台的时间：锁屏界面会先抢走前台，再来锁屏事件
+let unlockAt = 0;
+let yielded = false;
+const lockStats = { locks: 0, unlocks: 0, yields: 0 };
+
+function applyTopmost() {
+  if (!win || topmostWanted === null) return;
+  const want = topmostWanted && !locked;
+  if (win.isAlwaysOnTop() !== want) win.setAlwaysOnTop(want);
+}
+
+function onLock() {
+  if (!win || locked) return;
+  locked = true;
+  lockStats.locks++;
+  focusAtLock = win.isFocused() || Date.now() - blurredAt < 1500;
+  yielded = false;
+  applyTopmost();
+}
+
+function onUnlock() {
+  if (!win || !locked) return;
+  locked = false;
+  lockStats.unlocks++;
+  unlockAt = Date.now();
+  yieldFocus();
+  setTimeout(() => { yieldFocus(); if (!locked) applyTopmost(); }, RESTORE_MS);
+  setTimeout(yieldFocus, YIELD_MS);
+}
+
+/** 解锁后不久小窗被系统设成了前台：让出去一次。 */
+function yieldFocus() {
+  if (!win || locked || yielded || focusAtLock || Date.now() - unlockAt > YIELD_MS || !win.isFocused()) return;
+  yielded = true;
+  lockStats.yields++;
+  win.blur();
 }
 
 // ───── 后台输入（B5，PC 输入 v0.1） ─────
@@ -427,6 +482,8 @@ function createWindow() {
   });
   setIgnore(true); // 穿透默认开：留白交给下层，页面按指针下面是不是实体再切
   win.once('ready-to-show', () => (TEST ? win.showInactive() : win.show()));
+  win.on('blur', () => { blurredAt = Date.now(); });
+  win.on('focus', yieldFocus);
   // 系统关窗（Alt+F4、任务栏关闭）也走游戏里的关闭：先存档再退出
   win.on('close', e => {
     if (quitting) return;
@@ -502,8 +559,11 @@ if (!app.requestSingleInstanceLock()) {
         physical: screen.dipToScreenRect(win, win.getBounds()), hwnd: nativeHandle(),
         net: { running: !!net, pid: net?.pid ?? null, hello: !!net?.hello, relay: NET_RELAY ?? null, ...netStats },
         windows: BrowserWindow.getAllWindows().length,
+        lock: { locked, topmostWanted, focusAtLock, yielded, idle: powerMonitor.getSystemIdleState(1), ...lockStats },
       };
     });
+    // 模拟锁屏 / 解锁（和系统事件走同一套）
+    ipcMain.handle('pc:test:lock', (_, on) => (on ? onLock() : onUnlock()));
     // 窗口里一点（页面 CSS 像素）在屏幕上的物理坐标：系统层面的点击要用
     ipcMain.handle('pc:test:screen-point', (_, x, y) => {
       const b = win.getBounds();
@@ -522,6 +582,8 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     serveWeb();
     createWindow();
+    powerMonitor.on('lock-screen', onLock);
+    powerMonitor.on('unlock-screen', onUnlock);
     if (!fakeDisplays) for (const ev of ['display-added', 'display-removed', 'display-metrics-changed']) screen.on(ev, onDisplaysChanged);
   });
   app.on('window-all-closed', () => app.quit());
