@@ -32,6 +32,8 @@ public partial class B9CaseTests
         public bool OwnerFirst;
         /// <summary>断了网的人：发给他的、他发出的都到不了；服务那边还挂着名（Steam 实测约 97 秒后才移出，B10-M7）。</summary>
         public readonly HashSet<string> Cut = new();
+        /// <summary>点对点消息按方向丢（From→To）：房间数据照常送到。模拟"房主只和某一个成员不通"（B11）。</summary>
+        public readonly HashSet<(string From, string To)> Blocked = new();
         private readonly Queue<(string To, Action<RoomLink> Do)> _queue = new();
 
         public RoomLink Make(string id, FishingMode mode = FishingMode.Lure, string version = Ver) =>
@@ -107,13 +109,13 @@ public partial class B9CaseTests
                         break;
                     case LinkOp.Send:
                         Sent.Add((c.Key, id, c.Text));
-                        if (Members.Contains(c.Key)) Queue(c.Key, l => l.Message(id, c.Text));
+                        if (Members.Contains(c.Key) && !Blocked.Contains((id, c.Key))) Queue(c.Key, l => l.Message(id, c.Text));
                         break;
                     case LinkOp.Broadcast:
                         foreach (var m in Others(id))
                         {
                             Sent.Add((m, id, c.Text));
-                            Queue(m, l => l.Message(id, c.Text));
+                            if (!Blocked.Contains((id, m))) Queue(m, l => l.Message(id, c.Text));
                         }
                         break;
                     case LinkOp.Leave:
@@ -465,7 +467,7 @@ public partial class B9CaseTests
         AssertConverged(lobby);
     }
 
-    [Test(Description = "B9-12 迁移超时：9.9 秒还在迁移中，10 秒迁移失败、离开房间")]
+    [Test(Description = "B9-12 迁移超时（房主正常离开）：9.9 秒还在迁移中，10 秒迁移失败、离开房间")]
     public void Migration_times_out()
     {
         var lobby = Four();
@@ -473,7 +475,8 @@ public partial class B9CaseTests
         var c = lobby.Links["c"];
         var room = c.Room!;
         lobby.Members.Remove("a");
-        c.MemberLeft("a", true); // 所有者一直没换过来
+        // 所有者一直没换过来。B11 起 10 秒只用于正常离开，房主断线是 120 秒（Q28，见 B11-05）
+        c.MemberLeft("a", false);
         lobby.Now += RoomLink.MigrationTimeoutMs - 100;
         c.Tick();
         Assert.That(c.Room?.Migrating, Is.True);

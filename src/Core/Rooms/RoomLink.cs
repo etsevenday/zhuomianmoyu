@@ -116,13 +116,18 @@ namespace Moyu.Core.Rooms
     /// </summary>
     public sealed class RoomLink
     {
-        /// <summary>房主离开后多久还没有新房主就算迁移失败（01 §4.4 不能无限停在迁移中）。实测交接约 1.2 秒（NET-EVAL-001 §8）。</summary>
+        /// <summary>房主正常离开后多久还没有新房主就算迁移失败（01 §4.4 不能无限停在迁移中）。实测交接约 1.2 秒（NET-EVAL-001 §8）。</summary>
         public const long MigrationTimeoutMs = 10000;
-        /// <summary>成员每隔多久给房主报一次"还在"（进房前报的是带资料的"我来了"）。</summary>
+        /// <summary>
+        /// 房主断线（本端确认失联，或服务报掉线）时迁移最多等多久，从本端进迁移起算（Q28 选 A，01 §4.4.1）。
+        /// 实测 Steam 要约 89 秒才把断网的房主移出、换房间所有者（B10-M8），只有所有者写得进房间数据，所以得等它。
+        /// </summary>
+        public const long HostLostTimeoutMs = 120000;
+        /// <summary>成员每隔多久给房主报一次"还在"（进房前报的是带资料的"我来了"）；房主同样每隔这么久给成员报一次"房主在"。</summary>
         public const long BeatMs = 2000;
         /// <summary>
-        /// 房主多久没收到某成员的任何消息就确认他断线（Q19 的检测阈值，交开发定）：4 次"还在"都没到，单次丢包不算。
-        /// 实测 Steam 自己要约 97 秒才把断网的人移出房间，而且报的是"离开"（B10-M7），所以不等它。
+        /// 多久没收到对方的任何消息就确认他断线（Q19、Q28 的检测阈值，交开发定）：4 次报到都没到，单次丢包不算。
+        /// 房主这样判成员，成员这样判房主。实测 Steam 自己要约 97 秒才把断网的人移出房间（B10-M7、M8），所以不等它。
         /// </summary>
         public const long SilenceMs = 8000;
 
@@ -140,9 +145,13 @@ namespace Moyu.Core.Rooms
         private int _reqSeq;
         private int _eventSeq;
         private long? _migratingSince;
+        /// <summary>这次迁移最多等多久：房主正常离开 10 秒，断线 120 秒（Q28）。</summary>
+        private long _migrationLimit = MigrationTimeoutMs;
         private long? _lastBeat;
         /// <summary>房主记的：每位成员最后一次有消息的时刻。</summary>
         private readonly Dictionary<string, long> _heard = new Dictionary<string, long>();
+        /// <summary>成员记的：房主最后一次有消息（含房主写的快照）的时刻。</summary>
+        private long _hostHeard;
         private bool _joined;
 
         public string SelfId { get; }
@@ -206,7 +215,10 @@ namespace Moyu.Core.Rooms
             if (IsHost) TryAdd(id);
         }
 
-        /// <summary>有人离开（dropped 为确认断线）：立即从房间移除、释放位置（Q19）；走的是房主就进迁移（Q18）。</summary>
+        /// <summary>
+        /// 有人离开（dropped 为确认断线）：立即从房间移除、释放位置（Q19）；走的是房主就进迁移（Q18），
+        /// 断线等 120 秒、正常离开等 10 秒，从这一刻起算（Q28）。
+        /// </summary>
         public void MemberLeft(string id, bool dropped)
         {
             if (Room == null || id == SelfId) return;
@@ -222,6 +234,7 @@ namespace Moyu.Core.Rooms
             if (wasHost)
             {
                 _migratingSince = _clock();
+                _migrationLimit = dropped ? HostLostTimeoutMs : MigrationTimeoutMs;
                 Note(LinkNoteKind.Migrating, m);
                 return;
             }
@@ -236,7 +249,11 @@ namespace Moyu.Core.Rooms
             CheckTakeOver();
         }
 
-        /// <summary>房间数据里的快照。房主自己不看（它是写的人）；旧代次、同代次旧修订都不认（01 §6）。</summary>
+        /// <summary>
+        /// 房间数据里的快照。房主自己不看（它是写的人）；旧代次、同代次旧修订都不认（01 §6）。
+        /// 迁移中同代次的新快照只可能是旧房主写的（服务那边他还是所有者）：还带着本人就不认，不让已移除的旧房主回来当房主（Q18）；
+        /// 不带本人说明旧房主已把本人当断线移除了，按连接中断处理。
+        /// </summary>
         public void LobbyData(string snapshot)
         {
             if (Room == null || IsHost) return;
@@ -244,6 +261,13 @@ namespace Moyu.Core.Rooms
             if (parsed == null) return;
             var (snap, rev) = parsed.Value;
             if (snap.Epoch < Room.Epoch || snap.Epoch == Room.Epoch && rev <= _rev) return;
+            bool inSnap = snap.Members.Any(e => e.Id == SelfId);
+            if (Room.Migrating && snap.Epoch == Room.Epoch)
+            {
+                if (_joined && !inSnap) SelfDropped();
+                return;
+            }
+            _hostHeard = _clock();
             var before = Room.Members.Select(m => m.Id).ToList();
             var oldHost = Room.HostId;
             bool newEpoch = snap.Epoch > Room.Epoch;
@@ -253,17 +277,14 @@ namespace Moyu.Core.Rooms
             foreach (var m in Room.Members)
                 if (_departed.Remove(m.Id) && !before.Contains(m.Id)) Note(LinkNoteKind.Rejoined, m);
             if (newEpoch && Room.HostId != oldHost) Note(LinkNoteKind.NewHost, Room.Host);
-            bool inRoom = Room.Find(SelfId) != null;
-            if (!_joined && inRoom)
+            if (!_joined && inSnap)
             {
                 _joined = true;
                 Note(LinkNoteKind.Joined);
             }
-            else if (_joined && !inRoom)
+            else if (_joined && !inSnap)
             {
-                Room = null;
-                Out.Add(LinkCommand.Leave());
-                Note(LinkNoteKind.SelfRemoved);
+                SelfDropped();
                 return;
             }
             Note(LinkNoteKind.Changed);
@@ -292,6 +313,7 @@ namespace Moyu.Core.Rooms
         {
             if (Room == null) return;
             if (_heard.ContainsKey(from)) _heard[from] = _clock();
+            if (from == Room.HostId) _hostHeard = _clock(); // 迁移中房主是空：已移除的旧房主的消息不算
             var f = text.Split('|');
             switch (f[0])
             {
@@ -319,7 +341,8 @@ namespace Moyu.Core.Rooms
 
         /// <summary>
         /// 定时调（每秒）：迁移超过时限还没新房主就失败，离开房间（回单机、留重新加入，01 §4.4）；
-        /// 房主把太久没消息的成员按确认断线移除（Q19）；成员给房主报"还在"。
+        /// 房主把太久没消息的成员按确认断线移除（Q19）；已进房的成员太久没房主的消息就确认房主断线、进迁移（Q28）；
+        /// 成员给房主报"还在"，房主给成员报"房主在"。
         /// </summary>
         public void Tick()
         {
@@ -327,19 +350,27 @@ namespace Moyu.Core.Rooms
             long now = _clock();
             if (Room.Migrating)
             {
-                if (_migratingSince == null || now - _migratingSince.Value < MigrationTimeoutMs) return;
+                if (_migratingSince == null || now - _migratingSince.Value < _migrationLimit) return;
                 Room.FailMigration();
                 Room = null;
                 Out.Add(LinkCommand.Leave());
                 Note(LinkNoteKind.MigrationFailed);
                 return;
             }
+            bool host = IsHost;
             // 房主这里 _heard 才有人；成员的是空的
             foreach (var id in _heard.Where(kv => now - kv.Value >= SilenceMs).Select(kv => kv.Key).ToList()) Drop(id);
-            // 房主就是房间所有者（进了房 _owner 一定有）；本人是所有者时没人可报
-            if (_owner == SelfId || _lastBeat != null && now - _lastBeat.Value < BeatMs) return;
+            if (!host && _joined && now - _hostHeard >= SilenceMs)
+            {
+                // 进了房（_joined）镜像里一定有房主：快照都带房主，迁移中走不到这里
+                MemberLeft(Room.HostId!, true);
+                return;
+            }
+            // 房主就是房间所有者（进了房 _owner 一定有）；本人是所有者但还没当上房主时没人可报
+            if (!host && _owner == SelfId || _lastBeat != null && now - _lastBeat.Value < BeatMs) return;
             _lastBeat = now;
-            Send(_owner!, _joined ? "H" : "J|" + RoomWire.Profile(_self));
+            if (host) Broadcast("K");
+            else Send(_owner!, _joined ? "H" : "J|" + RoomWire.Profile(_self));
         }
 
         // ---- 本人的操作 ----
@@ -443,6 +474,14 @@ namespace Moyu.Core.Rooms
             Publish();
         }
 
+        /// <summary>房主的快照里没有本人了：按断线处理，回单机（TXT-ROOM-035）。</summary>
+        private void SelfDropped()
+        {
+            Room = null;
+            Out.Add(LinkCommand.Leave());
+            Note(LinkNoteKind.SelfRemoved);
+        }
+
         private void TryAdd(string id)
         {
             if (Room == null || Room.Find(id) != null || !_profiles.ContainsKey(id)) return;
@@ -458,8 +497,7 @@ namespace Moyu.Core.Rooms
         {
             var name = Room!.Find(id)!.Name; // _heard 里只有在房间里的人
             MemberLeft(id, true);
-            // Stryker disable once String : 广播的 Key 用不上
-            Out.Add(new LinkCommand(LinkOp.Broadcast, "", $"D|{Uri.EscapeDataString(id)}|{Uri.EscapeDataString(name)}"));
+            Broadcast($"D|{Uri.EscapeDataString(id)}|{Uri.EscapeDataString(name)}");
         }
 
         /// <summary>
@@ -552,6 +590,9 @@ namespace Moyu.Core.Rooms
         }
 
         private void Send(string to, string text) => Out.Add(new LinkCommand(LinkOp.Send, to, text));
+
+        // Stryker disable once String : 广播的 Key 用不上
+        private void Broadcast(string text) => Out.Add(new LinkCommand(LinkOp.Broadcast, "", text));
 
         private void Publish()
         {

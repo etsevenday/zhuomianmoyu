@@ -1,7 +1,7 @@
 // B9 本机回环服务：按 Steam 房间的规矩做的假房间服务，让几个网页在一台电脑上联机测协议（NET-EVAL-001 §6 第 2 步）。
 // 规矩照 §8 实测：所有者唯一、所有者走了交给剩下的人、只有所有者写得进房间数据（别人写不报错但不生效）、每人只写自己的成员数据、
 // 消息点对点；4 人上限，满了拒绝。网页带 ?net=<本服务地址>&name=<名字> 连上来：GET /events 收事件（SSE），POST /cmd 发命令。
-// 脚本另有直接控制：accept（代替"在 Steam 里点接受邀请"）、drop（拔网线）、replay（把一条旧消息再发一次）等。零依赖。
+// 脚本另有直接控制：accept（代替"在 Steam 里点接受邀请"）、drop（拔网线）、silence（静默失联）、replay（把一条旧消息再发一次）等。零依赖。
 import http from 'node:http';
 
 export async function startRelay({ port = Number(process.env.RELAY_PORT || 5197), ownerFirst = false } = {}) {
@@ -12,7 +12,8 @@ export async function startRelay({ port = Number(process.env.RELAY_PORT || 5197)
   const log = [];
   let lobbySeq = 0;
 
-  const push = (id, ev) => { const u = users.get(id); if (u?.res) u.res.write(`data: ${JSON.stringify(ev)}\n\n`); };
+  // 静默失联的人（u.mute）：连接不断、房间里还挂着名，但发给他的、他发出的都到不了（B11）
+  const push = (id, ev) => { const u = users.get(id); if (u?.res && !u.mute) u.res.write(`data: ${JSON.stringify(ev)}\n\n`); };
   const friendsOf = id => [...users.values()].filter(u => u.id !== id && (u.res || u.fake)).map(u => ({ id: u.id, name: u.name, playing: u.playing }));
   const pushFriends = () => { for (const u of users.values()) if (u.res) push(u.id, { type: 'friends', list: friendsOf(u.id) }); };
 
@@ -90,6 +91,7 @@ export async function startRelay({ port = Number(process.env.RELAY_PORT || 5197)
       if (old?.res) { const r = old.res; old.res = null; if (old.lobby) leave(old, true); r.end(); }
       const u = old || { id, name, playing: true, lobby: null };
       u.fake = false;
+      u.mute = false;
       users.set(id, u);
       res.writeHead(200, { ...cors, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
       res.write(': hi\n\n');
@@ -113,7 +115,7 @@ export async function startRelay({ port = Number(process.env.RELAY_PORT || 5197)
         try {
           const c = JSON.parse(body);
           const u = users.get(c.user);
-          if (u?.res) command(u, c);
+          if (u?.res && !u.mute) command(u, c);
         } catch { }
       });
       return;
@@ -139,6 +141,16 @@ export async function startRelay({ port = Number(process.env.RELAY_PORT || 5197)
       if (u.lobby) leave(u, true);
       r.destroy();
       pushFriends();
+      return true;
+    },
+    /**
+     * 静默失联（B11）：name 的连接不断、房间里还挂着名（就像断了网、Steam 还没把他移出房间），但发给他的、他发出的都丢掉。
+     * 之后用 drop(name) 代表"Steam 超时把他移出、换房间所有者"；他重新连上来时恢复。
+     */
+    silence: name => {
+      const u = users.get(idOf(name));
+      if (!u?.res) return false;
+      u.mute = true;
       return true;
     },
     /** 把 from 发给 to 的最后一条 kind 类消息（第一段，如收获是 C）原样再送一次。成员每 2 秒还会发"还在"，所以要说哪一类。 */

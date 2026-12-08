@@ -35,7 +35,8 @@ public partial class B9CaseTests
         lobby.Tick();
         foreach (var id in new[] { "b", "c", "d" }) Assert.That(Beats(lobby, id, "a"), Is.EqualTo(1), id);
         Assert.That(lobby.Sent.Where(s => s.Text == "H").Select(s => s.To).Distinct(), Is.EqualTo(new[] { "a" }));
-        Assert.That(lobby.Sent.Where(s => s.From == "a"), Is.Empty, "房主不报");
+        // B11 起房主给成员报"房主在"（K，见 B11-01），但不报"还在"
+        Assert.That(lobby.Sent.Where(s => s.From == "a" && s.Text == "H"), Is.Empty, "房主不报还在");
         lobby.Now += Beat - 1;
         lobby.Tick();
         Assert.That(Beats(lobby, "b", "a"), Is.EqualTo(1), "差 1 毫秒");
