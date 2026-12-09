@@ -59,7 +59,16 @@ const si = sender();
 let np = null, p = null;
 
 // input: null —— 不预写后台输入偏好，用外壳自己的默认（全新安装）
-const launchPc = (userData = tmp, env = {}) => launch({ userData, displays: null, input: null, env: { MOYU_TEST_OS_MOUSE: '1', ...env } });
+// 小窗预先放到左下角（只写 window.json 的相对位置，其余照默认）：默认的右下角是系统通知和安全软件弹窗的位置，
+// 有的弹窗看不见却一直接着那块的点击，系统层面的点击就落不到小窗上。已有 window.json 的目录（重启恢复）不动。
+const launchPc = (userData = tmp, env = {}) => {
+  const f = path.join(userData, 'window.json');
+  if (!fs.existsSync(f)) {
+    fs.mkdirSync(userData, { recursive: true });
+    fs.writeFileSync(f, JSON.stringify({ version: 1, rx: 0, ry: 1 }));
+  }
+  return launch({ userData, displays: null, input: null, env: { MOYU_TEST_OS_MOUSE: '1', ...env } });
+};
 
 async function run() {
   build();
@@ -117,7 +126,12 @@ async function run() {
   np = await si.cmd('notepad');
   const placeNotepad = async () => {
     const w = (await st()).physical;
-    const x = Math.max(0, w.x - 520), y = Math.max(0, w.y - 320);
+    const y = Math.max(0, w.y - 320);
+    if (w.x < 520) { // 小窗贴着屏幕左边：左边没地方，改成往右多出一块
+      await si.cmd(`move ${np.hwnd} ${w.x} ${y} ${w.width + 520} ${w.y + w.height - y}`);
+      return { x: w.x + w.width + 260, y: w.y + Math.round(w.height / 2) };
+    }
+    const x = w.x - 520;
     await si.cmd(`move ${np.hwnd} ${x} ${y} ${w.x + w.width - x} ${w.y + w.height - y}`);
     return { x: x + Math.round((w.x - x) / 2), y: w.y + Math.round(w.height / 2) };
   };
