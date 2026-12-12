@@ -1,0 +1,351 @@
+{
+  "version": "V7.20261212",
+  "roles": [
+    {
+      "id": "F01",
+      "name": "墨豆",
+      "species": "企鹅"
+    },
+    {
+      "id": "F02",
+      "name": "糯耳",
+      "species": "垂耳兔"
+    },
+    {
+      "id": "F03",
+      "name": "圆尾",
+      "species": "水獭"
+    },
+    {
+      "id": "F04",
+      "name": "团爪",
+      "species": "猫咪"
+    },
+    {
+      "id": "F05",
+      "name": "栗团",
+      "species": "小熊猫"
+    },
+    {
+      "id": "F06",
+      "name": "薯伯",
+      "species": "水豚"
+    }
+  ],
+  "statesPerRole": {
+    "F01": 961,
+    "F02": 961,
+    "F03": 961,
+    "F04": 961,
+    "F05": 961,
+    "F06": 961
+  },
+  "replaceF02": {
+    "base": "painted-round/base_base.webp",
+    "pattern": "painted-round/{hat}_{clothes}.webp",
+    "emptySlot": "base",
+    "count": 961
+  },
+  "themes": [
+    {
+      "id": "white-dawn",
+      "label": "麦田晨衣",
+      "tier": "white",
+      "hat": "props/white-dawn-hat-v4.png",
+      "clothes": "props/white-dawn-clothes-v4.png",
+      "rod": "props/white-dawn-rod.png",
+      "rodKind": "traditional",
+      "fx": "none"
+    },
+    {
+      "id": "white-knit",
+      "label": "冬炉夜班",
+      "tier": "white",
+      "hat": "props/white-knit-hat-v4.png",
+      "clothes": "props/white-knit-clothes-v4.png",
+      "rod": "props/white-knit-rod.png",
+      "rodKind": "traditional",
+      "fx": "none"
+    },
+    {
+      "id": "white-ferry",
+      "label": "潮汐渡口",
+      "tier": "white",
+      "hat": "props/white-ferry-hat-v4.png",
+      "clothes": "props/white-ferry-clothes-v4.png",
+      "rod": "props/white-ferry-rod.png",
+      "rodKind": "traditional",
+      "fx": "none"
+    },
+    {
+      "id": "white-market",
+      "label": "砂锅早市",
+      "tier": "white",
+      "hat": "props/white-market-hat-v4.png",
+      "clothes": "props/white-market-clothes-v4.png",
+      "rod": "props/white-market-rod.png",
+      "rodKind": "traditional",
+      "fx": "none"
+    },
+    {
+      "id": "white-birch",
+      "label": "木作小铺",
+      "tier": "white",
+      "hat": "props/white-birch-hat-v4.png",
+      "clothes": "props/white-birch-clothes-v4.png",
+      "rod": "props/white-birch-rod.png",
+      "rodKind": "traditional",
+      "fx": "none"
+    },
+    {
+      "id": "white-linen",
+      "label": "海风洗衣日",
+      "tier": "white",
+      "hat": "props/white-linen-hat-v4.png",
+      "clothes": "props/white-linen-clothes-v4.png",
+      "rod": "props/white-linen-rod.png",
+      "rodKind": "traditional",
+      "fx": "none"
+    },
+    {
+      "id": "green-frog",
+      "label": "荷塘跳水课",
+      "tier": "green",
+      "hat": "props/green-frog-hat-v4.png",
+      "clothes": "props/green-frog-clothes-v4.png",
+      "rod": "props/green-frog-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "none"
+    },
+    {
+      "id": "green-orange",
+      "label": "山麓采果节",
+      "tier": "green",
+      "hat": "props/green-orange-hat-v4.png",
+      "clothes": "props/green-orange-clothes-v4.png",
+      "rod": "props/green-orange-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "none"
+    },
+    {
+      "id": "green-ginkgo",
+      "label": "银杏裁衣铺",
+      "tier": "green",
+      "hat": "props/green-ginkgo-hat-v4.png",
+      "clothes": "props/green-ginkgo-clothes-v4.png",
+      "rod": "props/green-ginkgo-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "none"
+    },
+    {
+      "id": "green-courier",
+      "label": "溪石驿站",
+      "tier": "green",
+      "hat": "props/green-courier-hat-v4.png",
+      "clothes": "props/green-courier-clothes-v4.png",
+      "rod": "props/green-courier-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "none"
+    },
+    {
+      "id": "green-tea",
+      "label": "雨后焙茶间",
+      "tier": "green",
+      "hat": "props/green-tea-hat-v4.png",
+      "clothes": "props/green-tea-clothes-v4.png",
+      "rod": "props/green-tea-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "none"
+    },
+    {
+      "id": "green-heron",
+      "label": "滩涂踏泥队",
+      "tier": "green",
+      "hat": "props/green-heron-hat-v4.png",
+      "clothes": "props/green-heron-clothes-v4.png",
+      "rod": "props/green-heron-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "none"
+    },
+    {
+      "id": "blue-porcelain",
+      "label": "蓝瓷描潮坊",
+      "tier": "blue",
+      "hat": "props/blue-porcelain-hat-v4.png",
+      "clothes": "props/blue-porcelain-clothes-v4.png",
+      "rod": "props/blue-porcelain-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "none"
+    },
+    {
+      "id": "blue-frostwood",
+      "label": "冻木巡河队",
+      "tier": "blue",
+      "hat": "props/blue-frostwood-hat-v4.png",
+      "clothes": "props/blue-frostwood-clothes-v4.png",
+      "rod": "props/blue-frostwood-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "none"
+    },
+    {
+      "id": "blue-swallow",
+      "label": "雨燕通讯社",
+      "tier": "blue",
+      "hat": "props/blue-swallow-hat-v4.png",
+      "clothes": "props/blue-swallow-clothes-v4.png",
+      "rod": "props/blue-swallow-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "none"
+    },
+    {
+      "id": "blue-chart",
+      "label": "礁边测风站",
+      "tier": "blue",
+      "hat": "props/blue-chart-hat-v4.png",
+      "clothes": "props/blue-chart-clothes-v4.png",
+      "rod": "props/blue-chart-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "none"
+    },
+    {
+      "id": "blue-festival",
+      "label": "海祭鼓乐队",
+      "tier": "blue",
+      "hat": "props/blue-festival-hat-v4.png",
+      "clothes": "props/blue-festival-clothes-v4.png",
+      "rod": "props/blue-festival-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "none"
+    },
+    {
+      "id": "blue-glaze",
+      "label": "软糖船厂",
+      "tier": "blue",
+      "hat": "props/blue-glaze-hat-v4.png",
+      "clothes": "props/blue-glaze-clothes-v4.png",
+      "rod": "props/blue-glaze-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "none"
+    },
+    {
+      "id": "purple-kite",
+      "label": "鸢林巡轨人",
+      "tier": "purple",
+      "hat": "props/purple-kite-hat-v4.png",
+      "clothes": "props/purple-kite-clothes-v4.png",
+      "rod": "props/purple-kite-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "lift"
+    },
+    {
+      "id": "purple-moth",
+      "label": "夜蛾观灯所",
+      "tier": "purple",
+      "hat": "props/purple-moth-hat-v4.png",
+      "clothes": "props/purple-moth-clothes-v4.png",
+      "rod": "props/purple-moth-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "lift"
+    },
+    {
+      "id": "purple-ink",
+      "label": "紫电钢工",
+      "tier": "purple",
+      "hat": "props/purple-ink-hat-v4.png",
+      "clothes": "props/purple-ink-clothes-v4.png",
+      "rod": "props/rebar.png",
+      "rodKind": "distinct",
+      "fx": "lift"
+    },
+    {
+      "id": "purple-quartz",
+      "label": "晶洞采样班",
+      "tier": "purple",
+      "hat": "props/purple-quartz-hat-v4.png",
+      "clothes": "props/purple-quartz-clothes-v4.png",
+      "rod": "props/purple-quartz-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "lift"
+    },
+    {
+      "id": "purple-firefly",
+      "label": "萤市守夜摊",
+      "tier": "purple",
+      "hat": "props/purple-firefly-hat-v4.png",
+      "clothes": "props/purple-firefly-clothes-v4.png",
+      "rod": "props/purple-firefly-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "lift"
+    },
+    {
+      "id": "purple-aurora",
+      "label": "极光远足队",
+      "tier": "purple",
+      "hat": "props/purple-aurora-hat-v4.png",
+      "clothes": "props/purple-aurora-clothes-v4.png",
+      "rod": "props/purple-aurora-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "lift"
+    },
+    {
+      "id": "gold-sun",
+      "label": "世界树晨辉",
+      "tier": "gold",
+      "hat": "props/gold-sun-hat-v4.png",
+      "clothes": "props/gold-sun-clothes-v4.png",
+      "rod": "props/world-branch.png",
+      "rodKind": "distinct",
+      "fx": "idle+lift"
+    },
+    {
+      "id": "gold-crane",
+      "label": "鹤庭值日",
+      "tier": "gold",
+      "hat": "props/gold-crane-hat-v4.png",
+      "clothes": "props/gold-crane-clothes-v4.png",
+      "rod": "props/gold-crane-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "idle+lift"
+    },
+    {
+      "id": "gold-whale",
+      "label": "鲸背潜航所",
+      "tier": "gold",
+      "hat": "props/gold-whale-hat-v4.png",
+      "clothes": "props/gold-whale-clothes-v4.png",
+      "rod": "props/gold-whale-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "idle+lift"
+    },
+    {
+      "id": "gold-hour",
+      "label": "缝时修理局",
+      "tier": "gold",
+      "hat": "props/gold-hour-hat-v4.png",
+      "clothes": "props/gold-hour-clothes-v4.png",
+      "rod": "props/gold-hour-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "idle+lift"
+    },
+    {
+      "id": "gold-wish",
+      "label": "柿灯盛礼",
+      "tier": "gold",
+      "hat": "props/gold-wish-hat-v4.png",
+      "clothes": "props/gold-wish-clothes-v4.png",
+      "rod": "props/gold-wish-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "idle+lift"
+    },
+    {
+      "id": "gold-koi",
+      "label": "跃门巡游队",
+      "tier": "gold",
+      "hat": "props/gold-koi-hat-v4.png",
+      "clothes": "props/gold-koi-clothes-v4.png",
+      "rod": "props/gold-koi-rod-v5.png",
+      "rodKind": "distinct",
+      "fx": "idle+lift"
+    }
+  ]
+}
