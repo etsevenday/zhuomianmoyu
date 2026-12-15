@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
-  "rules_version": "web_core_0.2",
+  "rules_version": "web_core_0.3",
   "content_version": "tmp_fish_0.1",
   "price_rule_version": "relative_size_0.1",
-  "date": "2026-11-17",
+  "date": "2026-12-15",
   "document_only": true,
-  "implementation_status": "B1基线346c499已部署，本次Q新裁定及逐字文案待开发接入；仅策划参数，不改源码",
+  "implementation_status": "Q34 设计参数，待开发接入",
   "decision_sources": {
     "direct_user_choices": [
       "节点/归零",
       "输入口径",
       "初始1缸20条/鱼篓无游戏条数上限",
       "各地图各玩法记住次数",
-      "12款重复抽取/返20/四连重复后下抽必新",
+      "Q34 90件单品，金1%、紫5%，其余授权策划分配，重复返20、四连重复后下抽必新",
       "六种临时鱼池",
       "Q8手竿30分钟有效计时/按图保存/无离线补算",
       "Q9未知鱼仅？且无出处",
@@ -367,13 +367,12 @@
     }
   ],
   "gacha": {
-    "pool_id": "web_skin_pool_01",
-    "pool_version": 1,
+    "pool_id": "wardrobe_v11_90",
+    "pool_version": 2,
     "draw_cost": 100,
     "minimum_balance_before_draw": 100,
-    "unlockable_count": 12,
+    "unlockable_count": 90,
     "ordinary_pool_includes_owned": true,
-    "ordinary_weight_each": 1,
     "duplicate_refund": 20,
     "duplicate_streak_initial": 0,
     "pity_when_streak_before_draw_at_least": 4,
@@ -383,142 +382,783 @@
     "all_owned_disables_charging": true,
     "auto_equip": false,
     "atomic_cost_result_refund_and_streak": true,
-    "browse_category_changes_draw_pool": false
+    "browse_category_changes_draw_pool": false,
+    "ordinary_tier_percent": {
+      "white": 44,
+      "green": 30,
+      "blue": 20,
+      "purple": 5,
+      "gold": 1
+    },
+    "ordinary_total_weight": 1800
   },
   "skins": {
+    "free_roles": [
+      {
+        "id": "F01",
+        "name": "墨豆"
+      },
+      {
+        "id": "F02",
+        "name": "糯耳"
+      },
+      {
+        "id": "F03",
+        "name": "圆尾"
+      },
+      {
+        "id": "F04",
+        "name": "团爪"
+      },
+      {
+        "id": "F05",
+        "name": "栗团"
+      },
+      {
+        "id": "F06",
+        "name": "薯伯"
+      }
+    ],
     "default_owned": [
-      "BASE_CHAR",
-      "BASE_ROD",
-      "BASE_GLOVE",
-      "BASE_SCENE"
+      "BASE_HAT",
+      "BASE_CLOTH",
+      "BASE_ROD"
     ],
     "unlockables": [
       {
-        "id": "WEB_CHAR_01",
-        "category": "CHAR",
-        "ordinary_weight": 1,
-        "display_name_status": "本轮定稿，见文案交接03",
-        "display_name": "草帽背带",
-        "description": "戴上草帽，穿好薄荷色背带裤。"
+        "id": "HAT_white-dawn",
+        "category": "HAT",
+        "theme_id": "white-dawn",
+        "tier": "white",
+        "ordinary_weight": 44,
+        "art_name": "麦穗软包巾"
       },
       {
-        "id": "WEB_CHAR_02",
-        "category": "CHAR",
-        "ordinary_weight": 1,
-        "display_name_status": "本轮定稿，见文案交接03",
-        "display_name": "黄雨衣",
-        "description": "柔黄的连帽雨衣，让水边多一点亮色。"
+        "id": "CLOTH_white-dawn",
+        "category": "CLOTH",
+        "theme_id": "white-dawn",
+        "tier": "white",
+        "ordinary_weight": 44,
+        "art_name": "晨耕褶纹罩衫"
       },
       {
-        "id": "WEB_CHAR_03",
-        "category": "CHAR",
-        "ordinary_weight": 1,
-        "display_name_status": "本轮定稿，见文案交接03",
-        "display_name": "条纹领巾",
-        "description": "白蓝条纹上衣，配一条蓝色小领巾。"
-      },
-      {
-        "id": "WEB_ROD_01",
+        "id": "ROD_white-dawn",
         "category": "ROD",
-        "ordinary_weight": 1,
-        "display_name_status": "本轮定稿，见文案交接03",
-        "display_name": "薄荷竿",
-        "description": "薄荷色竿身，搭配奶油色握柄。"
+        "theme_id": "white-dawn",
+        "tier": "white",
+        "ordinary_weight": 44,
+        "art_name": "白桦晨钓竿"
       },
       {
-        "id": "WEB_ROD_02",
+        "id": "HAT_white-knit",
+        "category": "HAT",
+        "theme_id": "white-knit",
+        "tier": "white",
+        "ordinary_weight": 44,
+        "art_name": "炭栗发球帽"
+      },
+      {
+        "id": "CLOTH_white-knit",
+        "category": "CLOTH",
+        "theme_id": "white-knit",
+        "tier": "white",
+        "ordinary_weight": 44,
+        "art_name": "火塘费尔岛毛衫"
+      },
+      {
+        "id": "ROD_white-knit",
         "category": "ROD",
-        "ordinary_weight": 1,
-        "display_name_status": "本轮定稿，见文案交接03",
-        "display_name": "竹节竿",
-        "description": "竹节纹样的竿身，缠着一小段红线。"
+        "theme_id": "white-knit",
+        "tier": "white",
+        "ordinary_weight": 44,
+        "art_name": "烟棕木把竿"
       },
       {
-        "id": "WEB_ROD_03",
+        "id": "HAT_white-ferry",
+        "category": "HAT",
+        "theme_id": "white-ferry",
+        "tier": "white",
+        "ordinary_weight": 44,
+        "art_name": "南风长后檐"
+      },
+      {
+        "id": "CLOTH_white-ferry",
+        "category": "CLOTH",
+        "theme_id": "white-ferry",
+        "tier": "white",
+        "ordinary_weight": 44,
+        "art_name": "渡头油布长衣"
+      },
+      {
+        "id": "ROD_white-ferry",
         "category": "ROD",
-        "ordinary_weight": 1,
-        "display_name_status": "本轮定稿，见文案交接03",
-        "display_name": "金环竿",
-        "description": "深蓝竿身点缀金环，竿尖添上一抹亮色。"
+        "theme_id": "white-ferry",
+        "tier": "white",
+        "ordinary_weight": 44,
+        "art_name": "芦梗轻木竿"
       },
       {
-        "id": "WEB_GLOVE_01",
-        "category": "GLOVE",
-        "ordinary_weight": 1,
-        "display_name_status": "本轮定稿，见文案交接03",
-        "display_name": "黄胶手套",
-        "description": "柔黄的手套，收在奶白色袖口里。"
+        "id": "HAT_white-market",
+        "category": "HAT",
+        "theme_id": "white-market",
+        "tier": "white",
+        "ordinary_weight": 44,
+        "art_name": "砂锅店折厨帽"
       },
       {
-        "id": "WEB_GLOVE_02",
-        "category": "GLOVE",
-        "ordinary_weight": 1,
-        "display_name_status": "本轮定稿，见文案交接03",
-        "display_name": "叶纹手套",
-        "description": "自然绿色的手套，印着几片简洁的叶纹。"
+        "id": "CLOTH_white-market",
+        "category": "CLOTH",
+        "theme_id": "white-market",
+        "tier": "white",
+        "ordinary_weight": 44,
+        "art_name": "豆汤交叉围裙"
       },
       {
-        "id": "WEB_GLOVE_03",
-        "category": "GLOVE",
-        "ordinary_weight": 1,
-        "display_name_status": "本轮定稿，见文案交接03",
-        "display_name": "深蓝手套",
-        "description": "深蓝手套配橙色边线，掌面添上防滑纹样。"
+        "id": "ROD_white-market",
+        "category": "ROD",
+        "theme_id": "white-market",
+        "tier": "white",
+        "ordinary_weight": 44,
+        "art_name": "细麻旧木竿"
       },
       {
-        "id": "WEB_SCENE_01",
-        "category": "SCENE",
-        "ordinary_weight": 1,
-        "display_name_status": "本轮定稿，见文案交接03",
-        "display_name": "暖灯",
-        "description": "水边亮起几盏小灯，添一点暖光。"
+        "id": "HAT_white-birch",
+        "category": "HAT",
+        "theme_id": "white-birch",
+        "tier": "white",
+        "ordinary_weight": 44,
+        "art_name": "刨花护目镜"
       },
       {
-        "id": "WEB_SCENE_02",
-        "category": "SCENE",
-        "ordinary_weight": 1,
-        "display_name_status": "本轮定稿，见文案交接03",
-        "display_name": "细雨",
-        "description": "细细的雨线落下，水面泛起小小涟漪。"
+        "id": "CLOTH_white-birch",
+        "category": "CLOTH",
+        "theme_id": "white-birch",
+        "tier": "white",
+        "ordinary_weight": 44,
+        "art_name": "刨木背带工装"
       },
       {
-        "id": "WEB_SCENE_03",
-        "category": "SCENE",
+        "id": "ROD_white-birch",
+        "category": "ROD",
+        "theme_id": "white-birch",
+        "tier": "white",
+        "ordinary_weight": 44,
+        "art_name": "楔纹练习竿"
+      },
+      {
+        "id": "HAT_white-linen",
+        "category": "HAT",
+        "theme_id": "white-linen",
+        "tier": "white",
+        "ordinary_weight": 44,
+        "art_name": "盐白平顶草帽"
+      },
+      {
+        "id": "CLOTH_white-linen",
+        "category": "CLOTH",
+        "theme_id": "white-linen",
+        "tier": "white",
+        "ordinary_weight": 44,
+        "art_name": "蓝边水手领衫"
+      },
+      {
+        "id": "ROD_white-linen",
+        "category": "ROD",
+        "theme_id": "white-linen",
+        "tier": "white",
+        "ordinary_weight": 44,
+        "art_name": "蒲草细柄竿"
+      },
+      {
+        "id": "HAT_green-frog",
+        "category": "HAT",
+        "theme_id": "green-frog",
+        "tier": "green",
+        "ordinary_weight": 30,
+        "art_name": "蛙眼泳盔"
+      },
+      {
+        "id": "CLOTH_green-frog",
+        "category": "CLOTH",
+        "theme_id": "green-frog",
+        "tier": "green",
+        "ordinary_weight": 30,
+        "art_name": "荷叶侧扣救生衣"
+      },
+      {
+        "id": "ROD_green-frog",
+        "category": "ROD",
+        "theme_id": "green-frog",
+        "tier": "green",
+        "ordinary_weight": 30,
+        "art_name": "莲脉听雨"
+      },
+      {
+        "id": "HAT_green-orange",
+        "category": "HAT",
+        "theme_id": "green-orange",
+        "tier": "green",
+        "ordinary_weight": 30,
+        "art_name": "橘叶斜贝雷"
+      },
+      {
+        "id": "CLOTH_green-orange",
+        "category": "CLOTH",
+        "theme_id": "green-orange",
+        "tier": "green",
+        "ordinary_weight": 30,
+        "art_name": "木柑包裹采果裙"
+      },
+      {
+        "id": "ROD_green-orange",
+        "category": "ROD",
+        "theme_id": "green-orange",
+        "tier": "green",
+        "ordinary_weight": 30,
+        "art_name": "柑枝打潮"
+      },
+      {
+        "id": "HAT_green-ginkgo",
+        "category": "HAT",
+        "theme_id": "green-ginkgo",
+        "tier": "green",
+        "ordinary_weight": 30,
+        "art_name": "卷叶钟形帽"
+      },
+      {
+        "id": "CLOTH_green-ginkgo",
+        "category": "CLOTH",
+        "theme_id": "green-ginkgo",
+        "tier": "green",
+        "ordinary_weight": 30,
+        "art_name": "秋汀大袖短襦"
+      },
+      {
+        "id": "ROD_green-ginkgo",
+        "category": "ROD",
+        "theme_id": "green-ginkgo",
+        "tier": "green",
+        "ordinary_weight": 30,
+        "art_name": "金扇叶骨"
+      },
+      {
+        "id": "HAT_green-courier",
+        "category": "HAT",
+        "theme_id": "green-courier",
+        "tier": "green",
+        "ordinary_weight": 30,
+        "art_name": "蜜苔双翼盔"
+      },
+      {
+        "id": "CLOTH_green-courier",
+        "category": "CLOTH",
+        "theme_id": "green-courier",
+        "tier": "green",
+        "ordinary_weight": 30,
+        "art_name": "水路邮差斜挎袋"
+      },
+      {
+        "id": "ROD_green-courier",
+        "category": "ROD",
+        "theme_id": "green-courier",
+        "tier": "green",
+        "ordinary_weight": 30,
+        "art_name": "河驿折尺"
+      },
+      {
+        "id": "HAT_green-tea",
+        "category": "HAT",
+        "theme_id": "green-tea",
+        "tier": "green",
+        "ordinary_weight": 30,
+        "art_name": "结绳茶布额带"
+      },
+      {
+        "id": "CLOTH_green-tea",
+        "category": "CLOTH",
+        "theme_id": "green-tea",
+        "tier": "green",
+        "ordinary_weight": 30,
+        "art_name": "茶焙斜门窄袖衫"
+      },
+      {
+        "id": "ROD_green-tea",
+        "category": "ROD",
+        "theme_id": "green-tea",
+        "tier": "green",
+        "ordinary_weight": 30,
+        "art_name": "焙茶千丝竹"
+      },
+      {
+        "id": "HAT_green-heron",
+        "category": "HAT",
+        "theme_id": "green-heron",
+        "tier": "green",
+        "ordinary_weight": 30,
+        "art_name": "苇心尖顶箬笠"
+      },
+      {
+        "id": "CLOTH_green-heron",
+        "category": "CLOTH",
+        "theme_id": "green-heron",
+        "tier": "green",
+        "ordinary_weight": 30,
+        "art_name": "盐泥连身涉水裤"
+      },
+      {
+        "id": "ROD_green-heron",
+        "category": "ROD",
+        "theme_id": "green-heron",
+        "tier": "green",
+        "ordinary_weight": 30,
+        "art_name": "滩涂苇笔"
+      },
+      {
+        "id": "HAT_blue-porcelain",
+        "category": "HAT",
+        "theme_id": "blue-porcelain",
+        "tier": "blue",
+        "ordinary_weight": 20,
+        "art_name": "白釉花簪"
+      },
+      {
+        "id": "CLOTH_blue-porcelain",
+        "category": "CLOTH",
+        "theme_id": "blue-porcelain",
+        "tier": "blue",
+        "ordinary_weight": 20,
+        "art_name": "浪纹围湛工服"
+      },
+      {
+        "id": "ROD_blue-porcelain",
+        "category": "ROD",
+        "theme_id": "blue-porcelain",
+        "tier": "blue",
+        "ordinary_weight": 20,
+        "art_name": "釉龙吐线杖"
+      },
+      {
+        "id": "HAT_blue-frostwood",
+        "category": "HAT",
+        "theme_id": "blue-frostwood",
+        "tier": "blue",
+        "ordinary_weight": 20,
+        "art_name": "霜杉护耳帽"
+      },
+      {
+        "id": "CLOTH_blue-frostwood",
+        "category": "CLOTH",
+        "theme_id": "blue-frostwood",
+        "tier": "blue",
+        "ordinary_weight": 20,
+        "art_name": "雪木牛角扣短外套"
+      },
+      {
+        "id": "ROD_blue-frostwood",
+        "category": "ROD",
+        "theme_id": "blue-frostwood",
+        "tier": "blue",
+        "ordinary_weight": 20,
+        "art_name": "鹿角霜叉"
+      },
+      {
+        "id": "HAT_blue-swallow",
+        "category": "HAT",
+        "theme_id": "blue-swallow",
+        "tier": "blue",
+        "ordinary_weight": 20,
+        "art_name": "轻翼飞行耳麦"
+      },
+      {
+        "id": "CLOTH_blue-swallow",
+        "category": "CLOTH",
+        "theme_id": "blue-swallow",
+        "tier": "blue",
+        "ordinary_weight": 20,
+        "art_name": "青燕滑翔背架"
+      },
+      {
+        "id": "ROD_blue-swallow",
+        "category": "ROD",
+        "theme_id": "blue-swallow",
+        "tier": "blue",
+        "ordinary_weight": 20,
+        "art_name": "雨燕滑翼尺"
+      },
+      {
+        "id": "HAT_blue-chart",
+        "category": "HAT",
+        "theme_id": "blue-chart",
+        "tier": "blue",
+        "ordinary_weight": 20,
+        "art_name": "海图船长三角帽"
+      },
+      {
+        "id": "CLOTH_blue-chart",
+        "category": "CLOTH",
+        "theme_id": "blue-chart",
+        "tier": "blue",
+        "ordinary_weight": 20,
+        "art_name": "海雾手摇风机"
+      },
+      {
+        "id": "ROD_blue-chart",
+        "category": "ROD",
+        "theme_id": "blue-chart",
+        "tier": "blue",
+        "ordinary_weight": 20,
+        "art_name": "潮向量规"
+      },
+      {
+        "id": "HAT_blue-festival",
+        "category": "HAT",
+        "theme_id": "blue-festival",
+        "tier": "blue",
+        "ordinary_weight": 20,
+        "art_name": "潮鼓薄纱额冠"
+      },
+      {
+        "id": "CLOTH_blue-festival",
+        "category": "CLOTH",
+        "theme_id": "blue-festival",
+        "tier": "blue",
+        "ordinary_weight": 20,
+        "art_name": "岛祭宽袖法被"
+      },
+      {
+        "id": "ROD_blue-festival",
+        "category": "ROD",
+        "theme_id": "blue-festival",
+        "tier": "blue",
+        "ordinary_weight": 20,
+        "art_name": "潮鼓耳木槌"
+      },
+      {
+        "id": "HAT_blue-glaze",
+        "category": "HAT",
+        "theme_id": "blue-glaze",
+        "tier": "blue",
+        "ordinary_weight": 20,
+        "art_name": "莓汽透明防护面屏"
+      },
+      {
+        "id": "CLOTH_blue-glaze",
+        "category": "CLOTH",
+        "theme_id": "blue-glaze",
+        "tier": "blue",
+        "ordinary_weight": 20,
+        "art_name": "软糖管线工具腰封"
+      },
+      {
+        "id": "ROD_blue-glaze",
+        "category": "ROD",
+        "theme_id": "blue-glaze",
+        "tier": "blue",
+        "ordinary_weight": 20,
+        "art_name": "莓汽糖管"
+      },
+      {
+        "id": "HAT_purple-kite",
+        "category": "HAT",
+        "theme_id": "purple-kite",
+        "tier": "purple",
+        "ordinary_weight": 5,
+        "art_name": "缎鸢木翼发扣"
+      },
+      {
+        "id": "CLOTH_purple-kite",
+        "category": "CLOTH",
+        "theme_id": "purple-kite",
+        "tier": "purple",
+        "ordinary_weight": 5,
+        "art_name": "云轨折叠翼架"
+      },
+      {
+        "id": "ROD_purple-kite",
+        "category": "ROD",
+        "theme_id": "purple-kite",
+        "tier": "purple",
+        "ordinary_weight": 5,
+        "art_name": "折骨纸鸢"
+      },
+      {
+        "id": "HAT_purple-moth",
+        "category": "HAT",
+        "theme_id": "purple-moth",
+        "tier": "purple",
+        "ordinary_weight": 5,
+        "art_name": "灯蛾触角头箍"
+      },
+      {
+        "id": "CLOTH_purple-moth",
+        "category": "CLOTH",
+        "theme_id": "purple-moth",
+        "tier": "purple",
+        "ordinary_weight": 5,
+        "art_name": "双翅绒领大衣"
+      },
+      {
+        "id": "ROD_purple-moth",
+        "category": "ROD",
+        "theme_id": "purple-moth",
+        "tier": "purple",
+        "ordinary_weight": 5,
+        "art_name": "灯蛾触须钩"
+      },
+      {
+        "id": "HAT_purple-ink",
+        "category": "HAT",
+        "theme_id": "purple-ink",
+        "tier": "purple",
+        "ordinary_weight": 5,
+        "art_name": "磁流焊接面罩"
+      },
+      {
+        "id": "CLOTH_purple-ink",
+        "category": "CLOTH",
+        "theme_id": "purple-ink",
+        "tier": "purple",
+        "ordinary_weight": 5,
+        "art_name": "炉口耐热护身装"
+      },
+      {
+        "id": "ROD_purple-ink",
+        "category": "ROD",
+        "theme_id": "purple-ink",
+        "tier": "purple",
+        "ordinary_weight": 5,
+        "art_name": "铸钢雷纹竿"
+      },
+      {
+        "id": "HAT_purple-quartz",
+        "category": "HAT",
+        "theme_id": "purple-quartz",
+        "tier": "purple",
+        "ordinary_weight": 5,
+        "art_name": "石英裂壳工盔"
+      },
+      {
+        "id": "CLOTH_purple-quartz",
+        "category": "CLOTH",
+        "theme_id": "purple-quartz",
+        "tier": "purple",
+        "ordinary_weight": 5,
+        "art_name": "晶核载物箱"
+      },
+      {
+        "id": "ROD_purple-quartz",
+        "category": "ROD",
+        "theme_id": "purple-quartz",
+        "tier": "purple",
+        "ordinary_weight": 5,
+        "art_name": "晶洞错节矿杖"
+      },
+      {
+        "id": "HAT_purple-firefly",
+        "category": "HAT",
+        "theme_id": "purple-firefly",
+        "tier": "purple",
+        "ordinary_weight": 5,
+        "art_name": "栖萤提灯簪"
+      },
+      {
+        "id": "CLOTH_purple-firefly",
+        "category": "CLOTH",
+        "theme_id": "purple-firefly",
+        "tier": "purple",
+        "ordinary_weight": 5,
+        "art_name": "夜摊三足营灯"
+      },
+      {
+        "id": "ROD_purple-firefly",
+        "category": "ROD",
+        "theme_id": "purple-firefly",
+        "tier": "purple",
+        "ordinary_weight": 5,
+        "art_name": "萤茧采光勺"
+      },
+      {
+        "id": "HAT_purple-aurora",
+        "category": "HAT",
+        "theme_id": "purple-aurora",
+        "tier": "purple",
+        "ordinary_weight": 5,
+        "art_name": "星野针织巴拉克拉瓦"
+      },
+      {
+        "id": "CLOTH_purple-aurora",
+        "category": "CLOTH",
+        "theme_id": "purple-aurora",
+        "tier": "purple",
+        "ordinary_weight": 5,
+        "art_name": "极地绗缝连身服"
+      },
+      {
+        "id": "ROD_purple-aurora",
+        "category": "ROD",
+        "theme_id": "purple-aurora",
+        "tier": "purple",
+        "ordinary_weight": 5,
+        "art_name": "极光雪橇刃梢"
+      },
+      {
+        "id": "HAT_gold-sun",
+        "category": "HAT",
+        "theme_id": "gold-sun",
+        "tier": "gold",
         "ordinary_weight": 1,
-        "display_name_status": "本轮定稿，见文案交接03",
-        "display_name": "月光",
-        "description": "青色月光和几点微亮装饰，轻轻落在场景里。"
+        "art_name": "曙翼天使环"
+      },
+      {
+        "id": "CLOTH_gold-sun",
+        "category": "CLOTH",
+        "theme_id": "gold-sun",
+        "tier": "gold",
+        "ordinary_weight": 1,
+        "art_name": "年轮根座"
+      },
+      {
+        "id": "ROD_gold-sun",
+        "category": "ROD",
+        "theme_id": "gold-sun",
+        "tier": "gold",
+        "ordinary_weight": 1,
+        "art_name": "世界树初枝"
+      },
+      {
+        "id": "HAT_gold-crane",
+        "category": "HAT",
+        "theme_id": "gold-crane",
+        "tier": "gold",
+        "ordinary_weight": 1,
+        "art_name": "鹤羽前庭礼冠"
+      },
+      {
+        "id": "CLOTH_gold-crane",
+        "category": "CLOTH",
+        "theme_id": "gold-crane",
+        "tier": "gold",
+        "ordinary_weight": 1,
+        "art_name": "纸鹤仪仗圆台"
+      },
+      {
+        "id": "ROD_gold-crane",
+        "category": "ROD",
+        "theme_id": "gold-crane",
+        "tier": "gold",
+        "ordinary_weight": 1,
+        "art_name": "丹顶纸羽折骨"
+      },
+      {
+        "id": "HAT_gold-whale",
+        "category": "HAT",
+        "theme_id": "gold-whale",
+        "tier": "gold",
+        "ordinary_weight": 1,
+        "art_name": "鱼群水镜圆盔"
+      },
+      {
+        "id": "CLOTH_gold-whale",
+        "category": "CLOTH",
+        "theme_id": "gold-whale",
+        "tier": "gold",
+        "ordinary_weight": 1,
+        "art_name": "鲸腹浮舱"
+      },
+      {
+        "id": "ROD_gold-whale",
+        "category": "ROD",
+        "theme_id": "gold-whale",
+        "tier": "gold",
+        "ordinary_weight": 1,
+        "art_name": "沉鲸弧肋"
+      },
+      {
+        "id": "HAT_gold-hour",
+        "category": "HAT",
+        "theme_id": "gold-hour",
+        "tier": "gold",
+        "ordinary_weight": 1,
+        "art_name": "齿轮钟塔高礼帽"
+      },
+      {
+        "id": "CLOTH_gold-hour",
+        "category": "CLOTH",
+        "theme_id": "gold-hour",
+        "tier": "gold",
+        "ordinary_weight": 1,
+        "art_name": "时砂维修束带"
+      },
+      {
+        "id": "ROD_gold-hour",
+        "category": "ROD",
+        "theme_id": "gold-hour",
+        "tier": "gold",
+        "ordinary_weight": 1,
+        "art_name": "逆刻擒纵长臂"
+      },
+      {
+        "id": "HAT_gold-wish",
+        "category": "HAT",
+        "theme_id": "gold-wish",
+        "tier": "gold",
+        "ordinary_weight": 1,
+        "art_name": "柿枝云肩蝶发冠"
+      },
+      {
+        "id": "CLOTH_gold-wish",
+        "category": "CLOTH",
+        "theme_id": "gold-wish",
+        "tier": "gold",
+        "ordinary_weight": 1,
+        "art_name": "柿绣圆领节衣"
+      },
+      {
+        "id": "ROD_gold-wish",
+        "category": "ROD",
+        "theme_id": "gold-wish",
+        "tier": "gold",
+        "ordinary_weight": 1,
+        "art_name": "熟柿走马灯挑杆"
+      },
+      {
+        "id": "HAT_gold-koi",
+        "category": "HAT",
+        "theme_id": "gold-koi",
+        "tier": "gold",
+        "ordinary_weight": 1,
+        "art_name": "鲤旗转轴顶饰"
+      },
+      {
+        "id": "CLOTH_gold-koi",
+        "category": "CLOTH",
+        "theme_id": "gold-koi",
+        "tier": "gold",
+        "ordinary_weight": 1,
+        "art_name": "朱鲤醒狮巡游甲"
+      },
+      {
+        "id": "ROD_gold-koi",
+        "category": "ROD",
+        "theme_id": "gold-koi",
+        "tier": "gold",
+        "ordinary_weight": 1,
+        "art_name": "飞鲤招潮旗"
       }
     ],
     "equipped_per_category": 1,
     "cosmetic_only": true,
     "changes_fish_pool_or_collision": false,
-    "default_definitions": [
-      {
-        "display_name": "默认",
-        "id": "BASE_CHAR",
-        "description": "保留伙伴原本的模样，轻轻松松坐在水边。",
-        "display_name_status": "本轮定稿，见文案交接03"
-      },
-      {
-        "display_name": "默认",
-        "id": "BASE_ROD",
-        "description": "熟悉的鱼竿，搭配基础配色和握柄。",
-        "display_name_status": "本轮定稿，见文案交接03"
-      },
-      {
-        "display_name": "默认",
-        "id": "BASE_GLOVE",
-        "description": "简洁的基础手套，陪伙伴一起探探水。",
-        "display_name_status": "本轮定稿，见文案交接03"
-      },
-      {
-        "display_name": "默认",
-        "id": "BASE_SCENE",
-        "description": "保留当前地图原本的光线与装饰。",
-        "display_name_status": "本轮定稿，见文案交接03"
-      }
-    ]
+    "carry_equipment_on_role_change": true,
+    "acquisition": "draw_only",
+    "migration": {
+      "clear_placeholder_cosmetics_once": true,
+      "compensation": 0,
+      "preserve_wallet_progress_and_ledger": true,
+      "preserve_duplicate_streak": true,
+      "preserve_legacy_copy_in_history": true
+    },
+    "fallback_role": "F01"
   },
   "asset_storage": {
     "versioned": true,
@@ -580,10 +1220,22 @@
     "fish_names": 6,
     "authority": "用户明确授权总控补齐缺失设计文案并归档推送；不冒充shioko0315确认",
     "source": "文案交接 v0.1/03 B0-B1界面文案定稿.md",
-    "skin_names_and_descriptions": 16,
+    "skin_names_and_descriptions": 0,
     "unknown_fish_text": "？",
-    "status": "本轮逐字定稿"
+    "status": "原文案按历史版本保留，Q34 新品与迁移说明【交文案策划定】",
+    "wardrobe_names_pending_review": 90
   },
   "room_rules_reference": "同图房间 v0.1/01 房间规则与模拟陪伴.md",
-  "pc_input_rules_reference": "PC输入 v0.1/01 PC后台输入与开关.md"
+  "pc_input_rules_reference": "PC输入 v0.1/01 PC后台输入与开关.md",
+  "mode_selection": {
+    "available": [
+      "路亚",
+      "手竿"
+    ],
+    "hidden": [
+      "摸鱼"
+    ],
+    "preserve_hidden_progress": true,
+    "fallback": "路亚"
+  }
 }
