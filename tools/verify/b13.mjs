@@ -733,9 +733,9 @@ async function runWeb({ main, base, check, skip, openTab, consoleErrors, setBuil
   }
 
   // ══════════ B13-25 五人站位；B13-88 房间里也选不到摸鱼 ══════════
-  if (want('25', '88')) {
+  if (want('25', '88', '101')) {
     const groups = { 全路亚: ['Lure', 'Lure', 'Lure', 'Lure', 'Lure'], 全手竿: ['Pole', 'Pole', 'Pole', 'Pole', 'Pole'], 混合: ['Lure', 'Lure', 'Lure', 'Pole', 'Pole'] };
-    const rows = [];
+    const rows = [], tagRows = [];
     let firstBad = null;
     await closePanels();
     const n = await ev('window.moyuDev.roomFill(5)');
@@ -762,6 +762,16 @@ async function runWeb({ main, base, check, skip, openTab, consoleErrors, setBuil
         const modesOk = JSON.stringify(bs.map(b => b.mode).sort()) === JSON.stringify([...modes].sort());
         const ok = bs.length === 5 && modesOk && overlap.length === 0 && per.every(p => p.footIn && p.footMeasured && p.gripButt !== null && p.gripButt <= 2 && p.rodLen > 0 && p.lineLen > 0 && p.floatIn && p.rippleIn);
         rows.push({ map: id, group: g, ok, n: bs.length, modesOk, overlap, feet: feet.map(f => [r1(f.x), r1(f.y)]), per: ok ? undefined : per });
+        // B13-101：名字牌（牌子的框）和右上角顶栏的按钮、和别的名字牌都不相交，也不出画面上沿
+        tagRows.push({ map: id, group: g, ...(await ev(`(() => {
+          const box = el => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
+          const hit = (a, b) => a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5;
+          const tags = [...document.querySelectorAll('#pet svg.scene .name-tag')].map(g => ({ id: g.dataset.member, ...box(g.querySelector('rect')) }));
+          const btns = [...document.querySelectorAll('#pet .topbar button')].map(b => ({ title: b.title, ...box(b) }));
+          const top = document.querySelector('#pet svg.scene').getBoundingClientRect().top;
+          const underBtn = tags.flatMap(t => btns.filter(b => hit(t, b)).map(b => [t.id, b.title]));
+          const tagTag = []; for (let i = 0; i < tags.length; i++) for (let j = i + 1; j < tags.length; j++) if (hit(tags[i], tags[j])) tagTag.push([tags[i].id, tags[j].id]);
+          return { n: tags.length, underBtn, tagTag, aboveTop: tags.filter(t => t.t < top - 0.5).map(t => t.id) }; })()`)) });
         if (!ok && !firstBad) { firstBad = { map: id, group: g, per, bs }; await main.shot(`25-${id}-${g}`); }
       }
     }
@@ -769,6 +779,9 @@ async function runWeb({ main, base, check, skip, openTab, consoleErrors, setBuil
     const count = await ev(`document.querySelector('#pet [data-stat=room-count]')?.innerText.trim()`);
     check('B13-25 本人 + 4 名模拟成员，三图 ×（全路亚、全手竿、3 路亚 + 2 手竿）9 组：脚点都在岸区多边形里（量的和页面写的差 0.5 以内）、占地框 180×40 两两不相交；握点到竿柄端点（竿的实际起点）不超过 2，竿和竿梢到浮漂的线画得出来；浮漂、波纹中心在浅水多边形里；面板 5/5',
       n === 5 && rows.length === 9 && rows.every(r => r.ok) && count === ROOM_T.count(5), { n, count, rows, firstBad: firstBad && { map: firstBad.map, group: firstBad.group, per: firstBad.per } });
+    const tagBad = tagRows.filter(r => r.n !== 5 || r.underBtn.length || r.tagTag.length || r.aboveTop.length);
+    check('B13-101 同样 9 组：5 个名字牌都不压在右上角顶栏按钮（房间、静音、收起、关闭）下面，名字牌两两不相交，也不出画面上沿',
+      tagRows.length === 9 && tagBad.length === 0, { bad: tagBad, ok: tagRows.length - tagBad.length });
 
     // B13-88：成员模式只在路亚、手竿里变；让模拟成员换摸鱼被拒
     const tries = [];
@@ -815,7 +828,7 @@ async function runWeb({ main, base, check, skip, openTab, consoleErrors, setBuil
   }
 
   // ══════════ B13-40 六鱼五处同源；B13-41 鱼缸比例；B13-42 鱼缸层级；B13-46 游动循环取帧 ══════════
-  if (want('40', '41', '42', '46')) {
+  if (want('40', '41', '42', '46', '100')) {
     await clearSave();
     await ev('window.moyuDev.injectFish(6)');
     // 六种各一条，都放进 1 号缸
@@ -882,7 +895,8 @@ async function runWeb({ main, base, check, skip, openTab, consoleErrors, setBuil
       return { species: s.species, n: r.length, frames: r[0]?.frames, off, back, wraps, distinct: new Set(r.map(x => x.frame)).size };
     });
     check('B13-46 鱼缸里六种鱼各读 3 秒帧号：等于 floor(经过毫秒 × 25 / 1000) % 帧数（差 1 帧以内），帧数 F001 44、F002 48、F003 37、F101 47、F201 42、F301 57；从最后一帧回到 0，不停、不倒放',
-      swim.length === 6 && swim.every(s => s.n > 100 && s.frames === SWIM_FRAMES[s.species] && s.off === 0 && s.back === 0 && s.wraps >= 1 && s.distinct >= s.frames - 2),
+      // 采样数只用来保证量得够：3 秒 × 25 帧 = 75，至少平均每帧一次（原来写死 100，机器忙时浏览器刷新慢会采不够）
+      swim.length === 6 && swim.every(s => s.n >= 75 && s.frames === SWIM_FRAMES[s.species] && s.off === 0 && s.back === 0 && s.wraps >= 1 && s.distinct >= s.frames - 2),
       swim);
 
     // B13-41：同一种鱼最短、最长各一条（F001 60、100 毫米），再加 F001 和 F301 各一条；量屏上鱼长
@@ -925,6 +939,12 @@ async function runWeb({ main, base, check, skip, openTab, consoleErrors, setBuil
         pe: tank && getComputedStyle(tank).pointerEvents, z: [...new Set(kids.map(k => getComputedStyle(k).zIndex))] }; })()`);
     check('B13-42 收藏里的鱼缸设为背景、回主界面：背景鱼缸是场景里第一个元素（最底层），场景图、命中区、角色都在它后面画（盖在上面），鱼缸不接指针',
       layer.tank === 0 && layer.art > layer.tank && layer.solid > layer.art && layer.bear > layer.solid && layer.fish === 4 && layer.pe === 'none', layer);
+    // B13-100：背景鱼缸的水线真画出来了（d 能解析、有长度），横贯缸内
+    const water = await ev(`(() => { const p = document.querySelector('#pet svg.scene .bg-tank .tank-water'); if (!p) return null;
+      let len = 0, box = null; try { len = p.getTotalLength(); const b = p.getBBox(); box = { x: b.x, w: b.width }; } catch (e) { }
+      return { d: p.getAttribute('d'), len, box }; })()`);
+    check('B13-100 背景鱼缸的水线画出来了：路径以 M10 开头（不是字面的"M@TankInset"），长度不小于 1500，横向从 10 到 1590',
+      !!water && /^M10 118 /.test(water.d) && water.len >= 1500 && !!water.box && near(water.box.x, 10, 1) && near(water.box.x + water.box.w, 1590, 1), water);
 
     // B13-40 收尾：出鱼卡片和好友鱼获提示
     const caught = await catchOne();

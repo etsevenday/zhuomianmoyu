@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { startRelease } from './release.mjs';
+import { assertPortFree, closeBrowser } from './cdp.mjs';
 import { MAPS, inShore, shallowPoint } from './scene-helpers.mjs';
 
 // B13 起场景是交付的原画（场景与鱼类美术 02 §2）：旧占位图的岸带 y 540—590、浅水 650—760、水色、荷花茎旁"放不下"都不在了。
@@ -443,6 +444,7 @@ fs.mkdirSync(path.join(out, 'screenshots'), { recursive: true });
 const chrome = CHROMES.find(p => fs.existsSync(p));
 if (!chrome) { console.error('找不到 Chrome/Edge，用环境变量 CHROME 指定'); process.exit(2); }
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'moyu-b0-profile-'));
+await assertPortFree(PORT);
 const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`,
   '--no-first-run', '--no-default-browser-check', '--window-size=1600,900', 'about:blank'], { stdio: 'ignore' });
 let build = null, fatal = null, rel = null;
@@ -464,6 +466,7 @@ try {
   try { await shot('99-fatal'); } catch { }
 } finally {
   try { ws?.close(); } catch { }
+  await closeBrowser(PORT);
   proc.kill();
   rel?.close();
 }

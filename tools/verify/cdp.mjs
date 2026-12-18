@@ -10,6 +10,34 @@ import { startRelease } from './release.mjs';
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const near = (a, b, tol) => Math.abs(a - b) <= tol;
 
+/** 调试端口上已经有浏览器在听（上一轮没退干净）：直接停，免得连到带旧存档的那个上。 */
+export async function assertPortFree(port) {
+  const busy = await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(1500) }).then(() => true, () => false);
+  if (busy) throw new Error(`调试端口 ${port} 上已经有浏览器（上一轮的没退出？），先结束它再跑`);
+}
+
+/**
+ * 让调试端口上的浏览器自己退出（CDP Browser.close），等端口空出来。
+ * 不能只靠结束启动的那个进程：以管理员身份运行时 Chrome 会用普通权限把自己重新启动一遍（带 --do-not-de-elevate），
+ * 启动的进程马上退出，真正的浏览器是另一个进程。
+ */
+export async function closeBrowser(port) {
+  try {
+    const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(1500) })).json();
+    const w = new WebSocket(webSocketDebuggerUrl);
+    await new Promise((ok, bad) => { w.onopen = ok; w.onerror = bad; setTimeout(bad, 2000); });
+    w.send(JSON.stringify({ id: 1, method: 'Browser.close' }));
+    await sleep(300);
+    try { w.close(); } catch { }
+  } catch { }
+  for (let i = 0; i < 40; i++) {
+    const up = await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(500) }).then(() => true, () => false);
+    if (!up) return true;
+    await sleep(250);
+  }
+  return false;
+}
+
 const CHROMES = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].filter(Boolean);
 
@@ -25,6 +53,7 @@ export async function runBatch({ batch, helpers, run, defaultUrl = 'https://etse
   const chrome = CHROMES.find(p => fs.existsSync(p));
   if (!chrome) { console.error('找不到 Chrome/Edge，用环境变量 CHROME 指定'); process.exit(2); }
   const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), `moyu-${batch}-profile-`));
+  await assertPortFree(PORT);
   const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profileDir}`,
     '--no-first-run', '--no-default-browser-check', '--window-size=1600,900', 'about:blank'], { stdio: 'ignore' });
 
@@ -221,6 +250,7 @@ export async function runBatch({ batch, helpers, run, defaultUrl = 'https://etse
     try { await main?.shot('99-fatal'); } catch { }
   } finally {
     try { ws?.close(); } catch { }
+    await closeBrowser(PORT);
     proc.kill();
     rel?.close();
   }

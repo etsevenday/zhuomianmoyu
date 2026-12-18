@@ -26,7 +26,8 @@
                 <clipPath id="bg-tank-clip"><rect x="@TankInset" y="@TankInset" width="@(SceneCanvas.Width - 2 * TankInset)" height="@(SceneCanvas.Height - 2 * TankInset)" rx="44" /></clipPath>
             </defs>
             <g class="bg-tank-fish" clip-path="url(#bg-tank-clip)">
-                <path d="M@TankInset 118 C 260 104 420 132 640 118 S 1100 106 1300 120 S 1500 112 @(SceneCanvas.Width - TankInset) 118" class="tank-water" fill="none" />
+                @* 水线；不能写成 d="M@TankInset …"：Razor 把"字母@名字"当成邮箱原样输出，不求值（B13-100） *@
+                <path d="@WaterLine" class="tank-water" fill="none" />
                 @for (int i = 0; i < bg.Count; i++)
                 {
                     var f = bg[i];
@@ -84,14 +85,16 @@
     {
         @* 头顶名字：本人写"我"，房主多一个"房主"牌（TXT-ROOM-017） *@
         @* 按左右顺序一高一低错开，相邻的名字牌不互相压住（Q35 起大家都在岸上）；新图的岸靠上，低的那排往下压到头顶，
-           整排夹在画面上沿以下，不被裁掉 *@
+           整排夹在画面上沿以下，不被裁掉；会被右上角顶栏按钮压住的那块往下让（见 TagYs） *@
         var tagged = frame.Actors.OrderBy(a => a.Spot.X).ToList();
+        var hosts = tagged.Select(a => a.Id == room.HostId).ToList();
+        var tagYs = TagYs(tagged.Select((a, i) => (a.Spot.X, a.Spot.Y, NameWidth(a.Name) + (hosts[i] ? 100 : 0))).ToList());
         @for (int i = 0; i < tagged.Count; i++)
         {
             var m = tagged[i];
-            var host = m.Id == room.HostId;
+            var host = hosts[i];
             var w = NameWidth(m.Name) + (host ? 100 : 0);
-            <g class="name-tag nohit" data-member="@m.Id" data-host="@(host ? "true" : "false")" transform="translate(@F(m.Spot.X) @F(Math.Max(40, m.Spot.Y - 372 + i % 2 * 56)))">
+            <g class="name-tag nohit" data-member="@m.Id" data-host="@(host ? "true" : "false")" transform="translate(@F(m.Spot.X) @F(tagYs[i]))">
                 <rect x="@F(-w / 2)" y="-30" width="@F(w)" height="56" rx="28" class="line" stroke-width="5" />
                 <text x="@F(host ? -50 : 0)" y="12" text-anchor="middle">@m.Name</text>
                 @if (host)
@@ -129,6 +132,9 @@
     /// <summary>缸框离画幅边界多远：框的粗描边整个落在画幅里面。</summary>
     private const double TankInset = 10;
 
+    /// <summary>背景鱼缸的水线：缸里靠上一条微微起伏的线。</summary>
+    private static string WaterLine => $"M{F(TankInset)} 118 C 260 104 420 132 640 118 S 1100 106 1300 120 S 1500 112 {F(SceneCanvas.Width - TankInset)} 118";
+
     private string? BackgroundTank => Session.ShownTankId;
 
     private List<FishRecord> BackgroundFish => Session.ShownTankFish;
@@ -151,6 +157,41 @@
 
     /// <summary>名字牌的宽度：按字数估，中文一个字约 34 单位。</summary>
     private static double NameWidth(string name) => 40 + name.Length * 34;
+
+    /// <summary>
+    /// 右上角顶栏（房间、静音、收起、关闭）在 1600×900 设计稿里占的范围：上边距 10、高 76，右边距 14；
+    /// 左端按四个按钮的实际宽度留了余量（b13 B13-101 用页面实测的按钮框核对）。
+    /// </summary>
+    private const double TopbarLeft = 1040, TopbarBottom = 96;
+
+    /// <summary>
+    /// 名字牌的纵坐标（牌子中线，牌高 56：中线以上 30、以下 26）。按左右顺序一个个放：
+    /// 先试本来的那排（一高一低交替），再试另一排，再往下一排一排让；取第一个既不压到顶栏、也不和已放好的牌相交的位置。
+    /// 都不行就用本来的那排。整体不高于画面上沿 40。
+    /// </summary>
+    private static List<double> TagYs(List<(double X, double FootY, double W)> tags)
+    {
+        var placed = new List<(double L, double T, double R, double B)>();
+        var ys = new List<double>();
+        for (int i = 0; i < tags.Count; i++)
+        {
+            var (x, foot, w) = tags[i];
+            var high = foot - 372;
+            var own = high + i % 2 * 56;
+            var tries = new[] { own, high + (1 - i % 2) * 56, high + 112, high + 168, high + 224 }.Select(y => Math.Max(40, y));
+            (double L, double T, double R, double B) Box(double y) => (x - w / 2, y - 30, x + w / 2, y + 26);
+            bool Free(double y)
+            {
+                var b = Box(y);
+                if (b.R > TopbarLeft && b.T < TopbarBottom) return false;
+                return placed.All(p => b.R <= p.L || b.L >= p.R || b.B <= p.T || b.T >= p.B);
+            }
+            var pick = tries.FirstOrDefault(Free, Math.Max(40, own));
+            ys.Add(pick);
+            placed.Add(Box(pick));
+        }
+        return ys;
+    }
 
     protected override Task OnAfterRenderAsync(bool firstRender) => Session.EnsureSceneAsync();
 
