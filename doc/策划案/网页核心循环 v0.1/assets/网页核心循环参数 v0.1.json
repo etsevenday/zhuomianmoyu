@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "rules_version": "web_core_0.3",
-  "content_version": "tmp_fish_0.1",
-  "price_rule_version": "relative_size_0.1",
-  "date": "2026-12-15",
+  "rules_version": "web_core_0.4",
+  "content_version": "V11-R14-Q37",
+  "price_rule_version": "relative_size_tier_0.2",
+  "date": "2026-12-18",
   "document_only": true,
-  "implementation_status": "Q34 设计参数，待开发接入",
+  "implementation_status": "Q37、Q38 正式生物库与 Q31、Q34、Q39 文案，策划参数待开发接入",
   "decision_sources": {
     "direct_user_choices": [
       "节点/归零",
@@ -13,7 +13,7 @@
       "初始1缸20条/鱼篓无游戏条数上限",
       "各地图各玩法记住次数",
       "Q34 90件单品，金1%、紫5%，其余授权策划分配，重复返20、四连重复后下抽必新",
-      "六种临时鱼池",
+      "Q37、Q38 正式鱼池 120 种",
       "Q8手竿30分钟有效计时/按图保存/无离线补算",
       "Q9未知鱼仅？且无出处",
       "Q10卡片加鱼篓新鱼数量",
@@ -148,220 +148,3952 @@
   },
   "fish_definitions": [
     {
-      "id": "TMP_F001",
-      "map_ids": [
-        "map1",
-        "map2",
-        "map3"
-      ],
-      "capture_modes": [
-        "lure",
-        "wade",
-        "pole"
-      ],
-      "length_min_mm": 60,
-      "length_max_mm": 100,
-      "length_step_mm": 1,
-      "length_distribution": "inclusive_discrete_uniform",
-      "species_weight": 40,
-      "price_base": 16,
-      "price_half_span": 4,
-      "price_min": 12,
-      "price_max": 20,
-      "display_name_status": "本轮定稿，见文案交接03",
-      "pole_same_pool": true,
-      "display_name": "银白小鱼",
-      "description": "银白的细身小鱼，摆着短短的圆尾。"
-    },
-    {
-      "id": "TMP_F002",
-      "map_ids": [
-        "map1",
-        "map2",
-        "map3"
-      ],
-      "capture_modes": [
-        "lure",
-        "wade",
-        "pole"
-      ],
+      "id": "P01",
+      "name": "鲫鱼",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map1",
       "length_min_mm": 120,
-      "length_max_mm": 200,
+      "length_max_mm": 320,
       "length_step_mm": 1,
-      "length_distribution": "inclusive_discrete_uniform",
-      "species_weight": 40,
-      "price_base": 24,
-      "price_half_span": 6,
-      "price_min": 18,
-      "price_max": 30,
-      "display_name_status": "本轮定稿，见文案交接03",
-      "pole_same_pool": true,
-      "display_name": "青圆点鱼",
-      "description": "青绿的圆身上，留着一枚醒目的大圆点。"
-    },
-    {
-      "id": "TMP_F003",
-      "map_ids": [
-        "map1",
-        "map2",
-        "map3"
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        93,
+        262,
+        227
       ],
-      "capture_modes": [
-        "lure",
-        "wade",
-        "pole"
-      ],
-      "length_min_mm": 240,
-      "length_max_mm": 400,
-      "length_step_mm": 1,
-      "length_distribution": "inclusive_discrete_uniform",
-      "species_weight": 16,
-      "price_base": 60,
-      "price_half_span": 15,
-      "price_min": 45,
-      "price_max": 75,
-      "display_name_status": "本轮定稿，见文案交接03",
-      "pole_same_pool": true,
-      "display_name": "金扇尾鱼",
-      "description": "淡金的修长鱼身，拖着宽宽的扇形尾巴。"
-    },
-    {
-      "id": "TMP_F101",
+      "reference_axis_px": 203,
       "map_ids": [
         "map1"
       ],
       "capture_modes": [
         "lure",
-        "wade",
         "pole"
       ],
-      "length_min_mm": 450,
-      "length_max_mm": 650,
-      "length_step_mm": 1,
       "length_distribution": "inclusive_discrete_uniform",
-      "species_weight": 4,
-      "price_base": 150,
-      "price_half_span": 30,
-      "price_min": 120,
-      "price_max": 180,
-      "display_name_status": "本轮定稿，见文案交接03",
-      "pole_same_pool": true,
-      "display_name": "荷叶尾鱼",
-      "description": "尾巴像一片小叶子，鳍尖透着柔粉色。"
+      "pole_same_pool": true
     },
     {
-      "id": "TMP_F201",
+      "id": "P02",
+      "name": "鲤鱼",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map1",
+      "length_min_mm": 240,
+      "length_max_mm": 650,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        58,
+        100,
+        262,
+        220
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P03",
+      "name": "泥鳅",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map1",
+      "length_min_mm": 70,
+      "length_max_mm": 180,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        58,
+        127,
+        263,
+        193
+      ],
+      "reference_axis_px": 205,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P04",
+      "name": "黄鳝",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map1",
+      "length_min_mm": 230,
+      "length_max_mm": 580,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/100",
+      "reference_bbox_px": [
+        59,
+        132,
+        261,
+        187
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P05",
+      "name": "乌鳢",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map1",
+      "length_min_mm": 230,
+      "length_max_mm": 620,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/100",
+      "reference_bbox_px": [
+        59,
+        123,
+        262,
+        197
+      ],
+      "reference_axis_px": 203,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P06",
+      "name": "麦穗鱼",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map1",
+      "length_min_mm": 48,
+      "length_max_mm": 108,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        58,
+        119,
+        262,
+        200
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P07",
+      "name": "高体鳑鲏",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map1",
+      "length_min_mm": 35,
+      "length_max_mm": 85,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/100",
+      "reference_bbox_px": [
+        67,
+        92,
+        254,
+        228
+      ],
+      "reference_axis_px": 187,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P08",
+      "name": "圆尾斗鱼",
+      "kind": "natural",
+      "tier": "blue",
+      "map_id": "map1",
+      "length_min_mm": 38,
+      "length_max_mm": 82,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/35",
+      "reference_bbox_px": [
+        59,
+        97,
+        261,
+        223
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P09",
+      "name": "食蚊鱼",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map1",
+      "length_min_mm": 26,
+      "length_max_mm": 60,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        112,
+        261,
+        208
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P10",
+      "name": "棒花鱼",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map1",
+      "length_min_mm": 65,
+      "length_max_mm": 150,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        115,
+        261,
+        205
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P11",
+      "name": "黑鳍鳈",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map1",
+      "length_min_mm": 60,
+      "length_max_mm": 140,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/100",
+      "reference_bbox_px": [
+        59,
+        116,
+        261,
+        204
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P12",
+      "name": "华鳈",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map1",
+      "length_min_mm": 75,
+      "length_max_mm": 175,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/100",
+      "reference_bbox_px": [
+        59,
+        114,
+        262,
+        205
+      ],
+      "reference_axis_px": 203,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P13",
+      "name": "大鳍鱊",
+      "kind": "natural",
+      "tier": "blue",
+      "map_id": "map1",
+      "length_min_mm": 50,
+      "length_max_mm": 125,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/35",
+      "reference_bbox_px": [
+        78,
+        92,
+        242,
+        228
+      ],
+      "reference_axis_px": 164,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P14",
+      "name": "河川沙塘鳢",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map1",
+      "length_min_mm": 45,
+      "length_max_mm": 120,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        109,
+        261,
+        211
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P15",
+      "name": "黄颡鱼",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map1",
+      "length_min_mm": 100,
+      "length_max_mm": 260,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        104,
+        262,
+        216
+      ],
+      "reference_axis_px": 203,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P16",
+      "name": "鲇鱼",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map1",
+      "length_min_mm": 220,
+      "length_max_mm": 590,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        112,
+        261,
+        208
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P17",
+      "name": "子陵吻虾虎鱼",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map1",
+      "length_min_mm": 40,
+      "length_max_mm": 90,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        113,
+        261,
+        207
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P18",
+      "name": "叉尾斗鱼",
+      "kind": "natural",
+      "tier": "gold",
+      "map_id": "map1",
+      "length_min_mm": 45,
+      "length_max_mm": 105,
+      "length_step_mm": 1,
+      "price_base": 300,
+      "price_half_span": 75,
+      "price_min": 225,
+      "price_max": 375,
+      "probability_fraction": "1/300",
+      "reference_bbox_px": [
+        58,
+        104,
+        262,
+        215
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P19",
+      "name": "攀鲈",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map1",
+      "length_min_mm": 75,
+      "length_max_mm": 195,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/100",
+      "reference_bbox_px": [
+        58,
+        99,
+        261,
+        221
+      ],
+      "reference_axis_px": 203,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P20",
+      "name": "斑鳢",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map1",
+      "length_min_mm": 120,
+      "length_max_mm": 300,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/100",
+      "reference_bbox_px": [
+        58,
+        124,
+        261,
+        196
+      ],
+      "reference_axis_px": 203,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P21",
+      "name": "大鳞副泥鳅",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map1",
+      "length_min_mm": 100,
+      "length_max_mm": 245,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        58,
+        121,
+        262,
+        200
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P22",
+      "name": "中华刺鳅",
+      "kind": "natural",
+      "tier": "blue",
+      "map_id": "map1",
+      "length_min_mm": 100,
+      "length_max_mm": 270,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/35",
+      "reference_bbox_px": [
+        58,
+        129,
+        262,
+        191
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P23",
+      "name": "中华青鳉",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map1",
+      "length_min_mm": 24,
+      "length_max_mm": 48,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/100",
+      "reference_bbox_px": [
+        59,
+        119,
+        261,
+        201
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P24",
+      "name": "草鱼",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map1",
+      "length_min_mm": 330,
+      "length_max_mm": 880,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        114,
+        261,
+        206
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P25",
+      "name": "荷露鲤",
+      "kind": "fantasy",
+      "tier": "blue",
+      "map_id": "map1",
+      "length_min_mm": 165,
+      "length_max_mm": 410,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/35",
+      "reference_bbox_px": [
+        70,
+        92,
+        250,
+        228
+      ],
+      "reference_axis_px": 180,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P26",
+      "name": "蒲公英团",
+      "kind": "fantasy",
+      "tier": "green",
+      "map_id": "map1",
+      "length_min_mm": 55,
+      "length_max_mm": 130,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/100",
+      "reference_bbox_px": [
+        60,
+        92,
+        260,
+        228
+      ],
+      "reference_axis_px": 200,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P27",
+      "name": "蘑菇驮驮螺",
+      "kind": "fantasy",
+      "tier": "blue",
+      "map_id": "map1",
+      "length_min_mm": 42,
+      "length_max_mm": 105,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/35",
+      "reference_bbox_px": [
+        78,
+        92,
+        242,
+        228
+      ],
+      "reference_axis_px": 164,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P28",
+      "name": "月牙蝌蚪",
+      "kind": "fantasy",
+      "tier": "blue",
+      "map_id": "map1",
+      "length_min_mm": 55,
+      "length_max_mm": 145,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/35",
+      "reference_bbox_px": [
+        58,
+        118,
+        261,
+        203
+      ],
+      "reference_axis_px": 203,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P29",
+      "name": "霜枫鱼",
+      "kind": "fantasy",
+      "tier": "blue",
+      "map_id": "map1",
+      "length_min_mm": 100,
+      "length_max_mm": 265,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/35",
+      "reference_bbox_px": [
+        59,
+        96,
+        261,
+        223
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P30",
+      "name": "蜻翼鳞",
+      "kind": "fantasy",
+      "tier": "purple",
+      "map_id": "map1",
+      "length_min_mm": 75,
+      "length_max_mm": 185,
+      "length_step_mm": 1,
+      "price_base": 110,
+      "price_half_span": 27,
+      "price_min": 83,
+      "price_max": 137,
+      "probability_fraction": "1/80",
+      "reference_bbox_px": [
+        58,
+        98,
+        261,
+        222
+      ],
+      "reference_axis_px": 203,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P31",
+      "name": "橡实刺球",
+      "kind": "fantasy",
+      "tier": "purple",
+      "map_id": "map1",
+      "length_min_mm": 58,
+      "length_max_mm": 135,
+      "length_step_mm": 1,
+      "price_base": 110,
+      "price_half_span": 27,
+      "price_min": 83,
+      "price_max": 137,
+      "probability_fraction": "1/80",
+      "reference_bbox_px": [
+        74,
+        92,
+        246,
+        228
+      ],
+      "reference_axis_px": 172,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P32",
+      "name": "樱绒螈",
+      "kind": "fantasy",
+      "tier": "purple",
+      "map_id": "map1",
+      "length_min_mm": 100,
+      "length_max_mm": 260,
+      "length_step_mm": 1,
+      "price_base": 110,
+      "price_half_span": 27,
+      "price_min": 83,
+      "price_max": 137,
+      "probability_fraction": "1/80",
+      "reference_bbox_px": [
+        58,
+        105,
+        262,
+        215
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P33",
+      "name": "雨云泡泡鱼",
+      "kind": "fantasy",
+      "tier": "purple",
+      "map_id": "map1",
+      "length_min_mm": 120,
+      "length_max_mm": 290,
+      "length_step_mm": 1,
+      "price_base": 110,
+      "price_half_span": 27,
+      "price_min": 83,
+      "price_max": 137,
+      "probability_fraction": "1/80",
+      "reference_bbox_px": [
+        59,
+        92,
+        261,
+        228
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P34",
+      "name": "香蒲小蛙",
+      "kind": "fantasy",
+      "tier": "green",
+      "map_id": "map1",
+      "length_min_mm": 45,
+      "length_max_mm": 108,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/100",
+      "reference_bbox_px": [
+        95,
+        92,
+        225,
+        228
+      ],
+      "reference_axis_px": 136,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P35",
+      "name": "星图巫鲤",
+      "kind": "fantasy",
+      "tier": "gold",
+      "map_id": "map1",
+      "length_min_mm": 180,
+      "length_max_mm": 465,
+      "length_step_mm": 1,
+      "price_base": 300,
+      "price_half_span": 75,
+      "price_min": 225,
+      "price_max": 375,
+      "probability_fraction": "1/300",
+      "reference_bbox_px": [
+        58,
+        97,
+        262,
+        223
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "P36",
+      "name": "水车驮岛龟",
+      "kind": "fantasy",
+      "tier": "gold",
+      "map_id": "map1",
+      "length_min_mm": 230,
+      "length_max_mm": 570,
+      "length_step_mm": 1,
+      "price_base": 300,
+      "price_half_span": 75,
+      "price_min": 225,
+      "price_max": 375,
+      "probability_fraction": "1/300",
+      "reference_bbox_px": [
+        75,
+        92,
+        245,
+        228
+      ],
+      "reference_axis_px": 170,
+      "map_ids": [
+        "map1"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L01",
+      "name": "青鱼",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map2",
+      "length_min_mm": 430,
+      "length_max_mm": 1130,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        112,
+        261,
+        208
+      ],
+      "reference_axis_px": 202,
       "map_ids": [
         "map2"
       ],
       "capture_modes": [
         "lure",
-        "wade",
         "pole"
       ],
-      "length_min_mm": 600,
-      "length_max_mm": 900,
-      "length_step_mm": 1,
       "length_distribution": "inclusive_discrete_uniform",
-      "species_weight": 4,
-      "price_base": 150,
-      "price_half_span": 30,
-      "price_min": 120,
-      "price_max": 180,
-      "display_name_status": "本轮定稿，见文案交接03",
-      "pole_same_pool": true,
-      "display_name": "蓝纹长鱼",
-      "description": "青蓝色的断纹，沿着修长的鱼身排开。"
+      "pole_same_pool": true
     },
     {
-      "id": "TMP_F301",
+      "id": "L02",
+      "name": "鲢鱼",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map2",
+      "length_min_mm": 285,
+      "length_max_mm": 780,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        107,
+        262,
+        213
+      ],
+      "reference_axis_px": 203,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L03",
+      "name": "鳙鱼",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map2",
+      "length_min_mm": 360,
+      "length_max_mm": 960,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        107,
+        261,
+        213
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L04",
+      "name": "团头鲂",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map2",
+      "length_min_mm": 160,
+      "length_max_mm": 415,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        67,
+        92,
+        254,
+        228
+      ],
+      "reference_axis_px": 187,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L05",
+      "name": "三角鲂",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map2",
+      "length_min_mm": 155,
+      "length_max_mm": 395,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        65,
+        92,
+        254,
+        228
+      ],
+      "reference_axis_px": 189,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L06",
+      "name": "鳊鱼",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map2",
+      "length_min_mm": 145,
+      "length_max_mm": 360,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        110,
+        262,
+        210
+      ],
+      "reference_axis_px": 203,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L07",
+      "name": "翘嘴鲌",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map2",
+      "length_min_mm": 230,
+      "length_max_mm": 615,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        123,
+        261,
+        197
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L08",
+      "name": "蒙古鲌",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map2",
+      "length_min_mm": 230,
+      "length_max_mm": 580,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "1/30",
+      "reference_bbox_px": [
+        59,
+        117,
+        262,
+        203
+      ],
+      "reference_axis_px": 203,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L09",
+      "name": "红鳍原鲌",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map2",
+      "length_min_mm": 195,
+      "length_max_mm": 495,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "1/30",
+      "reference_bbox_px": [
+        59,
+        110,
+        261,
+        210
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L10",
+      "name": "白条鱼",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map2",
+      "length_min_mm": 75,
+      "length_max_mm": 185,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        125,
+        262,
+        196
+      ],
+      "reference_axis_px": 203,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L11",
+      "name": "银鲴",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map2",
+      "length_min_mm": 125,
+      "length_max_mm": 320,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        121,
+        261,
+        198
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L12",
+      "name": "黄尾鲴",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map2",
+      "length_min_mm": 135,
+      "length_max_mm": 345,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        120,
+        261,
+        200
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L13",
+      "name": "细鳞鲴",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map2",
+      "length_min_mm": 125,
+      "length_max_mm": 305,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        116,
+        261,
+        204
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L14",
+      "name": "赤眼鳟",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map2",
+      "length_min_mm": 185,
+      "length_max_mm": 440,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "1/30",
+      "reference_bbox_px": [
+        58,
+        103,
+        262,
+        217
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L15",
+      "name": "鳜鱼",
+      "kind": "natural",
+      "tier": "blue",
+      "map_id": "map2",
+      "length_min_mm": 190,
+      "length_max_mm": 505,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/45",
+      "reference_bbox_px": [
+        58,
+        101,
+        262,
+        219
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L16",
+      "name": "斑鳜",
+      "kind": "natural",
+      "tier": "purple",
+      "map_id": "map2",
+      "length_min_mm": 130,
+      "length_max_mm": 335,
+      "length_step_mm": 1,
+      "price_base": 110,
+      "price_half_span": 27,
+      "price_min": 83,
+      "price_max": 137,
+      "probability_fraction": "1/100",
+      "reference_bbox_px": [
+        58,
+        97,
+        262,
+        223
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L17",
+      "name": "刀鲚",
+      "kind": "natural",
+      "tier": "blue",
+      "map_id": "map2",
+      "length_min_mm": 135,
+      "length_max_mm": 355,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/45",
+      "reference_bbox_px": [
+        58,
+        112,
+        261,
+        208
+      ],
+      "reference_axis_px": 203,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L18",
+      "name": "太湖新银鱼",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map2",
+      "length_min_mm": 42,
+      "length_max_mm": 100,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "1/30",
+      "reference_bbox_px": [
+        59,
+        133,
+        261,
+        187
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L19",
+      "name": "大银鱼",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map2",
+      "length_min_mm": 90,
+      "length_max_mm": 210,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "1/30",
+      "reference_bbox_px": [
+        58,
+        135,
+        262,
+        185
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L20",
+      "name": "间下鱵",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map2",
+      "length_min_mm": 100,
+      "length_max_mm": 280,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "1/30",
+      "reference_bbox_px": [
+        58,
+        131,
+        262,
+        189
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L21",
+      "name": "花䱻",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map2",
+      "length_min_mm": 135,
+      "length_max_mm": 345,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "1/30",
+      "reference_bbox_px": [
+        58,
+        115,
+        262,
+        205
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L22",
+      "name": "蛇鮈",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map2",
+      "length_min_mm": 65,
+      "length_max_mm": 170,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "1/30",
+      "reference_bbox_px": [
+        58,
+        119,
+        262,
+        201
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L23",
+      "name": "长吻鮠",
+      "kind": "natural",
+      "tier": "blue",
+      "map_id": "map2",
+      "length_min_mm": 275,
+      "length_max_mm": 710,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/45",
+      "reference_bbox_px": [
+        58,
+        102,
+        262,
+        218
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L24",
+      "name": "似鳊",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map2",
+      "length_min_mm": 95,
+      "length_max_mm": 235,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        58,
+        96,
+        262,
+        224
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L25",
+      "name": "达氏鲌",
+      "kind": "natural",
+      "tier": "blue",
+      "map_id": "map2",
+      "length_min_mm": 185,
+      "length_max_mm": 470,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/45",
+      "reference_bbox_px": [
+        58,
+        118,
+        262,
+        202
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L26",
+      "name": "日本鳗鲡",
+      "kind": "natural",
+      "tier": "blue",
+      "map_id": "map2",
+      "length_min_mm": 260,
+      "length_max_mm": 740,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/45",
+      "reference_bbox_px": [
+        59,
+        130,
+        261,
+        190
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L27",
+      "name": "霜枝鱼",
+      "kind": "fantasy",
+      "tier": "blue",
+      "map_id": "map2",
+      "length_min_mm": 120,
+      "length_max_mm": 295,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/45",
+      "reference_bbox_px": [
+        67,
+        92,
+        253,
+        228
+      ],
+      "reference_axis_px": 186,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L28",
+      "name": "长夜彗尾鱼",
+      "kind": "fantasy",
+      "tier": "purple",
+      "map_id": "map2",
+      "length_min_mm": 200,
+      "length_max_mm": 465,
+      "length_step_mm": 1,
+      "price_base": 110,
+      "price_half_span": 27,
+      "price_min": 83,
+      "price_max": 137,
+      "probability_fraction": "1/100",
+      "reference_bbox_px": [
+        59,
+        99,
+        261,
+        221
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L29",
+      "name": "绵云角鱼",
+      "kind": "fantasy",
+      "tier": "blue",
+      "map_id": "map2",
+      "length_min_mm": 130,
+      "length_max_mm": 335,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/45",
+      "reference_bbox_px": [
+        59,
+        101,
+        261,
+        220
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L30",
+      "name": "极光风筝鳐",
+      "kind": "fantasy",
+      "tier": "gold",
+      "map_id": "map2",
+      "length_min_mm": 300,
+      "length_max_mm": 730,
+      "length_step_mm": 1,
+      "price_base": 300,
+      "price_half_span": 75,
+      "price_min": 225,
+      "price_max": 375,
+      "probability_fraction": "1/300",
+      "reference_bbox_px": [
+        71,
+        92,
+        249,
+        228
+      ],
+      "reference_axis_px": 178,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L31",
+      "name": "星帐珍珠贝",
+      "kind": "fantasy",
+      "tier": "purple",
+      "map_id": "map2",
+      "length_min_mm": 90,
+      "length_max_mm": 220,
+      "length_step_mm": 1,
+      "price_base": 110,
+      "price_half_span": 27,
+      "price_min": 83,
+      "price_max": 137,
+      "probability_fraction": "1/100",
+      "reference_bbox_px": [
+        78,
+        92,
+        242,
+        228
+      ],
+      "reference_axis_px": 164,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L32",
+      "name": "黄铜钟摆鱼",
+      "kind": "fantasy",
+      "tier": "purple",
+      "map_id": "map2",
+      "length_min_mm": 135,
+      "length_max_mm": 340,
+      "length_step_mm": 1,
+      "price_base": 110,
+      "price_half_span": 27,
+      "price_min": 83,
+      "price_max": 137,
+      "probability_fraction": "1/100",
+      "reference_bbox_px": [
+        64,
+        92,
+        256,
+        228
+      ],
+      "reference_axis_px": 192,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L33",
+      "name": "头甲鱼",
+      "kind": "fantasy",
+      "tier": "blue",
+      "map_id": "map2",
+      "length_min_mm": 125,
+      "length_max_mm": 330,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/45",
+      "reference_bbox_px": [
+        58,
+        110,
+        261,
+        210
+      ],
+      "reference_axis_px": 203,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L34",
+      "name": "三叶虫",
+      "kind": "fantasy",
+      "tier": "blue",
+      "map_id": "map2",
+      "length_min_mm": 58,
+      "length_max_mm": 150,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/45",
+      "reference_bbox_px": [
+        59,
+        98,
+        261,
+        222
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L35",
+      "name": "棘螈",
+      "kind": "fantasy",
+      "tier": "purple",
+      "map_id": "map2",
+      "length_min_mm": 130,
+      "length_max_mm": 330,
+      "length_step_mm": 1,
+      "price_base": 110,
+      "price_half_span": 27,
+      "price_min": 83,
+      "price_max": 137,
+      "probability_fraction": "1/100",
+      "reference_bbox_px": [
+        59,
+        119,
+        261,
+        201
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L36",
+      "name": "雾湖长颈兽",
+      "kind": "fantasy",
+      "tier": "gold",
+      "map_id": "map2",
+      "length_min_mm": 460,
+      "length_max_mm": 1080,
+      "length_step_mm": 1,
+      "price_base": 300,
+      "price_half_span": 75,
+      "price_min": 225,
+      "price_max": 375,
+      "probability_fraction": "1/300",
+      "reference_bbox_px": [
+        79,
+        92,
+        241,
+        228
+      ],
+      "reference_axis_px": 162,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L37",
+      "name": "栗尾河狸",
+      "kind": "fantasy",
+      "tier": "green",
+      "map_id": "map2",
+      "length_min_mm": 340,
+      "length_max_mm": 815,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "1/30",
+      "reference_bbox_px": [
+        59,
+        108,
+        261,
+        212
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "L38",
+      "name": "秘典章鱼",
+      "kind": "fantasy",
+      "tier": "gold",
+      "map_id": "map2",
+      "length_min_mm": 240,
+      "length_max_mm": 625,
+      "length_step_mm": 1,
+      "price_base": 300,
+      "price_half_span": 75,
+      "price_min": 225,
+      "price_max": 375,
+      "probability_fraction": "1/300",
+      "reference_bbox_px": [
+        86,
+        91,
+        234,
+        229
+      ],
+      "reference_axis_px": 148,
+      "map_ids": [
+        "map2"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S01",
+      "name": "中国花鲈",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map3",
+      "length_min_mm": 280,
+      "length_max_mm": 765,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        110,
+        261,
+        210
+      ],
+      "reference_axis_px": 202,
       "map_ids": [
         "map3"
       ],
       "capture_modes": [
         "lure",
-        "wade",
         "pole"
       ],
-      "length_min_mm": 900,
-      "length_max_mm": 1300,
-      "length_step_mm": 1,
       "length_distribution": "inclusive_discrete_uniform",
-      "species_weight": 4,
-      "price_base": 150,
-      "price_half_span": 30,
-      "price_min": 120,
-      "price_max": 180,
-      "display_name_status": "本轮定稿，见文案交接03",
-      "pole_same_pool": true,
-      "display_name": "云纹大鱼",
-      "description": "厚厚的鱼身和大尾巴上，浮着奶黄色的云纹。"
+      "pole_same_pool": true
+    },
+    {
+      "id": "S02",
+      "name": "大黄鱼",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map3",
+      "length_min_mm": 205,
+      "length_max_mm": 535,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/110",
+      "reference_bbox_px": [
+        59,
+        117,
+        261,
+        203
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S03",
+      "name": "小黄鱼",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map3",
+      "length_min_mm": 100,
+      "length_max_mm": 255,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        110,
+        261,
+        209
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S04",
+      "name": "银鲳",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map3",
+      "length_min_mm": 120,
+      "length_max_mm": 330,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        73,
+        92,
+        247,
+        228
+      ],
+      "reference_axis_px": 174,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S05",
+      "name": "带鱼",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map3",
+      "length_min_mm": 430,
+      "length_max_mm": 1120,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        135,
+        261,
+        185
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S06",
+      "name": "黑鲷",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map3",
+      "length_min_mm": 160,
+      "length_max_mm": 445,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        96,
+        261,
+        224
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S07",
+      "name": "真鲷",
+      "kind": "natural",
+      "tier": "blue",
+      "map_id": "map3",
+      "length_min_mm": 205,
+      "length_max_mm": 600,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/40",
+      "reference_bbox_px": [
+        59,
+        99,
+        261,
+        221
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S08",
+      "name": "黄鳍鲷",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map3",
+      "length_min_mm": 130,
+      "length_max_mm": 355,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        98,
+        261,
+        222
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S09",
+      "name": "日本鲭",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map3",
+      "length_min_mm": 185,
+      "length_max_mm": 435,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        121,
+        261,
+        199
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S10",
+      "name": "蓝点马鲛",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map3",
+      "length_min_mm": 325,
+      "length_max_mm": 875,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/110",
+      "reference_bbox_px": [
+        59,
+        124,
+        261,
+        196
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S11",
+      "name": "鲻鱼",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map3",
+      "length_min_mm": 180,
+      "length_max_mm": 525,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        113,
+        261,
+        208
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S12",
+      "name": "金钱鱼",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map3",
+      "length_min_mm": 110,
+      "length_max_mm": 275,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/110",
+      "reference_bbox_px": [
+        77,
+        92,
+        243,
+        228
+      ],
+      "reference_axis_px": 166,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S13",
+      "name": "黄姑鱼",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map3",
+      "length_min_mm": 175,
+      "length_max_mm": 420,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        105,
+        261,
+        215
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S14",
+      "name": "黄鳍东方鲀",
+      "kind": "natural",
+      "tier": "blue",
+      "map_id": "map3",
+      "length_min_mm": 115,
+      "length_max_mm": 315,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/40",
+      "reference_bbox_px": [
+        59,
+        100,
+        261,
+        220
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S15",
+      "name": "褐菖鲉",
+      "kind": "natural",
+      "tier": "blue",
+      "map_id": "map3",
+      "length_min_mm": 90,
+      "length_max_mm": 236,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/40",
+      "reference_bbox_px": [
+        59,
+        97,
+        261,
+        224
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S16",
+      "name": "绿鳍马面鲀",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map3",
+      "length_min_mm": 150,
+      "length_max_mm": 385,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/110",
+      "reference_bbox_px": [
+        59,
+        95,
+        261,
+        225
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S17",
+      "name": "大泷六线鱼",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map3",
+      "length_min_mm": 110,
+      "length_max_mm": 295,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/110",
+      "reference_bbox_px": [
+        58,
+        112,
+        262,
+        208
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S18",
+      "name": "牙鲆",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map3",
+      "length_min_mm": 235,
+      "length_max_mm": 660,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/110",
+      "reference_bbox_px": [
+        59,
+        95,
+        261,
+        225
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S19",
+      "name": "半滑舌鳎",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map3",
+      "length_min_mm": 230,
+      "length_max_mm": 615,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/110",
+      "reference_bbox_px": [
+        59,
+        118,
+        262,
+        202
+      ],
+      "reference_axis_px": 203,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S20",
+      "name": "海鳗",
+      "kind": "natural",
+      "tier": "blue",
+      "map_id": "map3",
+      "length_min_mm": 410,
+      "length_max_mm": 1180,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/40",
+      "reference_bbox_px": [
+        58,
+        127,
+        262,
+        193
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S21",
+      "name": "龙头鱼",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map3",
+      "length_min_mm": 135,
+      "length_max_mm": 350,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/110",
+      "reference_bbox_px": [
+        58,
+        118,
+        262,
+        202
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S22",
+      "name": "黄鮟鱇",
+      "kind": "natural",
+      "tier": "purple",
+      "map_id": "map3",
+      "length_min_mm": 230,
+      "length_max_mm": 680,
+      "length_step_mm": 1,
+      "price_base": 110,
+      "price_half_span": 27,
+      "price_min": 83,
+      "price_max": 137,
+      "probability_fraction": "1/180",
+      "reference_bbox_px": [
+        58,
+        99,
+        262,
+        221
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S23",
+      "name": "斑鰶",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map3",
+      "length_min_mm": 95,
+      "length_max_mm": 265,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        109,
+        261,
+        211
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S24",
+      "name": "凤鲚",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map3",
+      "length_min_mm": 100,
+      "length_max_mm": 280,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/110",
+      "reference_bbox_px": [
+        59,
+        113,
+        261,
+        207
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S25",
+      "name": "日本鳀",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map3",
+      "length_min_mm": 60,
+      "length_max_mm": 148,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        59,
+        130,
+        261,
+        191
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S26",
+      "name": "棘头梅童鱼",
+      "kind": "natural",
+      "tier": "green",
+      "map_id": "map3",
+      "length_min_mm": 78,
+      "length_max_mm": 180,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/110",
+      "reference_bbox_px": [
+        58,
+        101,
+        262,
+        220
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S27",
+      "name": "条石鲷",
+      "kind": "natural",
+      "tier": "blue",
+      "map_id": "map3",
+      "length_min_mm": 180,
+      "length_max_mm": 455,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/40",
+      "reference_bbox_px": [
+        64,
+        92,
+        256,
+        228
+      ],
+      "reference_axis_px": 192,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S28",
+      "name": "斜带石斑鱼",
+      "kind": "natural",
+      "tier": "purple",
+      "map_id": "map3",
+      "length_min_mm": 220,
+      "length_max_mm": 605,
+      "length_step_mm": 1,
+      "price_base": 110,
+      "price_half_span": 27,
+      "price_min": 83,
+      "price_max": 137,
+      "probability_fraction": "1/180",
+      "reference_bbox_px": [
+        59,
+        102,
+        261,
+        218
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S29",
+      "name": "蓝圆鲹",
+      "kind": "natural",
+      "tier": "white",
+      "map_id": "map3",
+      "length_min_mm": 150,
+      "length_max_mm": 370,
+      "length_step_mm": 1,
+      "price_base": 15,
+      "price_half_span": 4,
+      "price_min": 11,
+      "price_max": 19,
+      "probability_fraction": "11/300",
+      "reference_bbox_px": [
+        58,
+        108,
+        262,
+        212
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S30",
+      "name": "赤魟",
+      "kind": "natural",
+      "tier": "gold",
+      "map_id": "map3",
+      "length_min_mm": 390,
+      "length_max_mm": 950,
+      "length_step_mm": 1,
+      "price_base": 300,
+      "price_half_span": 75,
+      "price_min": 225,
+      "price_max": 375,
+      "probability_fraction": "1/600",
+      "reference_bbox_px": [
+        59,
+        94,
+        261,
+        226
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S31",
+      "name": "邓氏鱼",
+      "kind": "fantasy",
+      "tier": "gold",
+      "map_id": "map3",
+      "length_min_mm": 620,
+      "length_max_mm": 1480,
+      "length_step_mm": 1,
+      "price_base": 300,
+      "price_half_span": 75,
+      "price_min": 225,
+      "price_max": 375,
+      "probability_fraction": "1/600",
+      "reference_bbox_px": [
+        58,
+        107,
+        261,
+        213
+      ],
+      "reference_axis_px": 203,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S32",
+      "name": "奇虾",
+      "kind": "fantasy",
+      "tier": "purple",
+      "map_id": "map3",
+      "length_min_mm": 215,
+      "length_max_mm": 540,
+      "length_step_mm": 1,
+      "price_base": 110,
+      "price_half_span": 27,
+      "price_min": 83,
+      "price_max": 137,
+      "probability_fraction": "1/180",
+      "reference_bbox_px": [
+        59,
+        105,
+        261,
+        214
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S33",
+      "name": "菊石",
+      "kind": "fantasy",
+      "tier": "purple",
+      "map_id": "map3",
+      "length_min_mm": 125,
+      "length_max_mm": 310,
+      "length_step_mm": 1,
+      "price_base": 110,
+      "price_half_span": 27,
+      "price_min": 83,
+      "price_max": 137,
+      "probability_fraction": "1/180",
+      "reference_bbox_px": [
+        72,
+        92,
+        248,
+        228
+      ],
+      "reference_axis_px": 176,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S34",
+      "name": "鱼龙",
+      "kind": "fantasy",
+      "tier": "purple",
+      "map_id": "map3",
+      "length_min_mm": 510,
+      "length_max_mm": 1280,
+      "length_step_mm": 1,
+      "price_base": 110,
+      "price_half_span": 27,
+      "price_min": 83,
+      "price_max": 137,
+      "probability_fraction": "1/180",
+      "reference_bbox_px": [
+        58,
+        105,
+        262,
+        215
+      ],
+      "reference_axis_px": 204,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S35",
+      "name": "沉月眷族",
+      "kind": "fantasy",
+      "tier": "gold",
+      "map_id": "map3",
+      "length_min_mm": 230,
+      "length_max_mm": 625,
+      "length_step_mm": 1,
+      "price_base": 300,
+      "price_half_span": 75,
+      "price_min": 225,
+      "price_max": 375,
+      "probability_fraction": "1/600",
+      "reference_bbox_px": [
+        86,
+        92,
+        234,
+        228
+      ],
+      "reference_axis_px": 148,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S36",
+      "name": "低语螺",
+      "kind": "fantasy",
+      "tier": "gold",
+      "map_id": "map3",
+      "length_min_mm": 85,
+      "length_max_mm": 215,
+      "length_step_mm": 1,
+      "price_base": 300,
+      "price_half_span": 75,
+      "price_min": 225,
+      "price_max": 375,
+      "probability_fraction": "1/600",
+      "reference_bbox_px": [
+        64,
+        92,
+        256,
+        228
+      ],
+      "reference_axis_px": 192,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S37",
+      "name": "蚀月鮟鱇",
+      "kind": "fantasy",
+      "tier": "purple",
+      "map_id": "map3",
+      "length_min_mm": 255,
+      "length_max_mm": 740,
+      "length_step_mm": 1,
+      "price_base": 110,
+      "price_half_span": 27,
+      "price_min": 83,
+      "price_max": 137,
+      "probability_fraction": "1/180",
+      "reference_bbox_px": [
+        59,
+        95,
+        261,
+        225
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S38",
+      "name": "花笠水母",
+      "kind": "fantasy",
+      "tier": "blue",
+      "map_id": "map3",
+      "length_min_mm": 120,
+      "length_max_mm": 335,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/40",
+      "reference_bbox_px": [
+        93,
+        92,
+        227,
+        228
+      ],
+      "reference_axis_px": 136,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S39",
+      "name": "日轮海星",
+      "kind": "fantasy",
+      "tier": "blue",
+      "map_id": "map3",
+      "length_min_mm": 90,
+      "length_max_mm": 225,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/40",
+      "reference_bbox_px": [
+        85,
+        92,
+        235,
+        228
+      ],
+      "reference_axis_px": 150,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S40",
+      "name": "葡萄海参",
+      "kind": "fantasy",
+      "tier": "green",
+      "map_id": "map3",
+      "length_min_mm": 85,
+      "length_max_mm": 220,
+      "length_step_mm": 1,
+      "price_base": 25,
+      "price_half_span": 6,
+      "price_min": 19,
+      "price_max": 31,
+      "probability_fraction": "3/110",
+      "reference_bbox_px": [
+        59,
+        109,
+        261,
+        210
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S41",
+      "name": "珊瑚钳蟹",
+      "kind": "fantasy",
+      "tier": "purple",
+      "map_id": "map3",
+      "length_min_mm": 92,
+      "length_max_mm": 238,
+      "length_step_mm": 1,
+      "price_base": 110,
+      "price_half_span": 27,
+      "price_min": 83,
+      "price_max": 137,
+      "probability_fraction": "1/180",
+      "reference_bbox_px": [
+        62,
+        92,
+        258,
+        228
+      ],
+      "reference_axis_px": 196,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S42",
+      "name": "碎冰虾",
+      "kind": "fantasy",
+      "tier": "purple",
+      "map_id": "map3",
+      "length_min_mm": 60,
+      "length_max_mm": 160,
+      "length_step_mm": 1,
+      "price_base": 110,
+      "price_half_span": 27,
+      "price_min": 83,
+      "price_max": 137,
+      "probability_fraction": "1/180",
+      "reference_bbox_px": [
+        59,
+        96,
+        261,
+        224
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S43",
+      "name": "朝霞鹿角珊瑚",
+      "kind": "fantasy",
+      "tier": "purple",
+      "map_id": "map3",
+      "length_min_mm": 105,
+      "length_max_mm": 260,
+      "length_step_mm": 1,
+      "price_base": 110,
+      "price_half_span": 27,
+      "price_min": 83,
+      "price_max": 137,
+      "probability_fraction": "1/180",
+      "reference_bbox_px": [
+        83,
+        92,
+        237,
+        228
+      ],
+      "reference_axis_px": 154,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S44",
+      "name": "灯港浮鲸",
+      "kind": "fantasy",
+      "tier": "gold",
+      "map_id": "map3",
+      "length_min_mm": 640,
+      "length_max_mm": 1600,
+      "length_step_mm": 1,
+      "price_base": 300,
+      "price_half_span": 75,
+      "price_min": 225,
+      "price_max": 375,
+      "probability_fraction": "1/600",
+      "reference_bbox_px": [
+        72,
+        92,
+        248,
+        228
+      ],
+      "reference_axis_px": 176,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S45",
+      "name": "日冕海马",
+      "kind": "fantasy",
+      "tier": "gold",
+      "map_id": "map3",
+      "length_min_mm": 58,
+      "length_max_mm": 150,
+      "length_step_mm": 1,
+      "price_base": 300,
+      "price_half_span": 75,
+      "price_min": 225,
+      "price_max": 375,
+      "probability_fraction": "1/600",
+      "reference_bbox_px": [
+        117,
+        92,
+        203,
+        228
+      ],
+      "reference_axis_px": 136,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
+    },
+    {
+      "id": "S46",
+      "name": "星砂海蛞蝓",
+      "kind": "fantasy",
+      "tier": "blue",
+      "map_id": "map3",
+      "length_min_mm": 38,
+      "length_max_mm": 100,
+      "length_step_mm": 1,
+      "price_base": 45,
+      "price_half_span": 11,
+      "price_min": 34,
+      "price_max": 56,
+      "probability_fraction": "1/40",
+      "reference_bbox_px": [
+        59,
+        107,
+        261,
+        213
+      ],
+      "reference_axis_px": 202,
+      "map_ids": [
+        "map3"
+      ],
+      "capture_modes": [
+        "lure",
+        "pole"
+      ],
+      "length_distribution": "inclusive_discrete_uniform",
+      "pole_same_pool": true
     }
   ],
   "map_pools": [
     {
       "map_id": "map1",
-      "internal_alias": "M1",
-      "entries": [
+      "selection": "tier_then_uniform",
+      "groups": [
         {
-          "fish_id": "TMP_F001",
-          "weight": 40
+          "tier": "white",
+          "weight": 44,
+          "uniform_ids": [
+            "P01",
+            "P02",
+            "P03",
+            "P06",
+            "P09",
+            "P10",
+            "P14",
+            "P15",
+            "P16",
+            "P17",
+            "P21",
+            "P24"
+          ]
         },
         {
-          "fish_id": "TMP_F002",
-          "weight": 40
+          "tier": "green",
+          "weight": 30,
+          "uniform_ids": [
+            "P04",
+            "P05",
+            "P07",
+            "P11",
+            "P12",
+            "P19",
+            "P20",
+            "P23",
+            "P26",
+            "P34"
+          ]
         },
         {
-          "fish_id": "TMP_F003",
-          "weight": 16
+          "tier": "blue",
+          "weight": 20,
+          "uniform_ids": [
+            "P08",
+            "P13",
+            "P22",
+            "P25",
+            "P27",
+            "P28",
+            "P29"
+          ]
         },
         {
-          "fish_id": "TMP_F101",
-          "weight": 4
+          "tier": "purple",
+          "weight": 5,
+          "uniform_ids": [
+            "P30",
+            "P31",
+            "P32",
+            "P33"
+          ]
+        },
+        {
+          "tier": "gold",
+          "weight": 1,
+          "uniform_ids": [
+            "P18",
+            "P35",
+            "P36"
+          ]
         }
       ]
     },
     {
       "map_id": "map2",
-      "internal_alias": "M2",
-      "entries": [
+      "selection": "tier_then_uniform",
+      "groups": [
         {
-          "fish_id": "TMP_F001",
-          "weight": 40
+          "tier": "white",
+          "weight": 44,
+          "uniform_ids": [
+            "L01",
+            "L02",
+            "L03",
+            "L04",
+            "L05",
+            "L06",
+            "L07",
+            "L10",
+            "L11",
+            "L12",
+            "L13",
+            "L24"
+          ]
         },
         {
-          "fish_id": "TMP_F002",
-          "weight": 40
+          "tier": "green",
+          "weight": 30,
+          "uniform_ids": [
+            "L08",
+            "L09",
+            "L14",
+            "L18",
+            "L19",
+            "L20",
+            "L21",
+            "L22",
+            "L37"
+          ]
         },
         {
-          "fish_id": "TMP_F003",
-          "weight": 16
+          "tier": "blue",
+          "weight": 20,
+          "uniform_ids": [
+            "L15",
+            "L17",
+            "L23",
+            "L25",
+            "L26",
+            "L27",
+            "L29",
+            "L33",
+            "L34"
+          ]
         },
         {
-          "fish_id": "TMP_F201",
-          "weight": 4
+          "tier": "purple",
+          "weight": 5,
+          "uniform_ids": [
+            "L16",
+            "L28",
+            "L31",
+            "L32",
+            "L35"
+          ]
+        },
+        {
+          "tier": "gold",
+          "weight": 1,
+          "uniform_ids": [
+            "L30",
+            "L36",
+            "L38"
+          ]
         }
       ]
     },
     {
       "map_id": "map3",
-      "internal_alias": "M3",
-      "entries": [
+      "selection": "tier_then_uniform",
+      "groups": [
         {
-          "fish_id": "TMP_F001",
-          "weight": 40
+          "tier": "white",
+          "weight": 44,
+          "uniform_ids": [
+            "S01",
+            "S03",
+            "S04",
+            "S05",
+            "S06",
+            "S08",
+            "S09",
+            "S11",
+            "S13",
+            "S23",
+            "S25",
+            "S29"
+          ]
         },
         {
-          "fish_id": "TMP_F002",
-          "weight": 40
+          "tier": "green",
+          "weight": 30,
+          "uniform_ids": [
+            "S02",
+            "S10",
+            "S12",
+            "S16",
+            "S17",
+            "S18",
+            "S19",
+            "S21",
+            "S24",
+            "S26",
+            "S40"
+          ]
         },
         {
-          "fish_id": "TMP_F003",
-          "weight": 16
+          "tier": "blue",
+          "weight": 20,
+          "uniform_ids": [
+            "S07",
+            "S14",
+            "S15",
+            "S20",
+            "S27",
+            "S38",
+            "S39",
+            "S46"
+          ]
         },
         {
-          "fish_id": "TMP_F301",
-          "weight": 4
+          "tier": "purple",
+          "weight": 5,
+          "uniform_ids": [
+            "S22",
+            "S28",
+            "S32",
+            "S33",
+            "S34",
+            "S37",
+            "S41",
+            "S42",
+            "S43"
+          ]
+        },
+        {
+          "tier": "gold",
+          "weight": 1,
+          "uniform_ids": [
+            "S30",
+            "S31",
+            "S35",
+            "S36",
+            "S44",
+            "S45"
+          ]
         }
       ]
     }
@@ -396,27 +4128,33 @@
     "free_roles": [
       {
         "id": "F01",
-        "name": "墨豆"
+        "name": "墨豆",
+        "description": "墨豆总把小翅膀收得整整齐齐，直到浮漂动了。"
       },
       {
         "id": "F02",
-        "name": "糯耳"
+        "name": "糯耳",
+        "description": "糯耳垂着一对粉耳朵，最喜欢听水边的风。"
       },
       {
         "id": "F03",
-        "name": "圆尾"
+        "name": "圆尾",
+        "description": "圆尾常顺着河岸散步，走累了就找个地方下竿。"
       },
       {
         "id": "F04",
-        "name": "团爪"
+        "name": "团爪",
+        "description": "团爪喜欢盯着涟漪，偶尔也会盯上自己的倒影。"
       },
       {
         "id": "F05",
-        "name": "栗团"
+        "name": "栗团",
+        "description": "栗团把蓬松的尾巴拢在身边，一坐就是一下午。"
       },
       {
         "id": "F06",
-        "name": "薯伯"
+        "name": "薯伯",
+        "description": "薯伯总能挑到最舒服的位置，慢悠悠地等鱼来。"
       }
     ],
     "default_owned": [
@@ -431,7 +4169,9 @@
         "theme_id": "white-dawn",
         "tier": "white",
         "ordinary_weight": 44,
-        "art_name": "麦穗软包巾"
+        "art_name": "麦穗软包巾",
+        "display_name": "麦穗软包巾",
+        "description": "把一束麦穗系在头巾边，带上清晨的麦香。"
       },
       {
         "id": "CLOTH_white-dawn",
@@ -439,7 +4179,9 @@
         "theme_id": "white-dawn",
         "tier": "white",
         "ordinary_weight": 44,
-        "art_name": "晨耕褶纹罩衫"
+        "art_name": "晨耕褶纹罩衫",
+        "display_name": "晨耕褶纹罩衫",
+        "description": "罩衫压了细褶，蹲在田埂上也很自在。"
       },
       {
         "id": "ROD_white-dawn",
@@ -447,7 +4189,9 @@
         "theme_id": "white-dawn",
         "tier": "white",
         "ordinary_weight": 44,
-        "art_name": "白桦晨钓竿"
+        "art_name": "白桦晨钓竿",
+        "display_name": "白桦晨钓竿",
+        "description": "白桦木削出的细竿，握久了会泛起柔光。"
       },
       {
         "id": "HAT_white-knit",
@@ -455,7 +4199,9 @@
         "theme_id": "white-knit",
         "tier": "white",
         "ordinary_weight": 44,
-        "art_name": "炭栗发球帽"
+        "art_name": "炭栗发球帽",
+        "display_name": "炭栗绒球帽",
+        "description": "一颗栗子似的绒球，暖到耳朵尖。"
       },
       {
         "id": "CLOTH_white-knit",
@@ -463,7 +4209,9 @@
         "theme_id": "white-knit",
         "tier": "white",
         "ordinary_weight": 44,
-        "art_name": "火塘费尔岛毛衫"
+        "art_name": "火塘费尔岛毛衫",
+        "display_name": "火塘费尔岛毛衫",
+        "description": "一圈圈织进毛衫的花纹，像炉边剪的小雪花。"
       },
       {
         "id": "ROD_white-knit",
@@ -471,7 +4219,9 @@
         "theme_id": "white-knit",
         "tier": "white",
         "ordinary_weight": 44,
-        "art_name": "烟棕木把竿"
+        "art_name": "烟棕木把竿",
+        "display_name": "烟棕木把竿",
+        "description": "木柄烘成烟棕色，仿佛还留着炭火的余温。"
       },
       {
         "id": "HAT_white-ferry",
@@ -479,7 +4229,9 @@
         "theme_id": "white-ferry",
         "tier": "white",
         "ordinary_weight": 44,
-        "art_name": "南风长后檐"
+        "art_name": "南风长后檐",
+        "display_name": "南风长后檐",
+        "description": "长长的后檐，正好挡住背后的日头。"
       },
       {
         "id": "CLOTH_white-ferry",
@@ -487,7 +4239,9 @@
         "theme_id": "white-ferry",
         "tier": "white",
         "ordinary_weight": 44,
-        "art_name": "渡头油布长衣"
+        "art_name": "渡头油布长衣",
+        "display_name": "渡头油布长衣",
+        "description": "渡口常备的油布长衣，衣摆沾着咸咸的海风。"
       },
       {
         "id": "ROD_white-ferry",
@@ -495,7 +4249,9 @@
         "theme_id": "white-ferry",
         "tier": "white",
         "ordinary_weight": 44,
-        "art_name": "芦梗轻木竿"
+        "art_name": "芦梗轻木竿",
+        "display_name": "芦梗轻木竿",
+        "description": "芦梗般轻巧，适合坐在渡口等一天的潮。"
       },
       {
         "id": "HAT_white-market",
@@ -503,7 +4259,9 @@
         "theme_id": "white-market",
         "tier": "white",
         "ordinary_weight": 44,
-        "art_name": "砂锅店折厨帽"
+        "art_name": "砂锅店折厨帽",
+        "display_name": "砂锅店折厨帽",
+        "description": "把帽沿折得整整齐齐，赶上早市第一锅热汤。"
       },
       {
         "id": "CLOTH_white-market",
@@ -511,7 +4269,9 @@
         "theme_id": "white-market",
         "tier": "white",
         "ordinary_weight": 44,
-        "art_name": "豆汤交叉围裙"
+        "art_name": "豆汤交叉围裙",
+        "display_name": "豆汤交叉围裙",
+        "description": "围裙在身前交叠，藏着豆汤铺的香气。"
       },
       {
         "id": "ROD_white-market",
@@ -519,7 +4279,9 @@
         "theme_id": "white-market",
         "tier": "white",
         "ordinary_weight": 44,
-        "art_name": "细麻旧木竿"
+        "art_name": "细麻旧木竿",
+        "display_name": "细麻旧木竿",
+        "description": "旧木竿上缠了细麻绳，摸得到一圈圈纹路。"
       },
       {
         "id": "HAT_white-birch",
@@ -527,7 +4289,9 @@
         "theme_id": "white-birch",
         "tier": "white",
         "ordinary_weight": 44,
-        "art_name": "刨花护目镜"
+        "art_name": "刨花护目镜",
+        "display_name": "刨花护目镜",
+        "description": "戴好护目镜，让卷卷的刨花尽管飞。"
       },
       {
         "id": "CLOTH_white-birch",
@@ -535,7 +4299,9 @@
         "theme_id": "white-birch",
         "tier": "white",
         "ordinary_weight": 44,
-        "art_name": "刨木背带工装"
+        "art_name": "刨木背带工装",
+        "display_name": "刨木背带工装",
+        "description": "扣好背带，木作小师傅准备出门了。"
       },
       {
         "id": "ROD_white-birch",
@@ -543,7 +4309,9 @@
         "theme_id": "white-birch",
         "tier": "white",
         "ordinary_weight": 44,
-        "art_name": "楔纹练习竿"
+        "art_name": "楔纹练习竿",
+        "display_name": "楔纹练习竿",
+        "description": "竿上的楔形纹路，记着第一次学木工的手艺。"
       },
       {
         "id": "HAT_white-linen",
@@ -551,7 +4319,9 @@
         "theme_id": "white-linen",
         "tier": "white",
         "ordinary_weight": 44,
-        "art_name": "盐白平顶草帽"
+        "art_name": "盐白平顶草帽",
+        "display_name": "盐白平顶草帽",
+        "description": "晒得盐白的平顶草帽，留了一圈阴凉。"
       },
       {
         "id": "CLOTH_white-linen",
@@ -559,7 +4329,9 @@
         "theme_id": "white-linen",
         "tier": "white",
         "ordinary_weight": 44,
-        "art_name": "蓝边水手领衫"
+        "art_name": "蓝边水手领衫",
+        "display_name": "蓝边水手领衫",
+        "description": "蓝边领子平铺在肩头，刚在海风里晾干。"
       },
       {
         "id": "ROD_white-linen",
@@ -567,7 +4339,9 @@
         "theme_id": "white-linen",
         "tier": "white",
         "ordinary_weight": 44,
-        "art_name": "蒲草细柄竿"
+        "art_name": "蒲草细柄竿",
+        "display_name": "蒲草细柄竿",
+        "description": "细柄像一茎蒲草，竿尖向水面轻轻低头。"
       },
       {
         "id": "HAT_green-frog",
@@ -575,7 +4349,9 @@
         "theme_id": "green-frog",
         "tier": "green",
         "ordinary_weight": 30,
-        "art_name": "蛙眼泳盔"
+        "art_name": "蛙眼泳盔",
+        "display_name": "蛙眼泳盔",
+        "description": "两只鼓鼓的蛙眼，悄悄探出荷叶丛。"
       },
       {
         "id": "CLOTH_green-frog",
@@ -583,7 +4359,9 @@
         "theme_id": "green-frog",
         "tier": "green",
         "ordinary_weight": 30,
-        "art_name": "荷叶侧扣救生衣"
+        "art_name": "荷叶侧扣救生衣",
+        "display_name": "荷叶侧扣救生衣",
+        "description": "把荷叶扣在身侧，换上池塘边的清凉绿。"
       },
       {
         "id": "ROD_green-frog",
@@ -591,7 +4369,9 @@
         "theme_id": "green-frog",
         "tier": "green",
         "ordinary_weight": 30,
-        "art_name": "莲脉听雨"
+        "art_name": "莲脉听雨",
+        "display_name": "莲脉听雨",
+        "description": "把荷叶的脉络收进竿身，听雨滴落进池塘。"
       },
       {
         "id": "HAT_green-orange",
@@ -599,7 +4379,9 @@
         "theme_id": "green-orange",
         "tier": "green",
         "ordinary_weight": 30,
-        "art_name": "橘叶斜贝雷"
+        "art_name": "橘叶斜贝雷",
+        "display_name": "橘叶斜贝雷",
+        "description": "一片小橘叶，给斜戴的帽子添了点俏皮。"
       },
       {
         "id": "CLOTH_green-orange",
@@ -607,7 +4389,9 @@
         "theme_id": "green-orange",
         "tier": "green",
         "ordinary_weight": 30,
-        "art_name": "木柑包裹采果裙"
+        "art_name": "木柑包裹采果裙",
+        "display_name": "柑橘采果裙",
+        "description": "裹好采果裙，把山坡上的橘色带到水边。"
       },
       {
         "id": "ROD_green-orange",
@@ -615,7 +4399,9 @@
         "theme_id": "green-orange",
         "tier": "green",
         "ordinary_weight": 30,
-        "art_name": "柑枝打潮"
+        "art_name": "柑枝打潮",
+        "display_name": "柑枝打潮",
+        "description": "挑一根弯弯的柑枝，去试试今天的潮水。"
       },
       {
         "id": "HAT_green-ginkgo",
@@ -623,7 +4409,9 @@
         "theme_id": "green-ginkgo",
         "tier": "green",
         "ordinary_weight": 30,
-        "art_name": "卷叶钟形帽"
+        "art_name": "卷叶钟形帽",
+        "display_name": "卷叶钟形帽",
+        "description": "帽檐卷成一片秋叶，轻轻拢住头顶。"
       },
       {
         "id": "CLOTH_green-ginkgo",
@@ -631,7 +4419,9 @@
         "theme_id": "green-ginkgo",
         "tier": "green",
         "ordinary_weight": 30,
-        "art_name": "秋汀大袖短襦"
+        "art_name": "秋汀大袖短襦",
+        "display_name": "秋汀大袖短襦",
+        "description": "大袖随风舒展，像两片叠起来的银杏叶。"
       },
       {
         "id": "ROD_green-ginkgo",
@@ -639,7 +4429,9 @@
         "theme_id": "green-ginkgo",
         "tier": "green",
         "ordinary_weight": 30,
-        "art_name": "金扇叶骨"
+        "art_name": "金扇叶骨",
+        "display_name": "金扇叶骨",
+        "description": "一柄秋天的小扇子，把叶骨舒展成钓竿。"
       },
       {
         "id": "HAT_green-courier",
@@ -647,7 +4439,9 @@
         "theme_id": "green-courier",
         "tier": "green",
         "ordinary_weight": 30,
-        "art_name": "蜜苔双翼盔"
+        "art_name": "蜜苔双翼盔",
+        "display_name": "蜜苔双翼盔",
+        "description": "头盔两侧生出小翅膀，捎来溪谷的消息。"
       },
       {
         "id": "CLOTH_green-courier",
@@ -655,7 +4449,9 @@
         "theme_id": "green-courier",
         "tier": "green",
         "ordinary_weight": 30,
-        "art_name": "水路邮差斜挎袋"
+        "art_name": "水路邮差斜挎袋",
+        "display_name": "水路邮差斜挎袋",
+        "description": "斜挎着邮差的袋子，今天的信寄往对岸。"
       },
       {
         "id": "ROD_green-courier",
@@ -663,7 +4459,9 @@
         "theme_id": "green-courier",
         "tier": "green",
         "ordinary_weight": 30,
-        "art_name": "河驿折尺"
+        "art_name": "河驿折尺",
+        "display_name": "河驿折尺",
+        "description": "把驿站的折尺展开，量一量溪水里的倒影。"
       },
       {
         "id": "HAT_green-tea",
@@ -671,7 +4469,9 @@
         "theme_id": "green-tea",
         "tier": "green",
         "ordinary_weight": 30,
-        "art_name": "结绳茶布额带"
+        "art_name": "结绳茶布额带",
+        "display_name": "结绳茶布额带",
+        "description": "茶布打个结，额前便添了一抹新绿。"
       },
       {
         "id": "CLOTH_green-tea",
@@ -679,7 +4479,9 @@
         "theme_id": "green-tea",
         "tier": "green",
         "ordinary_weight": 30,
-        "art_name": "茶焙斜门窄袖衫"
+        "art_name": "茶焙斜门窄袖衫",
+        "display_name": "茶焙斜门窄袖衫",
+        "description": "斜襟配窄袖，穿着它去翻一炉春茶。"
       },
       {
         "id": "ROD_green-tea",
@@ -687,7 +4489,9 @@
         "theme_id": "green-tea",
         "tier": "green",
         "ordinary_weight": 30,
-        "art_name": "焙茶千丝竹"
+        "art_name": "焙茶千丝竹",
+        "display_name": "焙茶千丝竹",
+        "description": "细竹染上焙茶色，竿梢挑着一缕茶香。"
       },
       {
         "id": "HAT_green-heron",
@@ -695,7 +4499,9 @@
         "theme_id": "green-heron",
         "tier": "green",
         "ordinary_weight": 30,
-        "art_name": "苇心尖顶箬笠"
+        "art_name": "苇心尖顶箬笠",
+        "display_name": "苇心尖顶箬笠",
+        "description": "箬笠尖尖，像芦苇丛里露出的一座小山。"
       },
       {
         "id": "CLOTH_green-heron",
@@ -703,7 +4509,9 @@
         "theme_id": "green-heron",
         "tier": "green",
         "ordinary_weight": 30,
-        "art_name": "盐泥连身涉水裤"
+        "art_name": "盐泥连身涉水裤",
+        "display_name": "盐泥连身涉水裤",
+        "description": "连身长裤带着潮滩的泥色，裤脚还留着盐霜。"
       },
       {
         "id": "ROD_green-heron",
@@ -711,7 +4519,9 @@
         "theme_id": "green-heron",
         "tier": "green",
         "ordinary_weight": 30,
-        "art_name": "滩涂苇笔"
+        "art_name": "滩涂苇笔",
+        "display_name": "滩涂苇笔",
+        "description": "芦苇做笔，把一圈水纹画在滩头。"
       },
       {
         "id": "HAT_blue-porcelain",
@@ -719,7 +4529,9 @@
         "theme_id": "blue-porcelain",
         "tier": "blue",
         "ordinary_weight": 20,
-        "art_name": "白釉花簪"
+        "art_name": "白釉花簪",
+        "display_name": "白釉花簪",
+        "description": "白瓷小花开在发间，花瓣上浮着一层釉光。"
       },
       {
         "id": "CLOTH_blue-porcelain",
@@ -727,7 +4539,9 @@
         "theme_id": "blue-porcelain",
         "tier": "blue",
         "ordinary_weight": 20,
-        "art_name": "浪纹围湛工服"
+        "art_name": "浪纹围湛工服",
+        "display_name": "浪纹工衣",
+        "description": "把青蓝浪纹描在工服上，穿着走出窑坊。"
       },
       {
         "id": "ROD_blue-porcelain",
@@ -735,7 +4549,9 @@
         "theme_id": "blue-porcelain",
         "tier": "blue",
         "ordinary_weight": 20,
-        "art_name": "釉龙吐线杖"
+        "art_name": "釉龙吐线杖",
+        "display_name": "釉龙吐线杖",
+        "description": "釉色顺着竿身流下，像一条探向水面的龙。"
       },
       {
         "id": "HAT_blue-frostwood",
@@ -743,7 +4559,9 @@
         "theme_id": "blue-frostwood",
         "tier": "blue",
         "ordinary_weight": 20,
-        "art_name": "霜杉护耳帽"
+        "art_name": "霜杉护耳帽",
+        "display_name": "霜杉护耳帽",
+        "description": "厚厚的护耳把两边裹好，挡住河谷的风。"
       },
       {
         "id": "CLOTH_blue-frostwood",
@@ -751,7 +4569,9 @@
         "theme_id": "blue-frostwood",
         "tier": "blue",
         "ordinary_weight": 20,
-        "art_name": "雪木牛角扣短外套"
+        "art_name": "雪木牛角扣短外套",
+        "display_name": "雪木牛角扣短外套",
+        "description": "一排牛角扣，扣住短外套里暖暖的空气。"
       },
       {
         "id": "ROD_blue-frostwood",
@@ -759,7 +4579,9 @@
         "theme_id": "blue-frostwood",
         "tier": "blue",
         "ordinary_weight": 20,
-        "art_name": "鹿角霜叉"
+        "art_name": "鹿角霜叉",
+        "display_name": "鹿角霜叉",
+        "description": "竿梢分出鹿角的枝杈，像刚结了一夜白霜。"
       },
       {
         "id": "HAT_blue-swallow",
@@ -767,7 +4589,9 @@
         "theme_id": "blue-swallow",
         "tier": "blue",
         "ordinary_weight": 20,
-        "art_name": "轻翼飞行耳麦"
+        "art_name": "轻翼飞行耳麦",
+        "display_name": "轻翼飞行耳麦",
+        "description": "耳边添了一双轻翼，等候远方的回音。"
       },
       {
         "id": "CLOTH_blue-swallow",
@@ -775,7 +4599,9 @@
         "theme_id": "blue-swallow",
         "tier": "blue",
         "ordinary_weight": 20,
-        "art_name": "青燕滑翔背架"
+        "art_name": "青燕滑翔背架",
+        "display_name": "青燕滑翔背架",
+        "description": "背起青燕的双翼，把天空的颜色带到岸上。"
       },
       {
         "id": "ROD_blue-swallow",
@@ -783,7 +4609,9 @@
         "theme_id": "blue-swallow",
         "tier": "blue",
         "ordinary_weight": 20,
-        "art_name": "雨燕滑翼尺"
+        "art_name": "雨燕滑翼尺",
+        "display_name": "雨燕滑翼尺",
+        "description": "沿着雨燕掠过的弧线，挑起一根轻巧的竿。"
       },
       {
         "id": "HAT_blue-chart",
@@ -791,7 +4619,9 @@
         "theme_id": "blue-chart",
         "tier": "blue",
         "ordinary_weight": 20,
-        "art_name": "海图船长三角帽"
+        "art_name": "海图船长三角帽",
+        "display_name": "海图船长三角帽",
+        "description": "把一张海图折成三角帽，船长就位。"
       },
       {
         "id": "CLOTH_blue-chart",
@@ -799,7 +4629,9 @@
         "theme_id": "blue-chart",
         "tier": "blue",
         "ordinary_weight": 20,
-        "art_name": "海雾手摇风机"
+        "art_name": "海雾手摇风机",
+        "display_name": "海雾手摇风机",
+        "description": "带着小风机，坐在礁边听风从哪边来。"
       },
       {
         "id": "ROD_blue-chart",
@@ -807,7 +4639,9 @@
         "theme_id": "blue-chart",
         "tier": "blue",
         "ordinary_weight": 20,
-        "art_name": "潮向量规"
+        "art_name": "潮向量规",
+        "display_name": "潮向量规",
+        "description": "用测风站的量规，指向潮水转弯的地方。"
       },
       {
         "id": "HAT_blue-festival",
@@ -815,7 +4649,9 @@
         "theme_id": "blue-festival",
         "tier": "blue",
         "ordinary_weight": 20,
-        "art_name": "潮鼓薄纱额冠"
+        "art_name": "潮鼓薄纱额冠",
+        "display_name": "潮鼓薄纱额冠",
+        "description": "薄纱绕过额前，像退潮时的一道白沫。"
       },
       {
         "id": "CLOTH_blue-festival",
@@ -823,7 +4659,9 @@
         "theme_id": "blue-festival",
         "tier": "blue",
         "ordinary_weight": 20,
-        "art_name": "岛祭宽袖法被"
+        "art_name": "岛祭宽袖法被",
+        "display_name": "岛祭宽袖法被",
+        "description": "披上祭典的宽袖短褂，等第一声鼓响。"
       },
       {
         "id": "ROD_blue-festival",
@@ -831,7 +4669,9 @@
         "theme_id": "blue-festival",
         "tier": "blue",
         "ordinary_weight": 20,
-        "art_name": "潮鼓耳木槌"
+        "art_name": "潮鼓耳木槌",
+        "display_name": "潮鼓耳木槌",
+        "description": "鼓槌变成了钓竿，海浪正好替它打拍子。"
       },
       {
         "id": "HAT_blue-glaze",
@@ -839,7 +4679,9 @@
         "theme_id": "blue-glaze",
         "tier": "blue",
         "ordinary_weight": 20,
-        "art_name": "莓汽透明防护面屏"
+        "art_name": "莓汽透明防护面屏",
+        "display_name": "莓汽透明防护面屏",
+        "description": "透过清亮的面屏，水面也像一层莓果糖衣。"
       },
       {
         "id": "CLOTH_blue-glaze",
@@ -847,7 +4689,9 @@
         "theme_id": "blue-glaze",
         "tier": "blue",
         "ordinary_weight": 20,
-        "art_name": "软糖管线工具腰封"
+        "art_name": "软糖管线工具腰封",
+        "display_name": "软糖管线工具腰封",
+        "description": "把软糖似的管线收进腰封，整齐又鲜亮。"
       },
       {
         "id": "ROD_blue-glaze",
@@ -855,7 +4699,9 @@
         "theme_id": "blue-glaze",
         "tier": "blue",
         "ordinary_weight": 20,
-        "art_name": "莓汽糖管"
+        "art_name": "莓汽糖管",
+        "display_name": "莓汽糖管",
+        "description": "糖管弯出漂亮的弧度，像一口微甜的汽水。"
       },
       {
         "id": "HAT_purple-kite",
@@ -863,7 +4709,9 @@
         "theme_id": "purple-kite",
         "tier": "purple",
         "ordinary_weight": 5,
-        "art_name": "缎鸢木翼发扣"
+        "art_name": "缎鸢木翼发扣",
+        "display_name": "缎鸢木翼发扣",
+        "description": "木翼扣住缎带，一只小鸢停在头顶。"
       },
       {
         "id": "CLOTH_purple-kite",
@@ -871,7 +4719,9 @@
         "theme_id": "purple-kite",
         "tier": "purple",
         "ordinary_weight": 5,
-        "art_name": "云轨折叠翼架"
+        "art_name": "云轨折叠翼架",
+        "display_name": "云轨折叠翼架",
+        "description": "把云间的航线折进翼架，轻轻背在身后。"
       },
       {
         "id": "ROD_purple-kite",
@@ -879,7 +4729,9 @@
         "theme_id": "purple-kite",
         "tier": "purple",
         "ordinary_weight": 5,
-        "art_name": "折骨纸鸢"
+        "art_name": "折骨纸鸢",
+        "display_name": "折骨纸鸢",
+        "description": "沿着折骨展开纸鸢，让长线牵住一阵风。"
       },
       {
         "id": "HAT_purple-moth",
@@ -887,7 +4739,9 @@
         "theme_id": "purple-moth",
         "tier": "purple",
         "ordinary_weight": 5,
-        "art_name": "灯蛾触角头箍"
+        "art_name": "灯蛾触角头箍",
+        "display_name": "灯蛾触角头箍",
+        "description": "两根弯弯的触角，把夜色也勾了过来。"
       },
       {
         "id": "CLOTH_purple-moth",
@@ -895,7 +4749,9 @@
         "theme_id": "purple-moth",
         "tier": "purple",
         "ordinary_weight": 5,
-        "art_name": "双翅绒领大衣"
+        "art_name": "双翅绒领大衣",
+        "display_name": "双翅绒领大衣",
+        "description": "绒领暖暖，背后拢着一对安静的翅膀。"
       },
       {
         "id": "ROD_purple-moth",
@@ -903,7 +4759,9 @@
         "theme_id": "purple-moth",
         "tier": "purple",
         "ordinary_weight": 5,
-        "art_name": "灯蛾触须钩"
+        "art_name": "灯蛾触须钩",
+        "display_name": "灯蛾触须钩",
+        "description": "竿梢向内弯起，像触须碰到一星灯火。"
       },
       {
         "id": "HAT_purple-ink",
@@ -911,7 +4769,9 @@
         "theme_id": "purple-ink",
         "tier": "purple",
         "ordinary_weight": 5,
-        "art_name": "磁流焊接面罩"
+        "art_name": "磁流焊接面罩",
+        "display_name": "磁流焊接面罩",
+        "description": "焊接面罩映着紫光，像工坊熄灯前的最后一刻。"
       },
       {
         "id": "CLOTH_purple-ink",
@@ -919,7 +4779,9 @@
         "theme_id": "purple-ink",
         "tier": "purple",
         "ordinary_weight": 5,
-        "art_name": "炉口耐热护身装"
+        "art_name": "炉口耐热护身装",
+        "display_name": "炉口耐热护身装",
+        "description": "穿上厚实的护身装，带着炉火的余温出门。"
       },
       {
         "id": "ROD_purple-ink",
@@ -927,7 +4789,9 @@
         "theme_id": "purple-ink",
         "tier": "purple",
         "ordinary_weight": 5,
-        "art_name": "铸钢雷纹竿"
+        "art_name": "铸钢雷纹竿",
+        "display_name": "铸钢雷纹竿",
+        "description": "细小的电光沿钢纹跳过，在竿梢一闪。"
       },
       {
         "id": "HAT_purple-quartz",
@@ -935,7 +4799,9 @@
         "theme_id": "purple-quartz",
         "tier": "purple",
         "ordinary_weight": 5,
-        "art_name": "石英裂壳工盔"
+        "art_name": "石英裂壳工盔",
+        "display_name": "石英裂壳工盔",
+        "description": "石英从盔顶的裂缝里探出一点亮色。"
       },
       {
         "id": "CLOTH_purple-quartz",
@@ -943,7 +4809,9 @@
         "theme_id": "purple-quartz",
         "tier": "purple",
         "ordinary_weight": 5,
-        "art_name": "晶核载物箱"
+        "art_name": "晶核载物箱",
+        "display_name": "晶核载物箱",
+        "description": "把今天采到的晶核装好，背下一座小矿山。"
       },
       {
         "id": "ROD_purple-quartz",
@@ -951,7 +4819,9 @@
         "theme_id": "purple-quartz",
         "tier": "purple",
         "ordinary_weight": 5,
-        "art_name": "晶洞错节矿杖"
+        "art_name": "晶洞错节矿杖",
+        "display_name": "晶洞错节矿杖",
+        "description": "矿杖一节错开一节，藏着晶洞深处的光。"
       },
       {
         "id": "HAT_purple-firefly",
@@ -959,7 +4829,9 @@
         "theme_id": "purple-firefly",
         "tier": "purple",
         "ordinary_weight": 5,
-        "art_name": "栖萤提灯簪"
+        "art_name": "栖萤提灯簪",
+        "display_name": "栖萤提灯簪",
+        "description": "一盏小灯栖在发间，替夜市留住一点微光。"
       },
       {
         "id": "CLOTH_purple-firefly",
@@ -967,7 +4839,9 @@
         "theme_id": "purple-firefly",
         "tier": "purple",
         "ordinary_weight": 5,
-        "art_name": "夜摊三足营灯"
+        "art_name": "夜摊三足营灯",
+        "display_name": "夜摊三足营灯",
+        "description": "带上三足营灯，在岸边摆个小小的夜摊。"
       },
       {
         "id": "ROD_purple-firefly",
@@ -975,7 +4849,9 @@
         "theme_id": "purple-firefly",
         "tier": "purple",
         "ordinary_weight": 5,
-        "art_name": "萤茧采光勺"
+        "art_name": "萤茧采光勺",
+        "display_name": "萤茧采光勺",
+        "description": "竿梢弯成勺，像是要舀起水里的星光。"
       },
       {
         "id": "HAT_purple-aurora",
@@ -983,7 +4859,9 @@
         "theme_id": "purple-aurora",
         "tier": "purple",
         "ordinary_weight": 5,
-        "art_name": "星野针织巴拉克拉瓦"
+        "art_name": "星野针织巴拉克拉瓦",
+        "display_name": "星野针织头套",
+        "description": "针织头套包住脸颊，只留一小片迎风的地方。"
       },
       {
         "id": "CLOTH_purple-aurora",
@@ -991,7 +4869,9 @@
         "theme_id": "purple-aurora",
         "tier": "purple",
         "ordinary_weight": 5,
-        "art_name": "极地绗缝连身服"
+        "art_name": "极地绗缝连身服",
+        "display_name": "极地绗缝连身服",
+        "description": "绗缝里蓄着暖意，适合守候漫长的极夜。"
       },
       {
         "id": "ROD_purple-aurora",
@@ -999,7 +4879,9 @@
         "theme_id": "purple-aurora",
         "tier": "purple",
         "ordinary_weight": 5,
-        "art_name": "极光雪橇刃梢"
+        "art_name": "极光雪橇刃梢",
+        "display_name": "极光雪橇刃梢",
+        "description": "雪橇刃般的竿梢，划开一抹淡淡的极光。"
       },
       {
         "id": "HAT_gold-sun",
@@ -1007,7 +4889,9 @@
         "theme_id": "gold-sun",
         "tier": "gold",
         "ordinary_weight": 1,
-        "art_name": "曙翼天使环"
+        "art_name": "曙翼天使环",
+        "display_name": "曙翼天使环",
+        "description": "小翅膀守着一圈晨光，金色光点时隐时现。"
       },
       {
         "id": "CLOTH_gold-sun",
@@ -1015,7 +4899,9 @@
         "theme_id": "gold-sun",
         "tier": "gold",
         "ordinary_weight": 1,
-        "art_name": "年轮根座"
+        "art_name": "年轮根座",
+        "display_name": "年轮根座",
+        "description": "坐进树根围成的年轮里，看金叶慢慢飘落。"
       },
       {
         "id": "ROD_gold-sun",
@@ -1023,7 +4909,9 @@
         "theme_id": "gold-sun",
         "tier": "gold",
         "ordinary_weight": 1,
-        "art_name": "世界树初枝"
+        "art_name": "世界树初枝",
+        "display_name": "世界树初枝",
+        "description": "世界树的第一根嫩枝，叶尖还闪着晨光。"
       },
       {
         "id": "HAT_gold-crane",
@@ -1031,7 +4919,9 @@
         "theme_id": "gold-crane",
         "tier": "gold",
         "ordinary_weight": 1,
-        "art_name": "鹤羽前庭礼冠"
+        "art_name": "鹤羽前庭礼冠",
+        "display_name": "鹤羽前庭礼冠",
+        "description": "鹤羽从额前舒展，轻轻托起一顶礼冠。"
       },
       {
         "id": "CLOTH_gold-crane",
@@ -1039,7 +4929,9 @@
         "theme_id": "gold-crane",
         "tier": "gold",
         "ordinary_weight": 1,
-        "art_name": "纸鹤仪仗圆台"
+        "art_name": "纸鹤仪仗圆台",
+        "display_name": "纸鹤仪仗圆台",
+        "description": "在圆台上坐稳，陪纸鹤一起迎接清晨。"
       },
       {
         "id": "ROD_gold-crane",
@@ -1047,7 +4939,9 @@
         "theme_id": "gold-crane",
         "tier": "gold",
         "ordinary_weight": 1,
-        "art_name": "丹顶纸羽折骨"
+        "art_name": "丹顶纸羽折骨",
+        "display_name": "丹顶纸羽竿",
+        "description": "红顶点在纸羽之间，竿骨折出白鹤的姿态。"
       },
       {
         "id": "HAT_gold-whale",
@@ -1055,7 +4949,9 @@
         "theme_id": "gold-whale",
         "tier": "gold",
         "ordinary_weight": 1,
-        "art_name": "鱼群水镜圆盔"
+        "art_name": "鱼群水镜圆盔",
+        "display_name": "鱼群水镜圆盔",
+        "description": "隔着圆圆的水镜，仿佛能看见一群小鱼。"
       },
       {
         "id": "CLOTH_gold-whale",
@@ -1063,7 +4959,9 @@
         "theme_id": "gold-whale",
         "tier": "gold",
         "ordinary_weight": 1,
-        "art_name": "鲸腹浮舱"
+        "art_name": "鲸腹浮舱",
+        "display_name": "鲸腹浮舱",
+        "description": "坐进鲸鱼肚子似的浮舱，身边冒出一串气泡。"
       },
       {
         "id": "ROD_gold-whale",
@@ -1071,7 +4969,9 @@
         "theme_id": "gold-whale",
         "tier": "gold",
         "ordinary_weight": 1,
-        "art_name": "沉鲸弧肋"
+        "art_name": "沉鲸弧肋",
+        "display_name": "沉鲸弧肋",
+        "description": "竿身弯成鲸肋的弧度，带着深海的蓝。"
       },
       {
         "id": "HAT_gold-hour",
@@ -1079,7 +4979,9 @@
         "theme_id": "gold-hour",
         "tier": "gold",
         "ordinary_weight": 1,
-        "art_name": "齿轮钟塔高礼帽"
+        "art_name": "齿轮钟塔高礼帽",
+        "display_name": "齿轮钟塔高礼帽",
+        "description": "把一座小钟塔戴在头顶，齿轮藏在帽檐间。"
       },
       {
         "id": "CLOTH_gold-hour",
@@ -1087,7 +4989,9 @@
         "theme_id": "gold-hour",
         "tier": "gold",
         "ordinary_weight": 1,
-        "art_name": "时砂维修束带"
+        "art_name": "时砂维修束带",
+        "display_name": "时砂维修束带",
+        "description": "系好维修束带，收起从钟里漏下的时砂。"
       },
       {
         "id": "ROD_gold-hour",
@@ -1095,7 +4999,9 @@
         "theme_id": "gold-hour",
         "tier": "gold",
         "ordinary_weight": 1,
-        "art_name": "逆刻擒纵长臂"
+        "art_name": "逆刻擒纵长臂",
+        "display_name": "逆刻擒纵长臂",
+        "description": "钟表的长臂伸向水面，像要拨回一小格时光。"
       },
       {
         "id": "HAT_gold-wish",
@@ -1103,7 +5009,9 @@
         "theme_id": "gold-wish",
         "tier": "gold",
         "ordinary_weight": 1,
-        "art_name": "柿枝云肩蝶发冠"
+        "art_name": "柿枝云肩蝶发冠",
+        "display_name": "柿枝蝶冠",
+        "description": "柿枝绕成花冠，一只小蝶停在枝头。"
       },
       {
         "id": "CLOTH_gold-wish",
@@ -1111,7 +5019,9 @@
         "theme_id": "gold-wish",
         "tier": "gold",
         "ordinary_weight": 1,
-        "art_name": "柿绣圆领节衣"
+        "art_name": "柿绣圆领节衣",
+        "display_name": "柿绣圆领节衣",
+        "description": "圆领节衣绣满熟柿，把丰收的喜气穿在身上。"
       },
       {
         "id": "ROD_gold-wish",
@@ -1119,7 +5029,9 @@
         "theme_id": "gold-wish",
         "tier": "gold",
         "ordinary_weight": 1,
-        "art_name": "熟柿走马灯挑杆"
+        "art_name": "熟柿走马灯挑杆",
+        "display_name": "熟柿走马灯挑杆",
+        "description": "挑起一盏熟柿色的走马灯，等天边亮起晚霞。"
       },
       {
         "id": "HAT_gold-koi",
@@ -1127,7 +5039,9 @@
         "theme_id": "gold-koi",
         "tier": "gold",
         "ordinary_weight": 1,
-        "art_name": "鲤旗转轴顶饰"
+        "art_name": "鲤旗转轴顶饰",
+        "display_name": "鲤旗转轴顶饰",
+        "description": "鲤旗高高扬起，巡游从头顶开始。"
       },
       {
         "id": "CLOTH_gold-koi",
@@ -1135,7 +5049,9 @@
         "theme_id": "gold-koi",
         "tier": "gold",
         "ordinary_weight": 1,
-        "art_name": "朱鲤醒狮巡游甲"
+        "art_name": "朱鲤醒狮巡游甲",
+        "display_name": "朱鲤醒狮巡游甲",
+        "description": "朱红的甲衣借来醒狮的神气，衬着一身喜色。"
       },
       {
         "id": "ROD_gold-koi",
@@ -1143,7 +5059,9 @@
         "theme_id": "gold-koi",
         "tier": "gold",
         "ordinary_weight": 1,
-        "art_name": "飞鲤招潮旗"
+        "art_name": "飞鲤招潮旗",
+        "display_name": "飞鲤招潮旗",
+        "description": "把飞鲤挂上长竿，让它迎着潮水游向天空。"
       }
     ],
     "equipped_per_category": 1,
@@ -1158,7 +5076,24 @@
       "preserve_duplicate_streak": true,
       "preserve_legacy_copy_in_history": true
     },
-    "fallback_role": "F01"
+    "fallback_role": "F01",
+    "default_definitions": [
+      {
+        "id": "BASE_HAT",
+        "display_name": "无头饰",
+        "description": "摘下头饰，吹吹河边的风。"
+      },
+      {
+        "id": "BASE_CLOTH",
+        "display_name": "原本模样",
+        "description": "露出伙伴原本的花色。"
+      },
+      {
+        "id": "BASE_ROD",
+        "display_name": "基础鱼竿",
+        "description": "一根轻便的鱼竿，陪你从第一条鱼钓起。"
+      }
+    ]
   },
   "asset_storage": {
     "versioned": true,
@@ -1185,7 +5120,7 @@
     "云同步与扩展图鉴"
   ],
   "records": {
-    "species_total": 6,
+    "species_total": 120,
     "unknown_show_name": false,
     "unknown_text": "？",
     "discovered_fields": [
@@ -1217,13 +5152,15 @@
     "card_enabled": true
   },
   "copy": {
-    "fish_names": 6,
+    "fish_names": 120,
     "authority": "用户明确授权总控补齐缺失设计文案并归档推送；不冒充shioko0315确认",
     "source": "文案交接 v0.1/03 B0-B1界面文案定稿.md",
-    "skin_names_and_descriptions": 0,
+    "skin_names_and_descriptions": 93,
     "unknown_fish_text": "？",
-    "status": "原文案按历史版本保留，Q34 新品与迁移说明【交文案策划定】",
-    "wardrobe_names_pending_review": 90
+    "status": "2026-12-18 用户授权总控补齐 Q31、Q34 文案。Q39 仅将房间人数上限 4 改为 5。",
+    "wardrobe_names_pending_review": 0,
+    "role_names_and_descriptions": 6,
+    "wardrobe_and_pc_source": "文案交接 v0.1/06 Q31与Q34界面及外观文案定稿.md"
   },
   "room_rules_reference": "同图房间 v0.1/01 房间规则与模拟陪伴.md",
   "pc_input_rules_reference": "PC输入 v0.1/01 PC后台输入与开关.md",
@@ -1237,5 +5174,18 @@
     ],
     "preserve_hidden_progress": true,
     "fallback": "路亚"
+  },
+  "fish_migration": {
+    "retire_ids": [
+      "TMP_F001",
+      "TMP_F002",
+      "TMP_F003",
+      "TMP_F101",
+      "TMP_F201",
+      "TMP_F301"
+    ],
+    "remove_legacy_fish_and_codex_only": true,
+    "compensation": 0,
+    "preserve_other_progress": true
   }
 }
