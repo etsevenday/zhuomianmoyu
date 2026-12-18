@@ -14,7 +14,7 @@ namespace Moyu.Core.Rooms
     public enum RoomResult
     {
         Ok,
-        /// <summary>已满 4 人（Q15），第 5 人不加入、不挤走已有成员。</summary>
+        /// <summary>已满 5 人（同图房间 01 §4.1），第 6 人不加入、不挤走已有成员。</summary>
         Full,
         /// <summary>只有房主能切图（Q17）。</summary>
         NotHost,
@@ -22,7 +22,7 @@ namespace Moyu.Core.Rooms
         Migrating,
         /// <summary>没有这个成员，或房间已结束。</summary>
         NotFound,
-        /// <summary>切到当前地图或不认识的地图：什么都不改。</summary>
+        /// <summary>切到当前地图、不认识的地图，或换到不可选的模式（Q35 摸鱼）：什么都不改。</summary>
         Unchanged,
     }
 
@@ -122,7 +122,14 @@ namespace Moyu.Core.Rooms
     /// </summary>
     public sealed class Room
     {
-        public const int Capacity = 4;
+        /// <summary>每房最多 5 人，含房主（同图房间 01 §4.1，2026-12-15 取代 Q15 的 4 人）。</summary>
+        public const int Capacity = 5;
+
+        /// <summary>
+        /// 房间规则版本：人数、可选模式这类各端必须一致的规则变了就加 1。拼进联机版本串（RoomLink.WireVersion），
+        /// 新旧规则同房走"版本不一致"。1：4 人、三种模式（B3—B12）；2：5 人、只有路亚和手竿（B13，Q35）。
+        /// </summary>
+        public const int RulesVersion = 2;
 
         private readonly MapCatalog _maps;
         private readonly SpotPlanner _planner = new SpotPlanner();
@@ -180,7 +187,7 @@ namespace Moyu.Core.Rooms
 
         public RoomMember? Find(string? id) => _members.FirstOrDefault(m => m.Id == id);
 
-        /// <summary>新成员加入（含重新加入）：满 4 人拒绝；否则排到最后、自动安排位置。</summary>
+        /// <summary>新成员加入（含重新加入）：满 5 人拒绝、不挤走任何人；否则排到最后、自动安排位置。</summary>
         public RoomResult Add(RoomMember member)
         {
             if (Ended) return RoomResult.NotFound;
@@ -266,21 +273,24 @@ namespace Moyu.Core.Rooms
             return (RoomResult.Ok, place);
         }
 
-        /// <summary>成员换模式：换到另一种区域（岸边↔浅水）或原来没落点才重新安排，岸边两种模式之间不动（09 §2）。</summary>
+        /// <summary>
+        /// 成员换模式：只能换到可选的模式（Q35：路亚、手竿），摸鱼回"什么都不改"。路亚、手竿都在岸上，换了不动；
+        /// 原来没落点（安排失败过）才再安排一次（09 §2）。
+        /// </summary>
         public RoomResult SetMode(string memberId, FishingMode mode)
         {
             var member = Find(memberId);
             if (member == null || Ended) return RoomResult.NotFound;
             if (Migrating) return RoomResult.Migrating;
-            bool sameArea = member.Mode.Area() == mode.Area();
+            if (!mode.IsSelectable()) return RoomResult.Unchanged;
             member.Mode = mode;
-            if (!sameArea || member.Spot == null) member.Spot = Arrange(member);
+            if (member.Spot == null) member.Spot = Arrange(member);
             return RoomResult.Ok;
         }
 
-        /// <summary>同一区域里别人的落点，选位和安排时都要避开。</summary>
+        /// <summary>别人的落点，选位和安排时都要避开。大家都站在岸上（Q35 起浅水不站人）。</summary>
         public IEnumerable<ScenePoint> OthersIn(RoomMember member) =>
-            _members.Where(m => m != member && m.Spot.HasValue && m.Mode.Area() == member.Mode.Area()).Select(m => m.Spot!.Value);
+            _members.Where(m => m != member && m.Spot.HasValue).Select(m => m.Spot!.Value);
 
         /// <summary>
         /// 好友收获表现：同一事件只认一次；旧代次、已不在房间的成员的消息不认（01 §6、SIM-10）。
@@ -336,6 +346,8 @@ namespace Moyu.Core.Rooms
 
         private void Enter(RoomMember member)
         {
+            // 带着摸鱼进来的（Q35 暂停）按路亚算，不把人放进浅水
+            if (!member.Mode.IsSelectable()) member.Mode = FishingMode.Lure;
             member.JoinOrder = _nextJoin++;
             _members.Add(member);
         }

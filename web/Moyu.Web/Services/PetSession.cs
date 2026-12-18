@@ -54,7 +54,7 @@ public sealed partial class PetSession
     }
 
     public PetController Pet { get; private set; } =
-        new(new DesktopLayout(), MapCatalog.CreatePlaceholder());
+        new(new DesktopLayout(), MapCatalog.Create());
 
     public FishCatalog FishCatalog { get; } = FishCatalog.CreateTemporary();
     public SkinCatalog Skins { get; } = SkinCatalog.CreateFirstBatch();
@@ -180,7 +180,7 @@ public sealed partial class PetSession
     public async Task LoadAsync()
     {
         var prefs = await _prefs.LoadAsync();
-        Pet = PetController.FromPrefs(new DesktopLayout(), MapCatalog.CreatePlaceholder(), prefs);
+        Pet = PetController.FromPrefs(new DesktopLayout(), MapCatalog.Create(), prefs);
         Writer = await _js.InvokeAsync<bool>("moyuPlay.acquireWriter");
         await LoadProfileAsync();
         StartPoleLoop();
@@ -188,7 +188,7 @@ public sealed partial class PetSession
 
     public async Task ReloadPrefsAsync()
     {
-        Pet = PetController.FromPrefs(new DesktopLayout(), MapCatalog.CreatePlaceholder(), await _prefs.LoadAsync());
+        Pet = PetController.FromPrefs(new DesktopLayout(), MapCatalog.Create(), await _prefs.LoadAsync());
         PoleCheck();
         Notify();
     }
@@ -384,6 +384,7 @@ public sealed partial class PetSession
         if (_dirty) ScheduleSave(SaveDebounceMs);
         if (confirming.Count == 0) return;
         foreach (var f in confirming) _unconfirmed.Remove(f);
+        ShowHook(SelfId, confirming[^1].SpeciesId); // 钓中：存进去了才上钩（画面不参与记奖）
         ShowCard(confirming);
         NetCatches(confirming);
     }

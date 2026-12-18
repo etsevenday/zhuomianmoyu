@@ -31,7 +31,7 @@ public sealed partial class PetSession
     /// <summary>几位好友挨得很近地收获时只响一声（01 §4.6 允许合并声音）。</summary>
     private const int ChimeMergeMs = 300;
 
-    private static readonly FishingMode[] SampleModes = { FishingMode.Lure, FishingMode.Pole, FishingMode.Wade };
+    private static readonly FishingMode[] SampleModes = { FishingMode.Lure, FishingMode.Pole }; // Q35 暂停摸鱼：模拟成员只在路亚、手竿里选
     private static readonly string[] SampleScenes = { "WEB_SCENE_02", "WEB_SCENE_03", "BASE_SCENE" };
 
     public Room? Room { get; private set; }
@@ -288,19 +288,7 @@ public sealed partial class PetSession
         else SyncSelf();
     }
 
-    public void SelectMap(string mapId)
-    {
-        if (Room == null)
-        {
-            Pet.SelectMap(mapId);
-            return;
-        }
-        var r = Link?.SwitchMap(mapId) ?? Room.SwitchMap(SelfId, mapId);
-        if (r == RoomResult.Migrating) Say(Texts.RoomMigratingLocked);
-        else if (r == RoomResult.NotHost) Say(Texts.RoomHostOnlyMap);
-        if (Link != null) _ = NetProcessAsync();
-        else SyncSelf();
-    }
+    // 选图见 PetSession.Scene.cs 的 SelectMapAsync：新图解码好才切（B13，图和区域是同一个版本）
 
     /// <summary>单击场景选位。房间里要避开其他成员的落点（09 §4.3）；迁移中不确认、提示一下，不冒"放不下"。</summary>
     public PlaceResult ClickScene(ScenePoint point)
@@ -380,6 +368,7 @@ public sealed partial class PetSession
         if (Pet.State.Collapsed || Pet.State.Closed) return;
         if (!_friendCards.TryGetValue(m.Id, out var card)) _friendCards[m.Id] = card = new FriendCard { MemberId = m.Id, Name = m.Name };
         card.Fish.Add((speciesId, mm));
+        ShowHook(m.Id, speciesId); // 鱼挂在好友自己的线头上（02 §3.3），不在本人这边
         card.Timer?.Cancel();
         var timer = card.Timer = new CancellationTokenSource();
         _ = Later(CardMs, timer.Token, () =>
@@ -477,7 +466,7 @@ public sealed partial class PetSession
     {
         int n = ++_simCount;
         int k = (n - 1) % 3;
-        var m = new RoomMember($"sim{n}", Texts.SimFriendName(n), false, true, SampleModes[k])
+        var m = new RoomMember($"sim{n}", Texts.SimFriendName(n), false, true, SampleModes[k % SampleModes.Length])
         {
             Character = $"WEB_CHAR_0{k + 1}",
             Rod = $"WEB_ROD_0{(k + 1) % 3 + 1}",

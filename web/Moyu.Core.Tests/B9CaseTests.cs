@@ -10,11 +10,10 @@ namespace Moyu.Core.Tests;
 /// </summary>
 public partial class B9CaseTests
 {
-    private static readonly MapCatalog Maps = MapCatalog.CreatePlaceholder();
+    private static readonly MapCatalog Maps = MapCatalog.Create();
     private const string M1 = MapCatalog.Pond;
     private const string M2 = MapCatalog.Stream;
     private const string Ver = "v1";
-    private const double ShoreY = 565;
 
     /// <summary>内存里的假房间服务。</summary>
     private sealed class Lobby
@@ -171,16 +170,18 @@ public partial class B9CaseTests
         Assert.That(layouts, Has.Count.EqualTo(1), string.Join("\n", rooms.Select(r => $"{r.id}: {Layout(r.Room!)}")));
     }
 
-    /// <summary>岸边一个此刻谁都不在、放得下的点。</summary>
+    /// <summary>岸边一个此刻谁都不在、放得下的点：在岸区外接矩形里从左到右、从上到下按 10 一格找第一个。</summary>
     private static ScenePoint FreeShorePoint(Room room)
     {
         var planner = new SpotPlanner();
-        var others = room.Members.Where(m => m.Mode.Area() == AreaKind.Shore && m.Spot != null).Select(m => m.Spot!.Value).ToList();
-        for (double x = room.Map.Shore.Left + 60; x < room.Map.Shore.Right - 60; x += 10)
-        {
-            var p = new ScenePoint(x, ShoreY);
-            if (planner.TryPlace(room.Map, FishingMode.Lure, p, others) == PlaceResult.Placed) return p;
-        }
+        var others = room.Members.Where(m => m.Spot != null).Select(m => m.Spot!.Value).ToList();
+        var b = room.Map.Shore.Bounds;
+        for (double x = Math.Ceiling(b.Left / 10) * 10; x < b.Right; x += 10)
+            for (double y = Math.Ceiling(b.Top / 10) * 10; y < b.Bottom; y += 10)
+            {
+                var p = new ScenePoint(x, y);
+                if (planner.TryPlace(room.Map, FishingMode.Lure, p, others) == PlaceResult.Placed) return p;
+            }
         throw new InvalidOperationException("岸边没空位");
     }
 
@@ -215,8 +216,8 @@ public partial class B9CaseTests
     {
         var lobby = new Lobby();
         lobby.Enter("a");
-        lobby.Make("b", FishingMode.Wade);
-        lobby.Enter("b", FishingMode.Wade);
+        lobby.Make("b", FishingMode.Pole);
+        lobby.Enter("b", FishingMode.Pole);
         lobby.Make("c", FishingMode.Pole);
         lobby.Links["c"].UpdateProfile(new MemberProfile { Name = "小C", Mode = FishingMode.Pole, Character = "WEB_CHAR_02", SceneSkin = "WEB_SCENE_03" });
         lobby.Links["c"].Out.Clear();
@@ -224,7 +225,7 @@ public partial class B9CaseTests
         lobby.Enter("d");
         AssertConverged(lobby);
         var room = lobby.Links["d"].Room!;
-        Assert.That(room.Members.Select(m => (m.Id, m.Mode)), Is.EqualTo(new[] { ("a", FishingMode.Lure), ("b", FishingMode.Wade), ("c", FishingMode.Pole), ("d", FishingMode.Lure) }));
+        Assert.That(room.Members.Select(m => (m.Id, m.Mode)), Is.EqualTo(new[] { ("a", FishingMode.Lure), ("b", FishingMode.Pole), ("c", FishingMode.Pole), ("d", FishingMode.Lure) }));
         Assert.That(room.Members.All(m => m.Spot != null));
         var c = room.Find("c")!;
         Assert.That((c.Name, c.Character, c.SceneSkin), Is.EqualTo(("小C", "WEB_CHAR_02", "WEB_SCENE_03")));
@@ -325,7 +326,7 @@ public partial class B9CaseTests
         string Q(int req, int epoch, string map, string body) => $"Q|{req}|{epoch}|{map}|{body}";
         lobby.Queue("a", l => l.Message("b", Q(10, 1, M2, $"place|{p.X}|{p.Y}")));
         lobby.Queue("a", l => l.Message("b", Q(11, 0, M1, $"place|{p.X}|{p.Y}")));
-        lobby.Queue("a", l => l.Message("b", Q(12, 0, M1, "mode|Wade")));
+        lobby.Queue("a", l => l.Message("b", Q(12, 0, M1, "mode|Pole")));
         lobby.Run();
         Assert.That(host.Find("b")!.Spot, Is.EqualTo(bSpot));
         Assert.That(host.Find("b")!.Mode, Is.EqualTo(FishingMode.Lure));
@@ -430,7 +431,7 @@ public partial class B9CaseTests
         // 旧房主写房间数据：服务不让写；就算旧快照被转到别人手里也不认
         a.Out.Add(new LinkCommand(LinkOp.SetLobbyData, "room", oldSnap));
         foreach (var id in new[] { "c", "d" }) lobby.Queue(id, l => l.LobbyData(oldSnap));
-        lobby.Queue("b", l => l.Message("a", $"Q|99|1|{M1}|mode|Wade"));
+        lobby.Queue("b", l => l.Message("a", $"Q|99|1|{M1}|mode|Pole"));
         lobby.Run();
         Assert.That(lobby.Data["room"], Is.Not.EqualTo(oldSnap));
         Assert.That(Layout(lobby.Links["b"].Room!), Is.EqualTo(layout));
@@ -450,7 +451,7 @@ public partial class B9CaseTests
         Assert.That(Notes(c, LinkNoteKind.Migrating).Count(), Is.EqualTo(1));
         var p = FreeShorePoint(c.Room!);
         Assert.That(c.Place(p).Result, Is.EqualTo(RoomResult.Migrating));
-        Assert.That(c.SetMode(FishingMode.Wade), Is.EqualTo(RoomResult.Migrating));
+        Assert.That(c.SetMode(FishingMode.Pole), Is.EqualTo(RoomResult.Migrating));
         Assert.That(c.SwitchMap(M2), Is.EqualTo(RoomResult.Migrating));
         Assert.That(c.Out, Is.Empty, "迁移中什么都不发");
         foreach (var id in new[] { "b", "d" })
@@ -575,16 +576,16 @@ public partial class B9CaseTests
         Assert.That(lobby.Links["a"].Room!.Members, Has.Count.EqualTo(2));
     }
 
-    [Test(Description = "B9-17 房主收到第 5 人的进房和资料：不加人、快照不变")]
+    [Test(Description = "B9-17 房主收到满员后再来的人（B13 起第 6 人）的进房和资料：不加人、快照不变")]
     public void Host_does_not_add_a_fifth()
     {
-        var lobby = Four();
+        var lobby = Four("a", "b", "c", "d", "e");
         var snap = lobby.Data["room"];
         var a = lobby.Links["a"];
-        a.MemberJoined("e");
-        a.MemberData("e", RoomWire.Profile(new MemberProfile { Name = "E" }));
+        a.MemberJoined("f");
+        a.MemberData("f", RoomWire.Profile(new MemberProfile { Name = "F" }));
         lobby.Run();
-        Assert.That(a.Room!.Members, Has.Count.EqualTo(4));
+        Assert.That(a.Room!.Members, Has.Count.EqualTo(5));
         Assert.That(lobby.Data["room"], Is.EqualTo(snap));
     }
 
@@ -603,14 +604,16 @@ public partial class B9CaseTests
         Assert.That(b.Room.MapId, Is.EqualTo(M2));
         Assert.That(b.Room.Members.All(m => m.Spot != null));
         Assert.That(Notes(b, LinkNoteKind.Changed), Is.Not.Empty);
-        // 成员换模式经房主确认：去浅水、重新安排
-        b.SetMode(FishingMode.Wade);
-        lobby.Run();
-        Assert.That(a.Room!.Find("b")!.Mode, Is.EqualTo(FishingMode.Wade));
-        Assert.That(lobby.Sent.Last(s => s.To == "b").Text, Does.Match(@"^A\|\d+\|Ok\|"));
+        // 成员换模式经房主确认（B13 起只有路亚、手竿，岸上互换不动）
+        var bSpot = a.Room!.Find("b")!.Spot;
         b.SetMode(FishingMode.Pole);
         lobby.Run();
-        Assert.That(a.Room.Find("b")!.Mode, Is.EqualTo(FishingMode.Pole), "第二次换模式也执行");
+        Assert.That(a.Room!.Find("b")!.Mode, Is.EqualTo(FishingMode.Pole));
+        Assert.That(a.Room!.Find("b")!.Spot, Is.EqualTo(bSpot));
+        Assert.That(lobby.Sent.Last(s => s.To == "b").Text, Does.Match(@"^A\|\d+\|Ok\|"));
+        b.SetMode(FishingMode.Lure);
+        lobby.Run();
+        Assert.That(a.Room.Find("b")!.Mode, Is.EqualTo(FishingMode.Lure), "第二次换模式也执行");
         AssertConverged(lobby);
     }
 }

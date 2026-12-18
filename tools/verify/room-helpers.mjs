@@ -1,12 +1,12 @@
-// B9、B10 共用：房间相关的定稿文案（脚本里比对用）和页面里的读数助手（window.__t，记出现过的状态行到 window.__seen）。
+// B9、B10、B11、B13 共用（B13 起房间上限 5 人）：房间相关的定稿文案（脚本里比对用）和页面里的读数助手（window.__t，记出现过的状态行到 window.__seen）。
 export const T_ = {
   create: '创建房间', creating: '正在创建房间…', waiting: '等待好友加入…', inviteSent: '已发出邀请，等待好友加入。',
   joining: '正在加入房间…', joined: '已加入房间。', inviteGone: '邀请已失效，或房间已结束。', version: '游戏版本不一致，暂时无法加入。',
   friendsTitle: '在线Steam好友', online: '在线', playing: '正在玩桌面摸鱼', inRoom: '已在房间里', invite: '邀请', noFriends: '暂时没有在线的Steam好友。',
-  full: '房间已满（4/4）。', hostOnly: '只有房主可以切换地图。', followed: m => `已跟随房间前往${m}，原地图进度已保留。`,
+  full: '房间已满（5/5）。', hostOnly: '只有房主可以切换地图。', followed: m => `已跟随房间前往${m}，原地图进度已保留。`,
   left: m => `已离开房间，留在${m}。个人进度和资产已保留。`, migrating: '房主已离开，正在切换房主…', newHost: n => `${n}已成为房主。`,
   rejoined: n => `${n}已重新加入房间。`, gone: n => `${n}已断线，位置已释放。`, selfDropped: '连接已中断，原位置已释放。重新加入后会重新安排位置。',
-  catchTitle: n => `${n}的新鱼获`, tankGone: '对方已离开房间，暂时无法查看。', noRoom: '这里放不下', count: n => `房间人数 ${n}/4（含房主）`,
+  catchTitle: n => `${n}的新鱼获`, tankGone: '对方已离开房间，暂时无法查看。', noRoom: '这里放不下', count: n => `房间人数 ${n}/5（含房主）`,
 };
 
 export const ROOM_HELPERS = `window.__seen = [];

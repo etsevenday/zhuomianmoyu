@@ -254,6 +254,24 @@
         await Commit();
     }
 
+    /// <summary>模拟房间加到 n 人（含本人），返回人数（B13-25、B13-95）。</summary>
+    [JSInvokable]
+    public async Task<int> DevRoomFill(int n)
+    {
+        var count = Session.DevRoomFill(n);
+        await Commit();
+        return count;
+    }
+
+    /// <summary>让某位模拟成员换模式，返回房间结果（B13-88）。</summary>
+    [JSInvokable]
+    public async Task<string> DevRoomMode(string id, string mode)
+    {
+        var r = Session.DevRoomMode(id, mode);
+        await Commit();
+        return r;
+    }
+
     private async Task ToggleSaveFailure() => await JS.InvokeAsync<object>("moyuDev.failSaves", !_failSaves);
 
     [JSInvokable]
@@ -282,6 +300,8 @@
     [JSInvokable]
     public async Task OnSceneClicked(string kind, double x, double y)
     {
+        // 画面还是上一张图（新图没到）：按哪张图判都不对，这次单击不判选位（B13-24，图和区域是同一个版本）
+        if (!Session.SceneInSync) return;
         var result = Session.ClickScene(new ScenePoint(x, y));
         if (result == PlaceResult.NoRoom)
         {

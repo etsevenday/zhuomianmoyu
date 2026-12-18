@@ -32,6 +32,8 @@ export async function runBatch({ batch, helpers, run, defaultUrl = 'https://etse
   let ws, msgId = 0;
   const waiters = new Map();
   const consoleErrors = [];
+  // 事件监听（B13 起）：拦截、拖慢请求（Fetch 域）和记网络请求（Network 域）要收 CDP 事件。不注册时和以前一样只记控制台报错。
+  const listeners = new Set();
   const send = (method, params = {}, sessionId) => new Promise((ok, bad) => {
     const i = ++msgId;
     waiters.set(i, { ok, bad });
@@ -47,6 +49,7 @@ export async function runBatch({ batch, helpers, run, defaultUrl = 'https://etse
           const d = JSON.parse(m.data);
           if (d.method === 'Runtime.exceptionThrown') consoleErrors.push(d.params.exceptionDetails?.exception?.description || d.params.exceptionDetails?.text);
           if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') consoleErrors.push(d.params.args.map(a => a.value ?? a.description).join(' '));
+          if (d.method) for (const l of listeners) { try { l(d); } catch { } }
           const w = d.id && waiters.get(d.id);
           if (w) { waiters.delete(d.id); d.error ? w.bad(new Error(d.error.message)) : w.ok(d.result); }
         };
@@ -117,6 +120,53 @@ export async function runBatch({ batch, helpers, run, defaultUrl = 'https://etse
         const r = await s('Page.captureScreenshot', { format: 'png' });
         fs.writeFileSync(path.join(out, 'screenshots', name + '.png'), Buffer.from(r.data, 'base64'));
       },
+      /** 收这个标签页的某个 CDP 事件；返回取消函数。 */
+      on(method, fn) {
+        const l = d => { if (d.method === method && d.sessionId === sessionId) fn(d.params); };
+        listeners.add(l);
+        return () => listeners.delete(l);
+      },
+      /**
+       * 拦截请求（CDP Fetch 域）。rules：[{ url: 'Fetch 的通配，如 *lake.webp*', status?: 404, delay?: 毫秒 }]，
+       * 有 status 的直接按这个状态码回空响应，有 delay 的拖这么久再放行。返回 { hits, stop() }，hits 记命中过的地址。
+       * 同一个标签页同时只开一组规则（再调一次会先停掉旧的）。
+       */
+      async intercept(rules) {
+        await t._stopIntercept?.();
+        const hits = [];
+        const timers = new Set();
+        const match = url => rules.find(r => new RegExp('^' + r.url.split('*').map(x => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$').test(url));
+        const off = t.on('Fetch.requestPaused', p => {
+          const r = match(p.request.url);
+          hits.push({ url: p.request.url, at: Date.now(), rule: r ? r.url : null });
+          if (r?.status) { s('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: r.status, body: '' }).catch(() => { }); return; }
+          const go = () => s('Fetch.continueRequest', { requestId: p.requestId }).catch(() => { });
+          if (r?.delay) { const h = setTimeout(() => { timers.delete(h); go(); }, r.delay); timers.add(h); } else go();
+        });
+        await s('Fetch.enable', { patterns: rules.map(r => ({ urlPattern: r.url, requestStage: 'Request' })) });
+        const stop = async () => {
+          off();
+          t._stopIntercept = null;
+          // 还拖着的请求立刻放行，不留挂起的请求
+          for (const h of timers) clearTimeout(h);
+          timers.clear();
+          await s('Fetch.disable').catch(() => { });
+        };
+        t._stopIntercept = stop;
+        return { hits, stop };
+      },
+      /** 记网络请求（CDP Network 域）：返回 { list, stop() }，list 里每条 { url, status, failed, type }。 */
+      async recordNet() {
+        const list = [];
+        const byId = new Map();
+        const offs = [
+          t.on('Network.requestWillBeSent', p => { const e = { url: p.request.url, status: null, failed: null, type: p.type, at: Date.now() }; byId.set(p.requestId, e); list.push(e); }),
+          t.on('Network.responseReceived', p => { const e = byId.get(p.requestId); if (e) { e.status = p.response.status; e.fromCache = p.response.fromDiskCache || p.response.fromServiceWorker; } }),
+          t.on('Network.loadingFailed', p => { const e = byId.get(p.requestId); if (e) e.failed = p.errorText + (p.canceled ? '（取消）' : ''); }),
+        ];
+        await s('Network.enable');
+        return { list, stop: async () => { offs.forEach(f => f()); await s('Network.disable').catch(() => { }); } };
+      },
     };
     return t;
   }
@@ -142,6 +192,12 @@ export async function runBatch({ batch, helpers, run, defaultUrl = 'https://etse
     results.push({ name, pass: !!pass, detail });
     console.log(`${pass ? '✅' : '❌'} ${name}${detail !== '' ? ' — ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)) : ''}`);
   }
+  // 没跑的用例（缺前置条件，如素材包不在这台电脑上）：不算通过也不算失败，单独记在结果文件的 skipped 里
+  const skipped = [];
+  function skip(name, reason) {
+    skipped.push({ name, reason });
+    console.log(`⏭️ ${name} — 未跑：${reason}`);
+  }
 
   let base = null, build = null, fatal = null, rel = null, main = null;
   try {
@@ -158,7 +214,7 @@ export async function runBatch({ batch, helpers, run, defaultUrl = 'https://etse
     await main.send('Page.enable');
     if (helpers) await main.send('Page.addScriptToEvaluateOnNewDocument', { source: helpers });
     await main.size(1600, 900);
-    await run({ main, base, check, openTab, closeTab, consoleErrors, setBuild: b => { build = b; } });
+    await run({ main, base, check, skip, openTab, closeTab, consoleErrors, setBuild: b => { build = b; }, out, rel });
   } catch (e) {
     fatal = String(e?.stack || e);
     console.error('脚本中断：', fatal);
@@ -170,7 +226,7 @@ export async function runBatch({ batch, helpers, run, defaultUrl = 'https://etse
   }
   const failed = results.filter(r => !r.pass).length;
   const file = path.join(out, `${batch}-results.json`);
-  fs.writeFileSync(file, JSON.stringify({ url: base?.href, build, time: new Date().toISOString(), passed: results.length - failed, failed, fatal, results }, null, 2));
-  console.log(`\n${results.length - failed}/${results.length} 通过${fatal ? '（脚本中断）' : ''}；构建 ${build}；结果 ${file}`);
+  fs.writeFileSync(file, JSON.stringify({ url: base?.href, build, time: new Date().toISOString(), passed: results.length - failed, failed, fatal, results, ...(skipped.length ? { skipped } : {}) }, null, 2));
+  console.log(`\n${results.length - failed}/${results.length} 通过${skipped.length ? `，${skipped.length} 条未跑` : ''}${fatal ? '（脚本中断）' : ''}；构建 ${build}；结果 ${file}`);
   process.exit(failed || fatal ? 1 : 0);
 }

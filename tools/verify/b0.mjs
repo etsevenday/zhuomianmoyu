@@ -13,6 +13,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { startRelease } from './release.mjs';
+import { MAPS, inShore, shallowPoint } from './scene-helpers.mjs';
+
+// B13 起场景是交付的原画（场景与鱼类美术 02 §2）：旧占位图的岸带 y 540—590、浅水 650—760、水色、荷花茎旁"放不下"都不在了。
+// 下面用新图的点：岸上用 Q36 五人样例脚点（三图各 5 个），水面用原画不透明的深水处，浅水用浅水多边形里、岸区外的点。
+const SHORE = MAPS.map1.feet;                 // map1 岸上
+const WATER = { x: 799.5, y: 719.2 };         // map1 深水（不透明，按住拖窗）
+const SHALLOW = shallowPoint('map1');         // map1 浅水（不在岸区里）
+const SRC = () => ev(`document.querySelector('#pet svg.scene')?.dataset.sceneSrc ?? null`);
 
 const RELEASE = process.argv[2] === '--release';
 let base = null; // 在主流程里定：线上、给定网址或本地 Release 包
@@ -151,7 +159,7 @@ async function run() {
   // B0-15 / B0-39 / B0-42 全新存档
   {
     const b = await T('bear()');
-    check('B0-15 首次进入角色已被安排在岸边', b && b.mode === 'Lure' && b.x >= 40 && b.x <= 1560 && b.y >= 540 && b.y <= 590, b);
+    check('B0-15 首次进入角色已被安排在岸边（B13 起：脚点在 map1 岸区多边形里）', b && b.mode === 'Lure' && inShore('map1', b), b);
     await clickBtn('更多'); await clickBtn('设置');
     const s = await ev(`[...document.querySelectorAll('.setting-row')].map(r => ({ t: r.querySelector('span').innerText, on: r.querySelector('[role=switch]').getAttribute('aria-checked') }))`);
     check('B0-39 默认透明区穿透开、静音开', s.length >= 2 && s[0].on === 'true' && s[1].on === 'true', s);
@@ -224,7 +232,7 @@ async function run() {
     const p0 = await T('prefs()'); // 全新存档可能还没写过
     const r0 = await T(`rect('#pet')`);
     const b0 = await T('bear()');
-    await dragBy(await scenePt(700, 620), -200, -100);
+    await dragBy(await scenePt(WATER.x, WATER.y), -200, -100);
     const r1 = await T(`rect('#pet')`);
     const b1 = await T('bear()');
     const p1 = await T('prefs()');
@@ -236,17 +244,17 @@ async function run() {
     const r2 = await T(`rect('#pet')`), b2 = await T('bear()');
     check('B0-10 拖角色：只移动窗口，松开不选位', near(r2.x - r1.x, 120, 1) && b2.x === b1.x && b2.y === b1.y, { moved: r2.x - r1.x, bear: b2 });
 
-    await dragBy(await scenePt(900, 565), 40, 0);
+    await dragBy(await scenePt(SHORE[3].x, SHORE[3].y), 40, 0);
     const r3 = await T(`rect('#pet')`), b3 = await T('bear()');
     check('B0-11 在岸边按住移动后松开：不算单击，不选位、窗口不动', b3.x === b2.x && near(r3.x, r2.x, 0.5), { bear: b3, windowMoved: r3.x - r2.x });
 
     const s = await T(`rect('svg.scene')`);
-    await dragBy(await scenePt(900, 565), 3, 0, 2);
+    await dragBy(await scenePt(SHORE[3].x, SHORE[3].y), 3, 0, 2);
     const b4 = await T('bear()'), r4 = await T(`rect('#pet')`);
-    const expectX = 900 + 3 / s.w * 1600;
+    const expectX = SHORE[3].x + 3 / s.w * 1600;
     check('B0-12 按住后移动不超过 5 像素：仍算单击，在松开处选位', near(b4.x, expectX, 2) && near(r4.x, r3.x, 0.5), { bear: b4, expectX: +expectX.toFixed(1) });
 
-    const from = await scenePt(700, 620), vp = await ev(`({ w: innerWidth, h: innerHeight })`);
+    const from = await scenePt(WATER.x, WATER.y), vp = await ev(`({ w: innerWidth, h: innerHeight })`);
     await dragBy(from, vp.w - 1 - from.x, vp.h - 1 - from.y); // 拖到视口右下角：窗口要伸出桌面的部分应被夹回
     const r5 = await T(`rect('#pet')`), d = await T(`rect('.desktop')`), p5 = await T('prefs()');
     const scale = d.w / 1920;
@@ -255,7 +263,7 @@ async function run() {
 
     // 取消：浏览器打断指针（如弹出系统菜单）时只定下窗口位置，不选位
     const b5 = await T('bear()');
-    const w = await scenePt(700, 620);
+    const w = await scenePt(WATER.x, WATER.y);
     await ev(`(() => { const el = document.elementFromPoint(${w.x}, ${w.y}); const o = { pointerId: 7, isPrimary: true, button: 0, buttons: 1, bubbles: true };
       el.dispatchEvent(new PointerEvent('pointerdown', { ...o, clientX: ${w.x}, clientY: ${w.y} }));
       document.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: ${w.x} - 60, clientY: ${w.y} }));
@@ -269,37 +277,56 @@ async function run() {
   // B0-16 / B0-17 / B0-19 选位
   {
     await load({ clear: true });
-    await clickAt(await scenePt(1000, 565));
+    const pick = SHORE[3];
+    await clickAt(await scenePt(pick.x, pick.y));
     const b1 = await T('bear()'), p1 = await T('prefs()');
-    check('B0-16 单击岸边任意点：角色移到点击处并保存', near(b1.x, 1000, 2) && near(b1.y, 565, 2) && p1?.HasSpot && near(p1.SpotX, 1000, 2), { bear: b1, saved: p1 && [p1.SpotX, p1.SpotY] });
-    await clickAt(await scenePt(140, 565), 200);
+    check('B0-16 单击岸边任意点：角色移到点击处并保存（B13 起点 map1 岸区里的样例脚点）', near(b1.x, pick.x, 2) && near(b1.y, pick.y, 2) && p1?.HasSpot && near(p1.SpotX, pick.x, 2), { bear: b1, saved: p1 && [p1.SpotX, p1.SpotY] });
+    // B0-17（B13 按 Q36 改）：不再有装饰禁入块，单机里没有"放不下"的地方；"放不下"只在和别人的占地框（180×40）重叠时出现。
+    // 原来测的是"放不下"的提示和"留在原处"，现在在模拟房间里点模拟好友的脚边造出来
+    await clickBtn('房间');
+    await clickBtn('创建模拟房间');
+    await clickAt(await T(`center(document.querySelector('#pet [data-demo=add]'))`));
+    await clickBtn('房间');
+    await sleep(300);
+    const friend = await ev(`(() => { const g = document.querySelector('svg.scene g.friend g.bear'); const m = /translate\\(([-\\d.]+) ([-\\d.]+)\\)/.exec(g.getAttribute('transform')); return { x: +m[1], y: +m[2] }; })()`);
+    const me0 = await T('bear()');
+    // 好友脚点横向 100 处（占地框重叠），找一个在岸区里、点下去是岸（不是好友的身体）的点
+    let tight = null;
+    for (const dx of [100, -100, 120, -120, 140, -140]) { const q = { x: friend.x + dx, y: friend.y }; const h = await ev(`(() => { const p = window.__t.scene(${q.x}, ${q.y}); return document.elementFromPoint(p.x, p.y)?.closest('[data-hit]')?.getAttribute('data-hit') ?? null; })()`); if (inShore('map1', q) && h === 'shore') { tight = q; break; } }
+    await clickAt(await scenePt(tight.x, tight.y), 200);
     const bubble = await ev(`!!document.querySelector('.noroom')`);
     await shot('03-noroom');
     const b2 = await T('bear()');
     await sleep(1800);
     const gone = await ev(`!document.querySelector('.noroom')`);
-    check('B0-17 单击荷花茎旁放不下：冒"放不下"提示、角色留在原处，约 1.5 秒后提示消失', bubble && b2.x === b1.x && b2.y === b1.y && gone, { bubble, bear: b2, gone });
-    await clickAt(await scenePt(700, 700));
+    check('B0-17 单击和别人占地框重叠的岸边点放不下（B13 按 Q36 改：原来是荷花茎旁，现在没有装饰禁入块，用模拟房间里好友脚边）：冒"放不下"提示、角色留在原处，约 1.5 秒后提示消失',
+      tight && bubble && b2.x === me0.x && b2.y === me0.y && gone, { friend, tight, bubble, bear: [me0, b2], gone });
+    await load(); // 刷新结束模拟房间，回到单人
+    const b1r = await T('bear()');
+    await clickAt(await scenePt(SHALLOW.x, SHALLOW.y));
     const b3 = await T('bear()'), bubble3 = await ev(`!!document.querySelector('.noroom')`);
-    check('B0-19 路亚时单击浅水：不选位、也不冒提示', b3.x === b1.x && b3.y === b1.y && !bubble3, { bear: b3, bubble: bubble3 });
+    check('B0-19 路亚时单击浅水：不选位、也不冒提示（B13 起点浅水多边形里、岸区外的点）', b3.x === b1r.x && b3.y === b1r.y && !bubble3, { bear: b3, bubble: bubble3, shallow: SHALLOW });
   }
 
   // B0-22 / B0-23 模式
   {
     const modeText = () => ev(`document.querySelector('#pet .mode span').innerText`);
-    await clickBtn(await modeText()); await clickBtn('摸鱼');
-    const w = await T('bear()');
-    check('B0-22 切到摸鱼：下水姿态、搬到浅水、底栏写"摸鱼"、菜单关闭',
-      w.mode === 'Wade' && w.y >= 650 && w.y <= 760 && (await modeText()) === '摸鱼' && (await T('panels()')).length === 0, { bear: w, mode: await modeText() });
-    await clickBtn('摸鱼'); await clickBtn('手竿');
+    // B0-22（B13 按 Q35 改）：摸鱼暂停，菜单里选不到摸鱼；原来"切到摸鱼搬到浅水"改成断言选不到、留在岸上
+    const w0 = await T('bear()');
+    await clickBtn(await modeText());
+    const opts = await ev(`[...document.querySelectorAll('#pet .mode-menu .opt')].map(b => b.innerText.trim())`);
+    const wadeBtn = await T(`btn('摸鱼')`);
+    check('B0-22 模式菜单（B13 按 Q35 改）：只有路亚、手竿，选不到摸鱼；角色仍在岸上、模式不变',
+      JSON.stringify(opts) === JSON.stringify(['路亚', '手竿']) && !wadeBtn && w0.mode === 'Lure' && inShore('map1', w0), { opts, bear: w0 });
+    await clickBtn('手竿');
     const p = await T('bear()');
-    check('B0-22 切到手竿：竿架姿态、回到岸边', p.mode === 'Pole' && p.y >= 540 && p.y <= 590 && (await modeText()) === '手竿', p);
+    check('B0-22 切到手竿：竿架姿态、在岸边（B13 起：脚点在岸区多边形里）、菜单关闭', p.mode === 'Pole' && inShore('map1', p) && (await modeText()) === '手竿' && (await T('panels()')).length === 0, p);
     // 先换到自己选的点：用自动安排的默认点时，"没动"和"被重排回同一点"分不出来
-    await clickAt(await scenePt(700, 565));
+    await clickAt(await scenePt(SHORE[1].x, SHORE[1].y));
     const own = await T('bear()');
     await clickBtn('手竿'); await clickBtn('路亚');
     const l = await T('bear()');
-    check('B0-22 路亚↔手竿同在岸边：玩家选的落点不动', near(own.x, 700, 2) && l.mode === 'Lure' && l.x === own.x && l.y === own.y, { own, after: l });
+    check('B0-22 路亚↔手竿同在岸边：玩家选的落点不动', near(own.x, SHORE[1].x, 2) && l.mode === 'Lure' && l.x === own.x && l.y === own.y, { own, after: l });
     await clickBtn('路亚'); await clickBtn('路亚');
     const same = await T('bear()');
     check('B0-23 选当前模式：菜单关闭、落点不动', same.x === l.x && (await T('panels()')).length === 0, same);
@@ -307,23 +334,26 @@ async function run() {
 
   // B0-24 / B0-25 / B0-28 / B0-30 地图与"更多"
   {
-    await clickBtn('路亚'); await clickBtn('摸鱼');
+    // B13 按 Q35 改：原来切到摸鱼再切地图，现在用手竿（切图后模式不变、仍在新图的站位区里）
+    await clickBtn('路亚'); await clickBtn('手竿');
     await clickBtn('更多');
     const rows = await ev(`[...document.querySelectorAll('.more-menu .row')].map(b => b.innerText.trim())`);
     await clickBtn('地图');
     const maps = await ev(`[...document.querySelectorAll('.map-row')].map(b => ({ name: b.querySelector('.name').innerText, on: b.classList.contains('on') }))`);
     check('B0-25 更多里地图、皮肤是两个入口；地图面板三选一，当前地图单独标记',
       rows.includes('地图') && rows.includes('皮肤') && maps.length === 3 && maps.filter(m => m.on).length === 1 && maps[0].on, { rows, maps });
-    check('B0-28 荷塘水面是青绿色（不是紫色）', (await T('water()')) === '#7dbba5', await T('water()'));
+    // B0-28（B13 改）：占位图的水色不在了，地图一画的是交付的池塘原画
+    check('B0-28 地图一是池塘原画（B13 起：原来查占位水色青绿）', ((await SRC()) || '').endsWith('scene/pond.webp'), await SRC());
     await clickAt(await T(`center(document.querySelectorAll('.map-row')[1])`));
+    await waitFor(`document.querySelector('#pet svg.scene').dataset.sceneReady === 'true' && document.querySelector('#pet svg.scene').dataset.map === 'map2'`, 10000);
     const after = await ev(`[...document.querySelectorAll('.map-row')].map(b => b.classList.contains('on'))`);
     const moreOn = await ev(`[...document.querySelectorAll('#pet .bottombar .tab')].pop().classList.contains('on')`);
-    check('B0-25 选地图二：水色换成溪流、选中标记移到第二行', (await T('water()')) === '#7fbfd0' && after[1] && !after[0], { water: await T('water()'), after });
+    check('B0-25 选地图二：场景换成湖泊原画（B13 起；原来是溪流水色）、选中标记移到第二行', ((await SRC()) || '').endsWith('scene/lake.webp') && after[1] && !after[0], { src: await SRC(), after });
     check('B0-30 从"更多"打开的面板开着时"更多"保持高亮', moreOn, moreOn);
     await clickBtn('更多');
     const b = await T('bear()');
     check('B0-30 再点"更多"关掉地图面板', (await T('panels()')).length === 0, await T('panels()'));
-    check('B0-24 切地图、关地图面板后仍是摸鱼，并在新地图浅水里', b.mode === 'Wade' && b.y >= 650 && b.y <= 760 && (await T('prefs()')).Mode === 'Wade', b);
+    check('B0-24 切地图、关地图面板后仍是手竿（B13 按 Q35 改：原来是摸鱼），并在新地图（地图二）的岸区里', b.mode === 'Pole' && inShore('map2', b) && (await T('prefs()')).Mode === 'Pole', b);
     const sky = await scenePt(800, 120);
     const bg = await ev(`[getComputedStyle(document.querySelector('#pet')).backgroundColor, getComputedStyle(document.querySelector('#pet .design')).backgroundColor]`);
     check('B0-28 小窗外层与设计层背景透明，天空处透出下层', bg.every(c => c === 'rgba(0, 0, 0, 0)') && !(await T(`inPet(${sky.x}, ${sky.y})`)), bg);
@@ -374,28 +404,34 @@ async function run() {
   {
     await clickBtn('更多'); await clickBtn('地图');
     await clickAt(await T(`center(document.querySelectorAll('.map-row')[2])`));
+    await waitFor(`document.querySelector('#pet svg.scene').dataset.sceneReady === 'true' && document.querySelector('#pet svg.scene').dataset.map === 'map3'`, 10000);
     await clickBtn('更多'); // 选完地图面板还开着，先关掉
     await clickBtn('更多'); await clickBtn('设置');
     await clickAt(await T(`center(document.querySelectorAll('.setting-row [role=switch]')[0])`));
     await clickBtn('更多');
-    await clickAt(await scenePt(600, 700));
-    const before = { bear: await T('bear()'), water: await T('water()'), rect: await T(`rect('#pet')`), prefs: await T('prefs()') };
+    const spot3 = MAPS.map3.feet[3];
+    await clickAt(await scenePt(spot3.x, spot3.y));
+    await sleep(1200); // 等防抖保存
+    const before = { bear: await T('bear()'), src: await SRC(), rect: await T(`rect('#pet')`), prefs: await T('prefs()') };
     await load();
-    const after = { bear: await T('bear()'), water: await T('water()'), rect: await T(`rect('#pet')`), capture: await ev(`document.querySelector('#pet').classList.contains('capture')`) };
-    check('B0-40 刷新后恢复：地图三、摸鱼、落点、窗口位置、穿透关',
-      after.water === '#9fd3e3' && after.bear.mode === 'Wade' && after.bear.x === before.bear.x && after.bear.y === before.bear.y && near(after.rect.x, before.rect.x, 0.5) && near(after.rect.y, before.rect.y, 0.5) && after.capture,
+    await waitFor(`document.querySelector('#pet svg.scene')?.dataset.sceneReady === 'true'`, 10000);
+    const after = { bear: await T('bear()'), src: await SRC(), rect: await T(`rect('#pet')`), capture: await ev(`document.querySelector('#pet').classList.contains('capture')`) };
+    check('B0-40 刷新后恢复：地图三（近海原画）、手竿（B13 按 Q35 改：原来是摸鱼）、选过的落点、窗口位置、穿透关',
+      (after.src || '').endsWith('scene/sea.webp') && after.bear.mode === 'Pole' && near(before.bear.x, spot3.x, 1) && after.bear.x === before.bear.x && after.bear.y === before.bear.y && near(after.rect.x, before.rect.x, 0.5) && near(after.rect.y, before.rect.y, 0.5) && after.capture,
       { before: before.bear, after });
   }
 
   // B0-41 坏存档
   {
     await load({ raw: '{"WindowX":' });
-    const a = { pet: !!(await T(`rect('#pet')`)), err: await ev(`getComputedStyle(document.querySelector('#blazor-error-ui') || document.body).display`), mode: (await T('bear()'))?.mode, water: await T('water()') };
-    check('B0-41 存档不是合法 JSON：按全新存档打开，不报错', a.pet && a.err === 'none' && a.mode === 'Lure' && a.water === '#7dbba5', a);
+    await waitFor(`document.querySelector('#pet svg.scene')?.dataset.sceneReady === 'true'`, 10000);
+    const a = { pet: !!(await T(`rect('#pet')`)), err: await ev(`getComputedStyle(document.querySelector('#blazor-error-ui') || document.body).display`), mode: (await T('bear()'))?.mode, src: await SRC() };
+    check('B0-41 存档不是合法 JSON：按全新存档打开（地图一池塘），不报错', a.pet && a.err === 'none' && a.mode === 'Lure' && (a.src || '').endsWith('scene/pond.webp'), a);
     await load({ raw: JSON.stringify({ Version: 1, WindowX: 5, WindowY: -1, Mode: 'Boat', MapId: 'gone', HasSpot: true, SpotX: 140, SpotY: 565, Passthrough: true, Mute: true }) });
+    await waitFor(`document.querySelector('#pet svg.scene')?.dataset.sceneReady === 'true'`, 10000);
     const r = await T(`rect('#pet')`), d = await T(`rect('.desktop')`), b = await T('bear()');
-    check('B0-41 存档字段越界或不认识：逐项回落，窗口仍整窗可见，放不下的旧落点重新安排',
-      r.x >= d.x - 0.5 && r.x + r.w <= d.x + d.w + 0.5 && r.y + r.h <= d.y + d.h && b.mode === 'Lure' && (await T('water()')) === '#7dbba5' && b.x !== 140,
+    check('B0-41 存档字段越界或不认识：逐项回落（地图一池塘），窗口仍整窗可见，放不下的旧落点重新安排到岸区里',
+      r.x >= d.x - 0.5 && r.x + r.w <= d.x + d.w + 0.5 && r.y + r.h <= d.y + d.h && b.mode === 'Lure' && ((await SRC()) || '').endsWith('scene/pond.webp') && b.x !== 140 && inShore('map1', b),
       { rect: r, bear: b });
   }
 

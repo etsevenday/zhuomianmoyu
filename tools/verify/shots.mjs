@@ -134,19 +134,28 @@ await runBatch({
       await shot('home-empty');
       for (const [tab, name] of [['鱼篓', 'basket-empty'], ['收藏', 'collection-empty'], ['记录', 'records-empty']]) { await btn(tab); await shot(name); await closePanel(); }
 
-      // 有鱼有币：开发入口注入；出鱼卡片要真出一条：摸鱼模式（每 200 次判定一次，最晚第 2000 次保底出）在假桌面的记事本里按，出了就停
+      // 有鱼有币：开发入口注入；出鱼卡片要真出一条。原来用摸鱼按键；B13 按 Q35 摸鱼暂停，改用手竿（开发入口拨时钟，30 分钟内出）
       await ev('window.moyuDev.addCoins(3000)');
       await ev('window.moyuDev.injectFish(12)');
       await click(`document.querySelector('#pet .pill.mode')`);
-      await click(`[...document.querySelectorAll('#pet .popup .opt')].find(b => b.innerText.includes('摸鱼'))`, 800);
+      await click(`[...document.querySelectorAll('#pet .popup .opt')].find(b => b.innerText.includes('手竿'))`, 800);
       if (await ev(`!!document.querySelector('#pet .popup')`)) await closePanel();
-      await ev(`document.querySelector('#notepad textarea')?.focus(), true`);
-      // 卡片几秒后自己收起，按一小段就看一眼（周期中途也可能先出）
-      for (let i = 0; i < 205 && !(await ev(`!!document.querySelector('#pet .catch-card')`)); i++) {
-        await main.press(10);
+      for (let i = 0; i < 20 && !(await ev(`!!document.querySelector('#pet .catch-card')`)); i++) {
+        await ev('window.moyuDev.skew(270000)'); await ev('window.moyuDev.poleTick()');
         await waitFor(`!!document.querySelector('#pet .catch-card')`, 300);
       }
-      if (await waitFor(`!!document.querySelector('#pet .catch-card')`, 5000)) await shot('catch-card');
+      // B13：上钩鱼的序列首、中、末帧（28 帧的第 0、13、27 帧）。帧号按 Date.now() 和 data-play-t0 算，截图时把页面的 Date.now 定在那一帧中间，截完还原
+      const hook = `document.querySelector('#pet svg.scene g.hook svg.fish')`;
+      if (await waitFor(`${hook}?.getAttribute('data-anim') === 'catch'`, 3000)) {
+        const t0 = Number(await ev(`${hook}.getAttribute('data-play-t0')`));
+        try {
+          for (const f of [0, 13, 27]) {
+            await ev(`(() => { window.__realNow = window.__realNow || Date.now; const t = ${t0 + f * 40 + 20}; Date.now = () => t; return true; })()`);
+            if (await waitFor(`${hook}?.getAttribute('data-frame') === '${f}'`, 1500)) await shot(`catch-frame-${f}`);
+          }
+        } finally { await ev(`(window.__realNow && (Date.now = window.__realNow), true)`); }
+      }
+      if (await waitFor(`!!document.querySelector('#pet .catch-card')`, 1000)) await shot('catch-card');
       await sleep(4500); // 等卡片自己收起
       await shot('home-data');
 
@@ -200,6 +209,36 @@ await runBatch({
       await btn('收藏'); await shot('collection'); await closePanel();
       await btn('记录'); await shot('records'); await closePanel();
       await btn('房间'); await shot('room'); await closePanel();
+
+      // B13：三张图各一张 5 人站位（本人路亚 + 4 名模拟成员，其中 2 名手竿），刷新结束模拟
+      await ev('window.moyuDev.roomFill(5)');
+      await ev(`window.moyuDev.roomMode('sim3', 'Pole')`); await ev(`window.moyuDev.roomMode('sim4', 'Pole')`);
+      if (await ev(`!!document.querySelector('#pet .panel, #pet .popup')`)) await closePanel();
+      for (let i = 0; i < maps; i++) {
+        await more('地图');
+        await click(`document.querySelectorAll('#pet .map-row')[${i}]`, 1200);
+        if (await ev(`!!document.querySelector('#pet .panel, #pet .popup')`)) await closePanel();
+        await waitFor(`document.querySelectorAll('#pet svg.scene g.bear').length === 5 && document.querySelector('#pet svg.scene')?.dataset.sceneReady === 'true'`, 5000);
+        await shot(`five-map${i + 1}`);
+      }
+      await load();
+      await more('地图'); await click(`document.querySelectorAll('#pet .map-row')[0]`, 1200);
+      if (await ev(`!!document.querySelector('#pet .panel, #pet .popup')`)) await closePanel();
+
+      // B13：鱼缸（收藏面板里的原画鱼、设为背景后的底层鱼缸）：鱼篓里挑 3 条收进鱼缸
+      await btn('鱼篓');
+      for (let i = 0; i < 3; i++) {
+        await click(`document.querySelector('#pet .basket .fish-cell .pick')`, 150);
+        await click(`document.querySelector('#pet .basket .collect')`, 150);
+        await waitFor(`window.__t.save() === '已保存'`, 10000);
+      }
+      await closePanel();
+      await btn('收藏');
+      await click(`document.querySelector('#pet .collection .background')`);
+      await waitFor(`document.querySelector('#pet .collection .background')?.dataset.on === 'true'`, 5000);
+      await shot('tank-collection');
+      await closePanel();
+      await shot('tank-background');
 
       // 错误提示：模拟保存失败时卖一条鱼
       await ev('window.moyuDev.failSaves(true)');
@@ -304,8 +343,10 @@ figcaption{padding-top:4px}.flag{display:block;color:#c0392b}</style>${items}`;
 
     // ── 检查 ──
     const web = manifest.filter(m => !m.pc);
+    // B13 起加：上钩序列首中末帧、三张图的 5 人站位、鱼缸（收藏面板、底层背景）
     const need = ['desktop', 'home-empty', 'basket-empty', 'collection-empty', 'records-empty', 'catch-card', 'home-data', 'mode-menu', 'more', 'map',
-      'settings', 'basket', 'sale-confirm', 'notice-sold', 'ledger', 'collection', 'records', 'room', 'notice-save-failed', 'collapsed'];
+      'settings', 'basket', 'sale-confirm', 'notice-sold', 'ledger', 'collection', 'records', 'room', 'notice-save-failed', 'collapsed',
+      'catch-frame-0', 'catch-frame-13', 'catch-frame-27', 'five-map1', 'five-map2', 'five-map3', 'tank-collection', 'tank-background'];
     const missing = [];
     for (const s of ['web-400x225', 'web-480x270']) {
       const names = web.filter(m => m.size === s).map(m => m.name);
@@ -313,7 +354,7 @@ figcaption{padding-top:4px}.flag{display:block;color:#c0392b}</style>${items}`;
       if (!names.some(n => /^mode-\d/.test(n)) || !names.some(n => /^map-\d/.test(n)) || !names.some(n => n.startsWith('skin-'))) missing.push(`${s}/模式、地图或皮肤分类`);
     }
     const blank = web.filter(m => !m.whole && !m.pet);
-    check('B7-01 网页清单里的画面都截到，每张都有小窗或头像', missing.length === 0 && blank.length === 0, { shots: web.length, missing, blank: blank.map(m => m.file) });
+    check('B7-01 网页清单里的画面都截到（B13 起含上钩首中末帧、三图 5 人站位、鱼缸），每张都有小窗或头像', missing.length === 0 && blank.length === 0, { shots: web.length, missing, blank: blank.map(m => m.file) });
     const sizeOf = s => web.find(m => m.size === s && m.name === 'home-empty')?.pet;
     check('B7-02 三档尺寸：小窗 400×225、480×270、640×360', JSON.stringify([sizeOf('web-400x225'), sizeOf('web-480x270'), sizeOf('web-640x360')])
       === JSON.stringify([{ w: 400, h: 225 }, { w: 480, h: 270 }, { w: 640, h: 360 }]), [sizeOf('web-400x225'), sizeOf('web-480x270'), sizeOf('web-640x360')]);

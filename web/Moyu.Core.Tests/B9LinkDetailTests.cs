@@ -167,7 +167,7 @@ public partial class B9CaseTests
         var b = lobby.Links["b"];
         var host = a.Room!;
         var bSpot = host.Find("b")!.Spot;
-        foreach (var bad in new[] { "Q|1", $"Q|1|1|{M1}|place|5", $"Q|2|1|{M1}|place|x|565", $"Q|3|1|{M1}|place|300|y", $"Q|4|1|{M1}|mode|Fly", $"Q|5|1|{M1}|jump|Wade" })
+        foreach (var bad in new[] { "Q|1", $"Q|1|1|{M1}|place|5", $"Q|2|1|{M1}|place|x|565", $"Q|3|1|{M1}|place|300|y", $"Q|4|1|{M1}|mode|Fly", $"Q|5|1|{M1}|jump|Pole" })
             Assert.DoesNotThrow(() => a.Message("b", bad), bad);
         Assert.That(a.Out, Is.Empty);
         Assert.That((host.Find("b")!.Spot, host.Find("b")!.Mode), Is.EqualTo((bSpot, FishingMode.Lure)));
@@ -189,7 +189,7 @@ public partial class B9CaseTests
         var snap = new RoomSnapshot(3, null, M2, new[]
         {
             new RoomSnapshot.Entry("a", 0, FishingMode.Lure, null),
-            new RoomSnapshot.Entry("b|;,%", 2, FishingMode.Wade, new ScenePoint(301.25, 565.5)),
+            new RoomSnapshot.Entry("b|;,%", 2, FishingMode.Pole, new ScenePoint(301.25, 565.5)),
         });
         var (back, rev) = RoomWire.ParseSnapshot(RoomWire.Snapshot(snap, 4))!.Value;
         Assert.That((back.Epoch, back.HostId, back.MapId, rev), Is.EqualTo((3, (string?)null, M2, 4)));

@@ -13,7 +13,7 @@ const SUBPATH = '/zhuomianmoyu/'; // 和 GitHub Pages 上的仓库名一致
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png',
-  '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.dat': 'application/octet-stream', '.pdb': 'application/octet-stream',
+  '.ico': 'image/x-icon', '.webp': 'image/webp', '.gif': 'image/gif', '.woff2': 'font/woff2', '.dat': 'application/octet-stream', '.pdb': 'application/octet-stream',
 };
 
 function git(args) {
@@ -21,9 +21,12 @@ function git(args) {
   return r.status === 0 ? r.stdout.trim() : '';
 }
 
-/** 发布 Release 包并在 http://127.0.0.1:<port>/zhuomianmoyu/ 提供；返回 { url, build, close }。 */
+/** 发布 Release 包并在 http://127.0.0.1:<port>/zhuomianmoyu/ 提供；返回 { url, build, dir（包里的 wwwroot）, close }。 */
 export async function startRelease({ port = Number(process.env.RELEASE_PORT || 5199) } = {}) {
-  const outDir = path.join(os.tmpdir(), 'moyu-release');
+  // MOYU_RELEASE_OUT：换一个发布目录（同时跑两个脚本时各用各的，不互相删）
+  const outDir = process.env.MOYU_RELEASE_OUT || path.join(os.tmpdir(), 'moyu-release');
+  // MOYU_RELEASE_REUSE=1：目录里已经有改写好的包就直接挂上（写脚本时反复跑省时间；推送前的正式一轮不要设）
+  if (process.env.MOYU_RELEASE_REUSE === '1' && fs.existsSync(path.join(outDir, 'wwwroot', '404.html'))) return serve(path.join(outDir, 'wwwroot'), port, `本地 Release（复用 ${outDir}）`);
   fs.rmSync(outDir, { recursive: true, force: true });
   console.log('发布 Release 包……');
   const pub = spawnSync('dotnet', ['publish', 'web/Moyu.Web', '-c', 'Release', '-o', outDir], { cwd: REPO, encoding: 'utf8' });
@@ -41,7 +44,10 @@ export async function startRelease({ port = Number(process.env.RELEASE_PORT || 5
   if (!html.includes(`<base href="${SUBPATH}" />`)) throw new Error('index.html 里没找到要改写的 base href');
   fs.writeFileSync(indexPath, html);
   fs.copyFileSync(indexPath, path.join(root, '404.html'));
+  return serve(root, port, build);
+}
 
+async function serve(root, port, build) {
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
     const send404 = () => { res.writeHead(404, { 'Content-Type': MIME['.html'] }); fs.createReadStream(path.join(root, '404.html')).pipe(res); };
@@ -58,5 +64,5 @@ export async function startRelease({ port = Number(process.env.RELEASE_PORT || 5
     });
   });
   await new Promise((ok, bad) => { server.once('error', bad); server.listen(port, '127.0.0.1', ok); });
-  return { url: `http://127.0.0.1:${port}${SUBPATH}`, build, close: () => server.close() };
+  return { url: `http://127.0.0.1:${port}${SUBPATH}`, build, dir: root, close: () => server.close() };
 }

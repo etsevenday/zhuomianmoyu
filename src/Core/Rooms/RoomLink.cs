@@ -155,7 +155,15 @@ namespace Moyu.Core.Rooms
         private bool _joined;
 
         public string SelfId { get; }
+        /// <summary>进房时比对的版本串（房间数据 "ver"），对不上就离开（TXT-ROOM-044）。网页、PC 用 WireVersion 拼出来。</summary>
         public string Version { get; }
+
+        /// <summary>
+        /// 联机版本串：构建号加房间规则版本（Room.RulesVersion）。构建号相同、规则不同（人数、可选模式）也对不上，
+        /// 新旧规则不会进同一个房间（B13-93）。
+        /// </summary>
+        public static string WireVersion(string build, int rules = Room.RulesVersion) =>
+            build + "/r" + rules.ToString(CultureInfo.InvariantCulture);
         /// <summary>进房后才有；离开、迁移失败、版本不一致后为 null。</summary>
         public Room? Room { get; private set; }
         public bool IsHost => Room != null && !Room.Migrating && Room.HostId == SelfId;
@@ -394,10 +402,12 @@ namespace Moyu.Core.Rooms
             return (RoomResult.Ok, null);
         }
 
+        /// <summary>本人换模式。不可选的模式（Q35 摸鱼）当场回"什么都不改"，资料不改、什么都不发。</summary>
         public RoomResult SetMode(FishingMode mode)
         {
             if (Room == null) return RoomResult.NotFound;
             if (Room.Migrating) return RoomResult.Migrating;
+            if (!mode.IsSelectable()) return RoomResult.Unchanged;
             _self.Mode = mode;
             if (!IsHost)
             {
@@ -560,8 +570,10 @@ namespace Moyu.Core.Rooms
                 if (place == PlaceResult.Placed) Publish();
                 return $"A|{req}|{r}|{place}";
             }
-            if (f[4] != "mode" || !Enum.IsDefined(typeof(FishingMode), f[5])) return null;
-            var set = Room.SetMode(from, (FishingMode)Enum.Parse(typeof(FishingMode), f[5]));
+            // 不认识的模式和不可选的模式（Q35 摸鱼）一样不理、不回
+            var mode = f[4] == "mode" ? RoomWire.Mode(f[5]) : null;
+            if (mode == null) return null;
+            var set = Room.SetMode(from, mode.Value);
             Publish();
             return $"A|{req}|{set}|{PlaceResult.NotInArea}";
         }
@@ -638,7 +650,8 @@ namespace Moyu.Core.Rooms
                 var e = part.Split(',');
                 if (e.Length != 5) return null;
                 int? join = Int(e[1]);
-                if (join == null || !Enum.IsDefined(typeof(FishingMode), e[2])) return null;
+                var mode = Mode(e[2]);
+                if (join == null || mode == null) return null;
                 ScenePoint? spot = null;
                 if (e[3] != "" || e[4] != "")
                 {
@@ -646,7 +659,7 @@ namespace Moyu.Core.Rooms
                     if (x == null || y == null) return null;
                     spot = new ScenePoint(x.Value, y.Value);
                 }
-                members.Add(new RoomSnapshot.Entry(Unesc(e[0]), join.Value, (FishingMode)Enum.Parse(typeof(FishingMode), e[2]), spot));
+                members.Add(new RoomSnapshot.Entry(Unesc(e[0]), join.Value, mode.Value, spot));
             }
             var host = Unesc(f[3]);
             return (new RoomSnapshot(epoch.Value, host == "" ? null : host, Unesc(f[4]), members), rev.Value);
@@ -660,9 +673,10 @@ namespace Moyu.Core.Rooms
         public static MemberProfile? ParseProfile(string text)
         {
             var f = text.Split('|');
-            if (f.Length != 10 || f[0] != "P1" || !Enum.IsDefined(typeof(FishingMode), f[2])) return null;
+            if (f.Length != 10 || f[0] != "P1") return null;
+            var mode = Mode(f[2]);
             int? cap = Int(f[8]);
-            if (cap == null) return null;
+            if (mode == null || cap == null) return null;
             var fish = new List<(string, int)>();
             foreach (var part in f[9].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
             {
@@ -675,13 +689,24 @@ namespace Moyu.Core.Rooms
             return new MemberProfile
             {
                 Name = Unesc(f[1]),
-                Mode = (FishingMode)Enum.Parse(typeof(FishingMode), f[2]),
+                Mode = mode.Value,
                 Character = Unesc(f[3]),
                 Rod = Unesc(f[4]),
                 Glove = Unesc(f[5]),
                 SceneSkin = Unesc(f[6]),
                 Tank = tank == "" ? TankSnapshot.NotSet : new TankSnapshot(tank, fish, cap.Value),
             };
+        }
+
+        /// <summary>
+        /// 消息里的模式名：只认可选的模式（Q35：路亚、手竿）。摸鱼、数字、不认识的名字都返回 null，
+        /// 整条消息按读不懂处理，不会把人放进浅水。
+        /// </summary>
+        public static FishingMode? Mode(string s)
+        {
+            if (!Enum.IsDefined(typeof(FishingMode), s)) return null;
+            var mode = (FishingMode)Enum.Parse(typeof(FishingMode), s);
+            return mode.IsSelectable() ? mode : (FishingMode?)null;
         }
 
         private static string Esc(string s) => Uri.EscapeDataString(s);

@@ -51,7 +51,7 @@ public sealed partial class PetSession
         NetEnabled = true;
         _netRef = dotnetRef;
         _netName = c.GetProperty("name").GetString() ?? "me";
-        _netVer = c.GetProperty("ver").GetString() ?? "";
+        _netVer = RoomLink.WireVersion(c.GetProperty("ver").GetString() ?? ""); // 构建号加房间规则版本（B13-93）
         await NetConnectAsync();
         _netTimer = new Timer(_ => _ = NetTickAsync(), null, 1000, 1000);
     }

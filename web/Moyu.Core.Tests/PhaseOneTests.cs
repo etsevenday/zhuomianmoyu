@@ -9,7 +9,7 @@ namespace Moyu.Core.Tests;
 public class PhaseOneTests
 {
     private static PetController NewController() =>
-        new PetController(new DesktopLayout(), MapCatalog.CreatePlaceholder());
+        new PetController(new DesktopLayout(), MapCatalog.Create());
 
     [Test(Description = "B0-01 UI-01：1920×1080 时小窗 480×270，16:9")]
     public void Window_is_quarter_size_16_9()
@@ -35,11 +35,11 @@ public class PhaseOneTests
     public void Dragging_window_keeps_mode_map_and_spot()
     {
         var c = NewController();
-        c.SwitchMode(FishingMode.Wade);
+        c.SwitchMode(FishingMode.Pole);
         c.SelectMap(MapCatalog.Stream);
         var spot = c.State.Spot;
         c.MoveWindow(10, 10);
-        Assert.That(c.State.Mode, Is.EqualTo(FishingMode.Wade));
+        Assert.That(c.State.Mode, Is.EqualTo(FishingMode.Pole));
         Assert.That(c.State.MapId, Is.EqualTo(MapCatalog.Stream));
         Assert.That(c.State.Spot, Is.EqualTo(spot));
     }
@@ -88,70 +88,74 @@ public class PhaseOneTests
         Assert.That(c.CurrentMap.Shore.Contains(c.State.Spot!.Value), Is.True);
     }
 
-    [Test(Description = "B0-22 09 §2/CONTENT-07：切到摸鱼换到浅水，路亚↔手竿同在岸边则不动")]
+    [Test(Description = "B0-22 09 §2/CONTENT-07：路亚↔手竿同在岸边则不动；B13 起切摸鱼被拒（Q35），模式和位置都不变")]
     public void Switching_mode_moves_between_shore_and_shallow()
     {
         var c = NewController();
         // 先换到玩家自己选的点：若用自动安排的默认点，"没动"和"被重排回同一点"分不出来
-        c.ClickScene(new ScenePoint(700, 565));
+        Assert.That(c.ClickScene(new ScenePoint(570, 449)), Is.EqualTo(PlaceResult.Placed));
         c.TogglePanel(Panel.ModeMenu);
         var shoreSpot = c.State.Spot;
         c.SwitchMode(FishingMode.Pole);
         Assert.That(c.State.Mode, Is.EqualTo(FishingMode.Pole));
         Assert.That(c.State.Spot, Is.EqualTo(shoreSpot));
         Assert.That(c.State.Panel, Is.EqualTo(Panel.None));
-        c.SwitchMode(FishingMode.Wade);
-        Assert.That(c.CurrentMap.Shallow.Contains(c.State.Spot!.Value), Is.True);
+        Assert.That(c.SwitchMode(FishingMode.Wade), Is.False);
+        Assert.That((c.State.Mode, c.State.Spot), Is.EqualTo((FishingMode.Pole, shoreSpot)));
+        Assert.That(c.CurrentMap.Shallow.Contains(c.State.Spot!.Value), Is.False);
     }
 
-    [Test(Description = "B0-16 SPACE-02/UI-13：单击连续区域内的任意点就换到那里")]
+    [Test(Description = "B0-16 SPACE-02/UI-13：单击岸区内的任意点就换到那里（含小数坐标）")]
     public void Click_in_area_places_exactly_there()
     {
         var c = NewController();
-        foreach (var x in new[] { 400.0, 613.0, 877.5, 1200.0 })
+        foreach (var (x, y) in new[] { (400.0, 470.0), (613.0, 440.5), (877.5, 431.25), (1200.0, 480.0) })
         {
-            var target = new ScenePoint(x, 570);
+            var target = new ScenePoint(x, y);
             Assert.That(c.ClickScene(target), Is.EqualTo(PlaceResult.Placed));
             Assert.That(c.State.Spot, Is.EqualTo(target));
         }
     }
 
-    [Test(Description = "B0-17 DEC-14：放不下保留原位，不改投到别处")]
+    [Test(Description = "B0-17 DEC-14：放不下保留原位，不改投到别处（B13 起没有装饰禁入、只看脚点，单人点岸区里总放得下；放不下只来自别人的占地框）")]
     public void No_room_keeps_previous_spot()
     {
-        var c = NewController();
-        var before = c.State.Spot;
-        Assert.That(c.ClickScene(new ScenePoint(140, 570)), Is.EqualTo(PlaceResult.NoRoom), "荷花茎旁");
-        Assert.That(c.ClickScene(new ScenePoint(60, 570)), Is.EqualTo(PlaceResult.NoRoom), "岸的尽头");
-        Assert.That(c.State.Spot, Is.EqualTo(before));
+        var room = Rooms.Room.Create(MapCatalog.Create(), Rooms.RoomKind.Simulated, new Rooms.RoomMember("me", "我", true, false, FishingMode.Lure), MapCatalog.Pond, new ScenePoint(1200, 480));
+        room.Add(new Rooms.RoomMember("a", "a", false, true, FishingMode.Lure));
+        var friend = room.Find("a")!.Spot!.Value;
+        Assert.That(room.Place("me", new ScenePoint(friend.X + 100, friend.Y)).Place, Is.EqualTo(PlaceResult.NoRoom), "压到好友");
+        Assert.That(room.Place("me", friend).Place, Is.EqualTo(PlaceResult.NoRoom), "正好是好友的位置");
+        Assert.That(room.Find("me")!.Spot, Is.EqualTo(new ScenePoint(1200, 480)));
     }
 
-    [Test(Description = "B0-19 不在当前模式区域：天空、路亚时点浅水都不算选位")]
+    [Test(Description = "B0-19 不在岸区：天空、点浅水都不算选位")]
     public void Click_outside_mode_area_is_ignored()
     {
         var c = NewController();
         var before = c.State.Spot;
         Assert.That(c.ClickScene(new ScenePoint(800, 200)), Is.EqualTo(PlaceResult.NotInArea));
-        Assert.That(c.ClickScene(new ScenePoint(800, 700)), Is.EqualTo(PlaceResult.NotInArea));
+        Assert.That(c.ClickScene(new ScenePoint(800, 580)), Is.EqualTo(PlaceResult.NotInArea));
+        Assert.That(c.CurrentMap.Shallow.Contains(new ScenePoint(800, 580)), Is.True, "前置：(800,580) 在浅水里");
         Assert.That(c.State.Spot, Is.EqualTo(before));
-        c.SwitchMode(FishingMode.Wade);
-        Assert.That(c.ClickScene(new ScenePoint(800, 700)), Is.EqualTo(PlaceResult.Placed));
+        Assert.That(c.SwitchMode(FishingMode.Wade), Is.False);
+        Assert.That(c.ClickScene(new ScenePoint(800, 580)), Is.EqualTo(PlaceResult.NotInArea), "Q35：浅水不再站人");
+        Assert.That(c.State.Spot, Is.EqualTo(before));
     }
 
     [Test(Description = "B0-20 SPACE-04：允许紧挨，但两个占地框不能重叠")]
     public void Neighbours_may_stand_close_but_not_overlap()
     {
-        var map = MapCatalog.CreatePlaceholder().Default;
+        var map = MapCatalog.Create().Default;
         var planner = new SpotPlanner();
-        var friend = new ScenePoint(600, 565);
-        Assert.That(planner.TryPlace(map, FishingMode.Lure, new ScenePoint(600 + SpotPlanner.FootprintWidth, 565), new[] { friend }),
+        var friend = new ScenePoint(570, 449);
+        Assert.That(planner.TryPlace(map, FishingMode.Lure, new ScenePoint(570 + SpotPlanner.FootprintWidth, 449), new[] { friend }),
             Is.EqualTo(PlaceResult.Placed));
-        Assert.That(planner.TryPlace(map, FishingMode.Lure, new ScenePoint(650, 565), new[] { friend }),
+        Assert.That(planner.TryPlace(map, FishingMode.Lure, new ScenePoint(620, 449), new[] { friend }),
             Is.EqualTo(PlaceResult.NoRoom));
-        var arranged = planner.Arrange(map, FishingMode.Lure, new[] { new ScenePoint(map.ShoreAnchorX, map.Shore.CenterY) });
+        var first = planner.Arrange(map, FishingMode.Lure, System.Array.Empty<ScenePoint>())!.Value;
+        var arranged = planner.Arrange(map, FishingMode.Lure, new[] { first });
         Assert.That(arranged, Is.Not.Null);
-        Assert.That(SpotPlanner.Footprint(arranged!.Value)
-            .Intersects(SpotPlanner.Footprint(new ScenePoint(map.ShoreAnchorX, map.Shore.CenterY))), Is.False);
+        Assert.That(SpotPlanner.Footprint(arranged!.Value).Intersects(SpotPlanner.Footprint(first)), Is.False);
     }
 
     [Test(Description = "B0-26 CONTENT-02/TECH-14：地图三选一；不认识的地图不切")]
@@ -172,17 +176,17 @@ public class PhaseOneTests
         Assert.That(c.State.Settings.Passthrough, Is.True);
         Assert.That(c.State.Settings.Mute, Is.True);
         c.SetPassthrough(false);
-        c.SwitchMode(FishingMode.Wade);
+        c.SwitchMode(FishingMode.Pole);
         c.SelectMap(MapCatalog.Stream);
-        c.ClickScene(new ScenePoint(700, 700));
+        Assert.That(c.ClickScene(new ScenePoint(700, 452.5)), Is.EqualTo(PlaceResult.Placed));
         c.MoveWindow(123, 456);
         c.Collapse();
 
-        var back = PetController.FromPrefs(new DesktopLayout(), MapCatalog.CreatePlaceholder(), c.ToPrefs());
+        var back = PetController.FromPrefs(new DesktopLayout(), MapCatalog.Create(), c.ToPrefs());
         Assert.That(back.State.Settings.Passthrough, Is.False);
-        Assert.That(back.State.Mode, Is.EqualTo(FishingMode.Wade));
+        Assert.That(back.State.Mode, Is.EqualTo(FishingMode.Pole));
         Assert.That(back.State.MapId, Is.EqualTo(MapCatalog.Stream));
-        Assert.That(back.State.Spot, Is.EqualTo(new ScenePoint(700, 700)));
+        Assert.That(back.State.Spot, Is.EqualTo(new ScenePoint(700, 452.5)));
         Assert.That(back.State.Window.X, Is.EqualTo(123).Within(1e-9));
         Assert.That(back.State.Window.Y, Is.EqualTo(456).Within(1e-9));
         Assert.That(back.State.Collapsed, Is.True);
@@ -192,13 +196,14 @@ public class PhaseOneTests
     public void Bad_prefs_fall_back()
     {
         var prefs = new PetPrefs { WindowX = 3.5, WindowY = double.NaN, Mode = "Boat", MapId = "gone", HasSpot = true, SpotX = 140, SpotY = 570 };
-        var c = PetController.FromPrefs(new DesktopLayout(), MapCatalog.CreatePlaceholder(), prefs);
+        var c = PetController.FromPrefs(new DesktopLayout(), MapCatalog.Create(), prefs);
         Assert.That(c.State.Window, Is.EqualTo(new DesktopLayout().DefaultPosition));
         Assert.That(c.State.Mode, Is.EqualTo(FishingMode.Lure));
         Assert.That(c.State.MapId, Is.EqualTo(MapCatalog.Pond));
-        Assert.That(c.State.Spot, Is.Not.EqualTo(new ScenePoint(140, 570)), "放不下的旧落点要重新安排");
+        Assert.That(c.State.Spot, Is.Not.EqualTo(new ScenePoint(140, 570)), "不在岸区的旧落点要重新安排");
+        Assert.That(c.CurrentMap.Shore.Contains(c.State.Spot!.Value), Is.True);
 
-        var far = PetController.FromPrefs(new DesktopLayout(), MapCatalog.CreatePlaceholder(), new PetPrefs { WindowX = 0.99, WindowY = 0.99 });
+        var far = PetController.FromPrefs(new DesktopLayout(), MapCatalog.Create(), new PetPrefs { WindowX = 0.99, WindowY = 0.99 });
         Assert.That(far.State.Window, Is.EqualTo(new WindowPosition(1920 - 480, 1080 - 48 - 270)));
     }
 }

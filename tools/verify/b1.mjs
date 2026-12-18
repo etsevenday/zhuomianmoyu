@@ -15,6 +15,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runBatch, sleep, near } from './cdp.mjs';
+import { MAPS, inShore, shallowPoint } from './scene-helpers.mjs';
+
+// B13 起场景是交付的原画（场景与鱼类美术 02 §2）、摸鱼暂停（Q35）：旧占位图的岸带 (x, 565)、浅水 (x, 700) 改用新图的点
+const SHORE1 = MAPS.map1.feet;            // map1 岸区里的 Q36 样例脚点
+const WATER1 = { x: 799.5, y: 719.2 };    // map1 深水（不透明，按住拖窗）
+const SHALLOW1 = shallowPoint('map1');    // map1 浅水（不在岸区里，单击不算选位）
+const SHORE_TOP1 = Math.min(...MAPS.map1.shore.map(p => p.y));
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -274,10 +281,11 @@ await runBatch({
       for (const p of ['鱼篓', '收藏', '记录']) { await clickBtn(p); await clickBtn(p); }
       for (const p of ['地图', '皮肤', '设置']) { await clickBtn('更多'); await clickBtn(p); await clickBtn('更多'); }
       await clickBtn('房间'); await clickBtn('房间');
-      await setMode('摸鱼'); await setMode('路亚');
-      await clickAt(await scenePt(1000, 565));
-      await clickAt(await scenePt(140, 565));
-      await dragBy(await scenePt(800, 700), -40, -20);
+      // B13：切模式用手竿（摸鱼选不到）；选位点 map1 岸区，"放不下"改成点岸区外（浅水，不算选位），拖窗按住深水
+      await setMode('手竿'); await setMode('路亚');
+      await clickAt(await scenePt(SHORE1[3].x, SHORE1[3].y));
+      await clickAt(await scenePt(SHALLOW1.x, SHALLOW1.y));
+      await dragBy(await scenePt(WATER1.x, WATER1.y), -40, -20);
       await clickBtn('收起');
       await dragBy(await T(`center('#avatar')`), -30, -20);
       await clickAt(await T(`center('#avatar')`));
@@ -299,7 +307,7 @@ await runBatch({
       await clickText('.dev-strip button', '+100');
       await sleep(400);
       const t1 = await total(), a1 = await acts();
-      check('B1-04 开关各面板、切模式、选位、放不下、拖窗、收起/拖头像/恢复、任务栏、关闭后双击图标打开、按钮上按 Enter、穿透关时点留白、点开发条：都不计数、小熊不动作',
+      check('B1-04 开关各面板、切模式（路亚↔手竿）、选位、点岸区外（B13：原"放不下"）、拖窗、收起/拖头像/恢复、任务栏、关闭后双击图标打开、按钮上按 Enter、穿透关时点留白、点开发条：都不计数、小熊不动作',
         t1 === t0 && a1 === a0 && captured, { total: [t0, t1], acts: [a0, a1], captured });
     }
 
@@ -409,26 +417,28 @@ await runBatch({
       const gone = await ev(`!document.querySelector('.catch-card')`);
       check('B1-51 卡片约 4 秒后自己消失（3.4 秒还在、4.7 秒已没）', still && gone, { still, gone });
 
-      // 两条连着出：合成 +2；卡片在时岸边、浅水都能选位
-      await patch(p => { setCount(p, 'lure|map1', 999); });
+      // 两条连着出：合成 +2；卡片在时岸边能选位（B13 按 Q35 改：第二条原来用摸鱼出、在浅水选位，现在用手竿出、仍在岸上选位）
+      await patch(p => { setCount(p, 'lure|map1', 999); p.Groups['pole|map1'] = { Count: 0, Cycle: p.Groups['pole|map1']?.Cycle ?? 0, ElapsedMs: 1795000 }; });
       await closePanels();
       await focusNotepad();
       await key('k');
       await waitFor(`!!document.querySelector('.catch-card')`, 5000);
-      const cardRect = await T(`rect('.catch-card')`), shoreTop = (await scenePt(0, 528)).y;
+      const cardRect = await T(`rect('.catch-card')`), shoreTop = (await scenePt(0, SHORE_TOP1)).y;
       const b0 = await T('bear()');
-      await clickAt(await scenePt(b0.x > 800 ? 600 : 1000, 565));
+      const s1 = b0.x > 800 ? SHORE1[1] : SHORE1[3];
+      await clickAt(await scenePt(s1.x, s1.y));
       const b1 = await T('bear()');
-      await setMode('摸鱼');
+      await setMode('手竿');
       const bw = await T('bear()');
-      await focusNotepad();
-      await key('k');
+      // 手竿的第二条：时钟拨过剩下的 5 秒再推一次手竿计时（手竿按键不出鱼）
+      await ev('window.moyuDev.skew(10000)'); await ev('window.moyuDev.poleTick()');
       await waitFor(`document.querySelector('.catch-card')?.dataset.count === '2'`, 5000);
-      await clickAt(await scenePt(bw.x > 800 ? 450 : 1450, 700));
+      const s2 = bw.x > 800 ? SHORE1[0] : SHORE1[4];
+      await clickAt(await scenePt(s2.x, s2.y));
       const b2 = await T('bear()');
       const two = await ev(`(() => { const c = document.querySelector('.catch-card'); return c && { id: c.dataset.fish, count: c.dataset.count, text: c.innerText }; })()`);
-      check('B1-50 卡片在时：单击岸边、浅水（摸鱼）都能选位；卡片不压岸和浅水',
-        b1.x !== b0.x && b2.x !== bw.x && b2.mode === 'Wade' && cardRect.y + cardRect.h < shoreTop, { bears: [b0, b1, bw, b2], cardBottom: cardRect.y + cardRect.h, shoreTop });
+      check('B1-50 卡片在时：单击岸边能选位（路亚一次、手竿一次；B13 按 Q35 改：原来第二次是摸鱼在浅水选位）；卡片不压岸区（卡片底边在 map1 岸区最高点以上）',
+        near(b1.x, s1.x, 1) && near(b2.x, s2.x, 1) && b2.mode === 'Pole' && cardRect.y + cardRect.h < shoreTop, { bears: [b0, b1, bw, b2], cardBottom: cardRect.y + cardRect.h, shoreTop });
       await shot('02-catch-card-2');
       await clickSel('.catch-card');
       const focusOn = await ev(`document.querySelector('.basket .fish-cell.on')?.dataset.fish`);
@@ -448,10 +458,15 @@ await runBatch({
       const seen = [];
       await setMap(1); seen.push(await statText('cycle'));
       await setMap(2); seen.push(await statText('cycle'));
-      await setMode('摸鱼'); await setMap(1); seen.push(await statText('cycle'));
-      await setMap(2); seen.push(await statText('cycle'));
-      check('B1-49 下一节点：路亚 0 → /500，500 判定失败后 → /1000，摸鱼 0 → /200，1800 → /2000 保底',
-        seen[0] === '本轮0/500' && seen[1].startsWith('本轮500/1000') && seen[2] === '本轮0/200' && seen[3] === '本轮1800/2000保底', seen);
+      // 摸鱼的 /200、/2000 保底显示（B13 按 Q35 改）：摸鱼选不到，改成断言选不到、档里摸鱼进度原样保留（1800 不涨不清）
+      const cur = await ev(`document.querySelector('#pet .mode span').innerText`);
+      await closePanels(); await clickBtn(cur);
+      const opts = await ev(`[...document.querySelectorAll('#pet .mode-menu .opt')].map(b => b.innerText.trim())`);
+      await closePanels();
+      await setMap(1); await setMap(2);
+      const wade = await P();
+      check('B1-49 下一节点：路亚 0 → /500，500 判定失败后 → /1000；摸鱼暂停（B13 按 Q35 改，原来查摸鱼 /200、/2000 保底）：模式菜单只有路亚、手竿，档里地图二摸鱼进度 1800 原样保留',
+        seen[0] === '本轮0/500' && seen[1].startsWith('本轮500/1000') && JSON.stringify(opts) === JSON.stringify(['路亚', '手竿']) && group(wade, 'wade|map2') === 1800 && group(wade, 'wade|map1') === 0, { seen, opts, wade: [group(wade, 'wade|map1'), group(wade, 'wade|map2')] });
       const tot = await T(`stat('total')`), coins = await T(`stat('coins')`);
       check('B1-48 大数字缩写，悬停提示里是完整整数', tot.text === '总12.3万' && tot.title.includes('123456') && coins.title.includes('98765'), { tot, coins });
       await setMode('路亚'); await setMap(1);
@@ -459,13 +474,13 @@ await runBatch({
 
     // ───── B1-17 按模式×地图分别记 ─────
     {
-      await patch(p => { setCount(p, 'lure|map1', 400); setCount(p, 'lure|map2', 0); setCount(p, 'wade|map2', 0); p.Coins = 0; });
+      await patch(p => { setCount(p, 'lure|map1', 400); setCount(p, 'lure|map2', 0); p.Groups['pole|map2'] = { Count: 0, Cycle: p.Groups['pole|map2']?.Cycle ?? 0, ElapsedMs: 0 }; p.Coins = 0; });
       const p0 = await P();
       await setMap(2);
       const c0 = await statText('cycle');
       await focusNotepad(); await press(50); await waitTotal(p0.LifetimeInputs + 50);
       const c1 = await statText('cycle');
-      await setMode('摸鱼');
+      await setMode('手竿'); // B13 按 Q35 改：原来切摸鱼看地图二摸鱼从 0 起，现在切手竿看地图二手竿从 0 起
       const c2 = await statText('cycle');
       await setMode('路亚'); await setMap(1);
       const c3 = await statText('cycle');
@@ -478,8 +493,8 @@ await runBatch({
         && caught[0].MapId === 'map1' && ['TMP_F001', 'TMP_F002', 'TMP_F003', 'TMP_F101'].includes(caught[0].SpeciesId));
       await load();
       const p2 = await P();
-      check('B1-17 地图一路亚 400 → 地图二路亚从 0 记到 50 → 地图二摸鱼 0 → 回地图一路亚仍 400，再 100 次到 500 用地图一鱼池判定；刷新后各组都在',
-        c0 === '本轮0/500' && c1 === '本轮50/500' && c2 === '本轮0/200' && c3 === '本轮400/500' && judged && group(p1, 'lure|map2') === 50
+      check('B1-17 地图一路亚 400 → 地图二路亚从 0 记到 50 → 地图二手竿从 0 起（B13 按 Q35 改：原来是地图二摸鱼 0）→ 回地图一路亚仍 400，再 100 次到 500 用地图一鱼池判定；刷新后各组都在',
+        c0 === '本轮0/500' && c1 === '本轮50/500' && /^本轮00:0\d\/30:00$/.test(c2) && c3 === '本轮400/500' && judged && group(p1, 'lure|map2') === 50
         && JSON.stringify(p2.Groups) === JSON.stringify(p1.Groups), { seen: [c0, c1, c2, c3], g1, caught: caught.map(f => f.SpeciesId + '@' + f.MapId) });
     }
 
@@ -538,7 +553,8 @@ await runBatch({
         { bg, pe, hit });
 
       // B1-31 同缸同比例
-      const ratio = sel => ev(`[...document.querySelectorAll('${sel}')].map(g => ({ len: +g.dataset.len, s: +/scale\\(([\\d.]+)\\)/.exec(g.querySelector('.fish').getAttribute('transform'))[1] }))`);
+      // B13：鱼换成原画帧（svg.fish），没有占位鱼的 scale 变换了；按屏上实际宽度量：每帧像素的屏幕宽 × 鱼身框宽（data-art-box）
+      const ratio = sel => ev(`[...document.querySelectorAll('${sel}')].map(g => { const f = g.querySelector('svg.fish'), m = f.getScreenCTM(), b = f.dataset.artBox.split(',').map(Number); return { len: +g.dataset.len, s: Math.hypot(m.a, m.b) * (b[2] - b[0]) }; })`);
       const bgR = await ratio('svg.scene .bg-fish');
       await openPanel('收藏');
       const tkR = await ratio('.tank .tank-fish');
@@ -815,9 +831,10 @@ await runBatch({
       const shapes = [];
       for (const r of await readRows()) {
         await clickSel(`.record-row[data-slot="${r.slot}"]`, 120);
-        shapes.push(await ev(`document.querySelector('.records .fish-detail svg.big')?.innerHTML.replace(/fill="[^"]*"/g, '') ?? ''`));
+        shapes.push(await ev(`(() => { const i = document.querySelector('.records .fish-detail img.fish-img.big'); return i ? i.getAttribute('src') + '|' + i.dataset.species : ''; })()`));
       }
-      check('B1-53 6 种鱼的图形互不相同', shapes.every(Boolean) && new Set(shapes).size === 6, shapes.length);
+      // B13：图形换成交付的六鱼原画（img.fish-img），看 6 种用的是不是 6 张各自的图
+      check('B1-53 6 种鱼的图形互不相同（B13 起：6 张各自编号的原画）', shapes.every(Boolean) && new Set(shapes).size === 6 && shapes.every(s => s.split('|')[0].includes('/' + s.split('|')[1] + '/')), shapes);
       await closePanels();
     }
 

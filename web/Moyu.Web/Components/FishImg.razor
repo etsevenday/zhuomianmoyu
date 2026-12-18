@@ -1,0 +1,9 @@
+@* 面板和卡片里的静态鱼图（出鱼卡片、鱼篓、图鉴、好友鱼获提示）：默认表情图，和鱼缸游动、上钩是同一张脸（Q38 建议 A）。
+   图是 320×200、鱼头朝左；大小由外面的样式定，按比例放下不裁。 *@
+<img class="fish-img @Class" src="@FishArt.Still(Species)" data-species="@Species" data-anim="still" data-src="@FishArt.Still(Species)"
+     alt="" draggable="false" />
+
+@code {
+    [Parameter] public string Species { get; set; } = "TMP_F001";
+    [Parameter] public string? Class { get; set; }
+}

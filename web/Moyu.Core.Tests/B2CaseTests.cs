@@ -309,7 +309,7 @@ public class B2CaseTests
     public void Demo_switches_round_trip()
     {
         var layout = new DesktopLayout();
-        var maps = MapCatalog.CreatePlaceholder();
+        var maps = MapCatalog.Create();
         var c = PetController.FromPrefs(layout, maps, null);
         Assert.That((c.State.Settings.Topmost, c.State.Settings.BackgroundInput), Is.EqualTo((true, false)));
         Assert.That((new PetPrefs().Topmost, new PetPrefs().BackgroundInput), Is.EqualTo((true, false)));

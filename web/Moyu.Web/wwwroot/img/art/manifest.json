@@ -1,0 +1,1780 @@
+{
+  "schema": 1,
+  "batch": "B13",
+  "generated": "2026-12-15",
+  "source": {
+    "package": "moyu-art-handoff-2026-12-11.zip",
+    "bytes": 294262591,
+    "sha256": "1a6af76a37bbf0ddf8d0f05fc9025caa0e1f04e5b46e6dcb11cc9f3a7163c904",
+    "usedOnly": [
+      "G-fish-world/{pond,lake,sea}/scene-v3.png",
+      "G-legacy-six/"
+    ]
+  },
+  "tool": {
+    "encoder": "Pillow 12.2.0, libwebp 1.6.0",
+    "script": "not in repo; parameters recorded per file in \"encode\""
+  },
+  "canvas": {
+    "width": 1600,
+    "height": 900,
+    "fit": "s=min(W/Iw,H/Ih); x=(W-Iw*s)/2+u*Iw*s; y=(H-Ih*s)/2+v*Ih*s"
+  },
+  "scenes": [
+    {
+      "file": "scene/pond.webp",
+      "width": 1671,
+      "height": 941,
+      "bytes": 433168,
+      "sha256": "bbaae4bb1ffb454cd7ca38587c060582bc7bc1fcc07d28a90a1b729717ffaae2",
+      "encode": "webp lossy q100 alpha_quality100 method6 (alpha lossless)",
+      "rgbPsnrDbAlphaGt0": 36.96,
+      "mapId": "map1",
+      "theme": "池塘",
+      "usage": "scene background (map map1)",
+      "placement": {
+        "s": 0.956429,
+        "x": 0.903,
+        "y": 0.0,
+        "width": 1598.19,
+        "height": 900.0
+      },
+      "opaqueAlpha": "opaque art pixels are mostly alpha 253 (only ~0.1% are 255); treat alpha>=250 as opaque, alpha==0 as blank",
+      "source": {
+        "path": "moyu-art-handoff/G-fish-world/pond/scene-v3.png",
+        "bytes": 1809095,
+        "sha256": "4b65663304620dda580ebc8f2d04394e2660f5dd8e91109d86a4640eff1eb9b3"
+      }
+    },
+    {
+      "file": "scene/lake.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 461518,
+      "sha256": "0136e3217fa3332307fbcd03c23b3dfdcc43fb845c3cdae3df290c8b9429579a",
+      "encode": "webp lossy q100 alpha_quality100 method6 (alpha lossless)",
+      "rgbPsnrDbAlphaGt0": 39.12,
+      "mapId": "map2",
+      "theme": "湖泊",
+      "usage": "scene background (map map2)",
+      "placement": {
+        "s": 0.956429,
+        "x": 0.425,
+        "y": 0.0,
+        "width": 1599.15,
+        "height": 900.0
+      },
+      "opaqueAlpha": "opaque art pixels are mostly alpha 253 (only ~0.1% are 255); treat alpha>=250 as opaque, alpha==0 as blank",
+      "source": {
+        "path": "moyu-art-handoff/G-fish-world/lake/scene-v3.png",
+        "bytes": 2112305,
+        "sha256": "5984697686b8b4df19d0922588b5ff0b92fcac08ba95ff0f14d0876771763899"
+      }
+    },
+    {
+      "file": "scene/sea.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 450530,
+      "sha256": "1339d0159cf30df35bffab06e1515e93d6c7b375853286a39f285ddf352468d7",
+      "encode": "webp lossy q100 alpha_quality100 method6 (alpha lossless)",
+      "rgbPsnrDbAlphaGt0": 38.05,
+      "mapId": "map3",
+      "theme": "近海",
+      "usage": "scene background (map map3)",
+      "placement": {
+        "s": 0.956429,
+        "x": 0.425,
+        "y": 0.0,
+        "width": 1599.15,
+        "height": 900.0
+      },
+      "opaqueAlpha": "opaque art pixels are mostly alpha 253 (only ~0.1% are 255); treat alpha>=250 as opaque, alpha==0 as blank",
+      "source": {
+        "path": "moyu-art-handoff/G-fish-world/sea/scene-v3.png",
+        "bytes": 2031791,
+        "sha256": "012a406b79a68a9ea7205f903801a8cd370546d8fa1dab50991d1aa43f6468e8"
+      }
+    }
+  ],
+  "fish": {
+    "TMP_F001": {
+      "name": "银白小鱼",
+      "frameCanvas": {
+        "width": 320,
+        "height": 200
+      },
+      "facing": "left (mouth at small x, tail at large x)",
+      "pivot": {
+        "x": 233,
+        "y": 89,
+        "meaning": "tail axis (rig body/tail seam), in 320x200 frame px; from G-legacy-six/manifest.json"
+      },
+      "files": {
+        "still": {
+          "file": "fish/TMP_F001/still.webp",
+          "width": 2172,
+          "height": 724,
+          "bytes": 55774,
+          "sha256": "b9d6185be2de667374eda725f6e2839ae421f84cc526677985d0594b61e6b367",
+          "encode": "webp lossy q95 alpha_quality100 method6 (alpha lossless)",
+          "rgbPsnrDbAlphaGt0": 43.48,
+          "usage": "high-res original art (card / creel / aquarium / codex candidate); own pixel space, NOT the 320x200 frame space",
+          "artBox": [
+            523,
+            168,
+            1698,
+            600
+          ],
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/png/TMP_F001.png",
+            "bytes": 365773,
+            "sha256": "7c59820b7879eec520e5e59e472de85c5f490b020713048d3ada17f8ec175178"
+          }
+        },
+        "proud": {
+          "file": "fish/TMP_F001/proud.webp",
+          "width": 320,
+          "height": 200,
+          "bytes": 15498,
+          "sha256": "1913f24f9e29f478093bfa86d87557e5fd48eb7b2928f425605e1543c8debcbc",
+          "encode": "webp lossless method6",
+          "usage": "proud expression pose, 320x200 frame space",
+          "artBox": [
+            42,
+            57,
+            279,
+            144
+          ],
+          "mouthDerived": [
+            42,
+            106.5
+          ],
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/expressions/TMP_F001-proud.png",
+            "bytes": 22485,
+            "sha256": "adc9e96db31b0c0b83a45f7df830f74c89e78507c84241f9f0f4d4f7b489e943"
+          }
+        },
+        "special": {
+          "file": "fish/TMP_F001/special.webp",
+          "width": 320,
+          "height": 200,
+          "bytes": 15494,
+          "sha256": "d57609cd44fcd52c1b1dfcb798b872e147c741add7ccaff1b090f306761cc9e1",
+          "encode": "webp lossless method6",
+          "usage": "special expression pose, 320x200 frame space",
+          "artBox": [
+            42,
+            57,
+            279,
+            144
+          ],
+          "mouthDerived": [
+            42,
+            106.5
+          ],
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/expressions/TMP_F001-special.png",
+            "bytes": 22441,
+            "sha256": "d581af6f051c6bca6da9981e7f94753db64c10dec9818efc3a0f81784a9d673d"
+          }
+        },
+        "swim": {
+          "file": "fish/TMP_F001/swim-sheet.webp",
+          "width": 2560,
+          "height": 1200,
+          "bytes": 236298,
+          "sha256": "7c0393fb11930331f39f53139a96f264cf1b9dcd5d2e81ae95c1d69023d6f8ee",
+          "encode": "webp lossless method6; frames from GIF (1-bit transparency) packed row-major",
+          "usage": "swim loop (aquarium), in-place whole fish",
+          "frameWidth": 320,
+          "frameHeight": 200,
+          "columns": 8,
+          "rows": 6,
+          "frameCount": 44,
+          "frameDurationsMs": 40,
+          "fps": 25.0,
+          "durationMs": 1760,
+          "loop": "continuous",
+          "gifLoopExtension": 0,
+          "alpha": "1-bit (0 or 255) from GIF",
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/swim/TMP_F001.gif",
+            "bytes": 389459,
+            "sha256": "0deb9c412e5faac37ac6062482902d2d2ca7b76cf24670939e094467ab129cf4"
+          }
+        },
+        "catch": {
+          "file": "fish/TMP_F001/catch-sheet.webp",
+          "width": 2560,
+          "height": 800,
+          "bytes": 136098,
+          "sha256": "11eb471e801f3cf832b6187e4296fe2d3a5980b62bb7e5fc4b8049cf683a9654",
+          "encode": "webp lossless method6; frames from GIF (1-bit transparency) packed row-major",
+          "usage": "catch reaction, play once, hold last frame",
+          "frameWidth": 320,
+          "frameHeight": 200,
+          "columns": 8,
+          "rows": 4,
+          "frameCount": 28,
+          "frameDurationsMs": [
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            520
+          ],
+          "fps": 25.0,
+          "durationMs": 1600,
+          "loop": "once",
+          "gifLoopExtension": null,
+          "alpha": "1-bit (0 or 255) from GIF",
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/catch/TMP_F001.gif",
+            "bytes": 245783,
+            "sha256": "dd4e5f2173071b34b4d024d09066257da86d5eb76f31edffe6a9d4944c0bde04"
+          },
+          "endsOnExpression": "special",
+          "mouthDerivedPerFrame": [
+            [
+              42,
+              109.5
+            ],
+            [
+              44,
+              100.5
+            ],
+            [
+              44,
+              95.5
+            ],
+            [
+              44,
+              93.0
+            ],
+            [
+              43,
+              94.5
+            ],
+            [
+              42,
+              98.0
+            ],
+            [
+              42,
+              101.0
+            ],
+            [
+              41,
+              103.0
+            ],
+            [
+              41,
+              104.0
+            ],
+            [
+              41,
+              102.5
+            ],
+            [
+              42,
+              101.0
+            ],
+            [
+              42,
+              100.0
+            ],
+            [
+              43,
+              99.5
+            ],
+            [
+              43,
+              100.5
+            ],
+            [
+              43,
+              103.5
+            ],
+            [
+              42,
+              105.5
+            ],
+            [
+              42,
+              106.5
+            ],
+            [
+              42,
+              107.5
+            ],
+            [
+              42,
+              108.0
+            ],
+            [
+              42,
+              107.5
+            ],
+            [
+              42,
+              107.5
+            ],
+            [
+              42,
+              106.5
+            ],
+            [
+              42,
+              106.5
+            ],
+            [
+              42,
+              106.5
+            ],
+            [
+              42,
+              106.5
+            ],
+            [
+              42,
+              106.5
+            ],
+            [
+              42,
+              106.5
+            ],
+            [
+              42,
+              106.5
+            ]
+          ],
+          "mouthNote": "package has no mouth/hook anchor; values are the leftmost opaque pixel (alpha>=128) column and the mean y of that column, derived by script"
+        }
+      }
+    },
+    "TMP_F002": {
+      "name": "青圆点鱼",
+      "frameCanvas": {
+        "width": 320,
+        "height": 200
+      },
+      "facing": "left (mouth at small x, tail at large x)",
+      "pivot": {
+        "x": 224,
+        "y": 108,
+        "meaning": "tail axis (rig body/tail seam), in 320x200 frame px; from G-legacy-six/manifest.json"
+      },
+      "files": {
+        "still": {
+          "file": "fish/TMP_F002/still.webp",
+          "width": 1881,
+          "height": 836,
+          "bytes": 95364,
+          "sha256": "fdf4ecc9314c1bb27151a3ae827660737fb09677ace5da4efeccca11d5ee6646",
+          "encode": "webp lossy q95 alpha_quality100 method6 (alpha lossless)",
+          "rgbPsnrDbAlphaGt0": 41.92,
+          "usage": "high-res original art (card / creel / aquarium / codex candidate); own pixel space, NOT the 320x200 frame space",
+          "artBox": [
+            98,
+            155,
+            1792,
+            676
+          ],
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/png/TMP_F002.png",
+            "bytes": 692557,
+            "sha256": "24577fabf488929d1436005d185625ed7ecc409f8353e6678279b264eabe12fd"
+          }
+        },
+        "proud": {
+          "file": "fish/TMP_F002/proud.webp",
+          "width": 320,
+          "height": 200,
+          "bytes": 16420,
+          "sha256": "fab6c5e34cc7155db7da47d8bb9339cb72e8ec97092229a9f9193171093b48cc",
+          "encode": "webp lossless method6",
+          "usage": "proud expression pose, 320x200 frame space",
+          "artBox": [
+            42,
+            64,
+            279,
+            137
+          ],
+          "mouthDerived": [
+            42,
+            110.0
+          ],
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/expressions/TMP_F002-proud.png",
+            "bytes": 25317,
+            "sha256": "afe2eb1acf4170c1674f959a3234c90b0390596fe3f3945c59d35f705618dc6d"
+          }
+        },
+        "special": {
+          "file": "fish/TMP_F002/special.webp",
+          "width": 320,
+          "height": 200,
+          "bytes": 16426,
+          "sha256": "f928e2eca94949ed1ce3ebfb73a1246aef2e7376aa07dc9db587226d644ad17e",
+          "encode": "webp lossless method6",
+          "usage": "special expression pose, 320x200 frame space",
+          "artBox": [
+            42,
+            64,
+            279,
+            137
+          ],
+          "mouthDerived": [
+            42,
+            110.0
+          ],
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/expressions/TMP_F002-special.png",
+            "bytes": 25393,
+            "sha256": "b318a903fd5030da4361bba903092b5581ed478c2d510e80e0f0788843236e94"
+          }
+        },
+        "swim": {
+          "file": "fish/TMP_F002/swim-sheet.webp",
+          "width": 2560,
+          "height": 1200,
+          "bytes": 282018,
+          "sha256": "8a654e678c5868849a4fbd53678dfb540a0abf14c582801e3231d39d4320852f",
+          "encode": "webp lossless method6; frames from GIF (1-bit transparency) packed row-major",
+          "usage": "swim loop (aquarium), in-place whole fish",
+          "frameWidth": 320,
+          "frameHeight": 200,
+          "columns": 8,
+          "rows": 6,
+          "frameCount": 48,
+          "frameDurationsMs": 40,
+          "fps": 25.0,
+          "durationMs": 1920,
+          "loop": "continuous",
+          "gifLoopExtension": 0,
+          "alpha": "1-bit (0 or 255) from GIF",
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/swim/TMP_F002.gif",
+            "bytes": 461729,
+            "sha256": "db3d2a420872aa00a0dfeb72e2b4f13a5267e5f37cb9386e0db4d973940f7998"
+          }
+        },
+        "catch": {
+          "file": "fish/TMP_F002/catch-sheet.webp",
+          "width": 2560,
+          "height": 800,
+          "bytes": 152618,
+          "sha256": "9a4636fa96cda916efa3df3eb96c20b4ab4c2bd26a19c97138390ae79e909516",
+          "encode": "webp lossless method6; frames from GIF (1-bit transparency) packed row-major",
+          "usage": "catch reaction, play once, hold last frame",
+          "frameWidth": 320,
+          "frameHeight": 200,
+          "columns": 8,
+          "rows": 4,
+          "frameCount": 28,
+          "frameDurationsMs": [
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            520
+          ],
+          "fps": 25.0,
+          "durationMs": 1600,
+          "loop": "once",
+          "gifLoopExtension": null,
+          "alpha": "1-bit (0 or 255) from GIF",
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/catch/TMP_F002.gif",
+            "bytes": 272575,
+            "sha256": "66fde770b8205cc1330deb3aa6b90a333a9ddae2355a598c53f54e99bd141a57"
+          },
+          "endsOnExpression": "special",
+          "mouthDerivedPerFrame": [
+            [
+              42,
+              113.5
+            ],
+            [
+              43,
+              103.5
+            ],
+            [
+              44,
+              98.0
+            ],
+            [
+              44,
+              96.5
+            ],
+            [
+              43,
+              98.0
+            ],
+            [
+              42,
+              101.0
+            ],
+            [
+              42,
+              104.5
+            ],
+            [
+              41,
+              106.5
+            ],
+            [
+              41,
+              107.5
+            ],
+            [
+              42,
+              106.0
+            ],
+            [
+              42,
+              104.0
+            ],
+            [
+              42,
+              103.0
+            ],
+            [
+              43,
+              103.0
+            ],
+            [
+              43,
+              104.0
+            ],
+            [
+              42,
+              107.0
+            ],
+            [
+              42,
+              109.0
+            ],
+            [
+              42,
+              110.5
+            ],
+            [
+              42,
+              111.0
+            ],
+            [
+              42,
+              111.0
+            ],
+            [
+              42,
+              111.0
+            ],
+            [
+              42,
+              110.5
+            ],
+            [
+              42,
+              110.0
+            ],
+            [
+              42,
+              109.5
+            ],
+            [
+              42,
+              109.5
+            ],
+            [
+              42,
+              110.0
+            ],
+            [
+              42,
+              110.0
+            ],
+            [
+              42,
+              110.0
+            ],
+            [
+              42,
+              110.0
+            ]
+          ],
+          "mouthNote": "package has no mouth/hook anchor; values are the leftmost opaque pixel (alpha>=128) column and the mean y of that column, derived by script"
+        }
+      }
+    },
+    "TMP_F003": {
+      "name": "金扇尾鱼",
+      "frameCanvas": {
+        "width": 320,
+        "height": 200
+      },
+      "facing": "left (mouth at small x, tail at large x)",
+      "pivot": {
+        "x": 175,
+        "y": 128,
+        "meaning": "tail axis (rig body/tail seam), in 320x200 frame px; from G-legacy-six/manifest.json"
+      },
+      "files": {
+        "still": {
+          "file": "fish/TMP_F003/still.webp",
+          "width": 1536,
+          "height": 1024,
+          "bytes": 108846,
+          "sha256": "e779177005d372c92b5dc145f5a885bfb7aefd84b16ddd848a989d3669446257",
+          "encode": "webp lossy q95 alpha_quality100 method6 (alpha lossless)",
+          "rgbPsnrDbAlphaGt0": 41.08,
+          "usage": "high-res original art (card / creel / aquarium / codex candidate); own pixel space, NOT the 320x200 frame space",
+          "artBox": [
+            60,
+            83,
+            1493,
+            920
+          ],
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/png/TMP_F003.png",
+            "bytes": 1167541,
+            "sha256": "750f277fcd11f7933d22333749027c5c652cb2030dc559e5738d3f6e4e51c2f5"
+          }
+        },
+        "proud": {
+          "file": "fish/TMP_F003/proud.webp",
+          "width": 320,
+          "height": 200,
+          "bytes": 24572,
+          "sha256": "09317b16332908f1045004128bff1329be9a6b0aa8fef9de8a9dedc25877b0a0",
+          "encode": "webp lossless method6",
+          "usage": "proud expression pose, 320x200 frame space",
+          "artBox": [
+            45,
+            33,
+            276,
+            168
+          ],
+          "mouthDerived": [
+            45,
+            100.5
+          ],
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/expressions/TMP_F003-proud.png",
+            "bytes": 37670,
+            "sha256": "b783ec7c8fd5340e2bedfa2be86ff4b9ca75f7fddc5f7113dc12bc2884c0c17b"
+          }
+        },
+        "special": {
+          "file": "fish/TMP_F003/special.webp",
+          "width": 320,
+          "height": 200,
+          "bytes": 24592,
+          "sha256": "36fbd0f3760fbdc496ff9911d20a18f3ee5cd28f5f14af9794fbfa17615f9de8",
+          "encode": "webp lossless method6",
+          "usage": "special expression pose, 320x200 frame space",
+          "artBox": [
+            45,
+            33,
+            276,
+            168
+          ],
+          "mouthDerived": [
+            45,
+            100.5
+          ],
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/expressions/TMP_F003-special.png",
+            "bytes": 37712,
+            "sha256": "7ace109ed83a4b3ce27e14fef6656fff753d93844bd501b04f5724f7dd47106d"
+          }
+        },
+        "swim": {
+          "file": "fish/TMP_F003/swim-sheet.webp",
+          "width": 2560,
+          "height": 1000,
+          "bytes": 364520,
+          "sha256": "07d574260fdf77a01a74a33275b746e007523e28c224026a1aa4389203fa6868",
+          "encode": "webp lossless method6; frames from GIF (1-bit transparency) packed row-major",
+          "usage": "swim loop (aquarium), in-place whole fish",
+          "frameWidth": 320,
+          "frameHeight": 200,
+          "columns": 8,
+          "rows": 5,
+          "frameCount": 37,
+          "frameDurationsMs": 40,
+          "fps": 25.0,
+          "durationMs": 1480,
+          "loop": "continuous",
+          "gifLoopExtension": 0,
+          "alpha": "1-bit (0 or 255) from GIF",
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/swim/TMP_F003.gif",
+            "bytes": 571270,
+            "sha256": "820ae2d0bdc82d37d4499459426d84dadc4583c684745bc67fe931b2f9298a79"
+          }
+        },
+        "catch": {
+          "file": "fish/TMP_F003/catch-sheet.webp",
+          "width": 2560,
+          "height": 800,
+          "bytes": 244970,
+          "sha256": "12c5de7890b98bdb74e4acca368fb8d9f27293d9ccdbe5409207d6e813b771cb",
+          "encode": "webp lossless method6; frames from GIF (1-bit transparency) packed row-major",
+          "usage": "catch reaction, play once, hold last frame",
+          "frameWidth": 320,
+          "frameHeight": 200,
+          "columns": 8,
+          "rows": 4,
+          "frameCount": 28,
+          "frameDurationsMs": [
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            520
+          ],
+          "fps": 25.0,
+          "durationMs": 1600,
+          "loop": "once",
+          "gifLoopExtension": null,
+          "alpha": "1-bit (0 or 255) from GIF",
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/catch/TMP_F003.gif",
+            "bytes": 408904,
+            "sha256": "8e5e066e847b0fd7b05c3dbe7ca6f6c9acbab500ff5bfef387ca4fc78a8932fc"
+          },
+          "endsOnExpression": "special",
+          "mouthDerivedPerFrame": [
+            [
+              46,
+              104.5
+            ],
+            [
+              48,
+              95.0
+            ],
+            [
+              48,
+              89.5
+            ],
+            [
+              48,
+              87.0
+            ],
+            [
+              47,
+              88.5
+            ],
+            [
+              45,
+              91.5
+            ],
+            [
+              44,
+              95.0
+            ],
+            [
+              44,
+              97.0
+            ],
+            [
+              44,
+              97.5
+            ],
+            [
+              44,
+              96.5
+            ],
+            [
+              45,
+              94.5
+            ],
+            [
+              45,
+              93.5
+            ],
+            [
+              46,
+              93.5
+            ],
+            [
+              46,
+              94.5
+            ],
+            [
+              46,
+              97.5
+            ],
+            [
+              45,
+              99.0
+            ],
+            [
+              45,
+              100.5
+            ],
+            [
+              45,
+              101.5
+            ],
+            [
+              45,
+              101.5
+            ],
+            [
+              45,
+              101.5
+            ],
+            [
+              45,
+              101.0
+            ],
+            [
+              45,
+              100.5
+            ],
+            [
+              45,
+              100.5
+            ],
+            [
+              45,
+              100.5
+            ],
+            [
+              45,
+              100.5
+            ],
+            [
+              45,
+              100.5
+            ],
+            [
+              45,
+              100.5
+            ],
+            [
+              45,
+              100.5
+            ]
+          ],
+          "mouthNote": "package has no mouth/hook anchor; values are the leftmost opaque pixel (alpha>=128) column and the mean y of that column, derived by script"
+        }
+      }
+    },
+    "TMP_F101": {
+      "name": "荷叶尾鱼",
+      "frameCanvas": {
+        "width": 320,
+        "height": 200
+      },
+      "facing": "left (mouth at small x, tail at large x)",
+      "pivot": {
+        "x": 183,
+        "y": 112,
+        "meaning": "tail axis (rig body/tail seam), in 320x200 frame px; from G-legacy-six/manifest.json"
+      },
+      "files": {
+        "still": {
+          "file": "fish/TMP_F101/still.webp",
+          "width": 1536,
+          "height": 1024,
+          "bytes": 86888,
+          "sha256": "ac2fab79526ad1e3a07420f2600ae44d8fb5640e691cfc8751cdbb8a095644c7",
+          "encode": "webp lossy q95 alpha_quality100 method6 (alpha lossless)",
+          "rgbPsnrDbAlphaGt0": 44.5,
+          "usage": "high-res original art (card / creel / aquarium / codex candidate); own pixel space, NOT the 320x200 frame space",
+          "artBox": [
+            131,
+            168,
+            1442,
+            921
+          ],
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/png/TMP_F101.png",
+            "bytes": 1099852,
+            "sha256": "619476bd08c724e9ccbbf57445bc62004b71c0c8b3a4cb6d02e563619f75d574"
+          }
+        },
+        "proud": {
+          "file": "fish/TMP_F101/proud.webp",
+          "width": 320,
+          "height": 200,
+          "bytes": 23864,
+          "sha256": "17900f1aef7c8c4c2fffb2f9cb8aa2e4566895364c54046d985f87b58d0912a1",
+          "encode": "webp lossless method6",
+          "usage": "proud expression pose, 320x200 frame space",
+          "artBox": [
+            43,
+            33,
+            278,
+            168
+          ],
+          "mouthDerived": [
+            43,
+            104.0
+          ],
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/expressions/TMP_F101-proud.png",
+            "bytes": 37341,
+            "sha256": "1b43bdc351fe7f2ed2225bb142ee6f082acde0affa6db0dbce443e5534ea88f5"
+          }
+        },
+        "special": {
+          "file": "fish/TMP_F101/special.webp",
+          "width": 320,
+          "height": 200,
+          "bytes": 23932,
+          "sha256": "323c59c576db1cb05ba3ff19d1c8d3395e6d6a0f124d5516fe87ac0efef3192a",
+          "encode": "webp lossless method6",
+          "usage": "special expression pose, 320x200 frame space",
+          "artBox": [
+            43,
+            33,
+            278,
+            168
+          ],
+          "mouthDerived": [
+            43,
+            104.0
+          ],
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/expressions/TMP_F101-special.png",
+            "bytes": 37446,
+            "sha256": "d9b3def18769aa287e6b4c2165dab7f4c6ecc80f8a4273d45d1c0e33d6516f2e"
+          }
+        },
+        "swim": {
+          "file": "fish/TMP_F101/swim-sheet.webp",
+          "width": 2560,
+          "height": 1200,
+          "bytes": 426060,
+          "sha256": "436cdddf5a7bb1f66a330f505b14cafbce43c6cf641ef1882e3508ce0c32a91e",
+          "encode": "webp lossless method6; frames from GIF (1-bit transparency) packed row-major",
+          "usage": "swim loop (aquarium), in-place whole fish",
+          "frameWidth": 320,
+          "frameHeight": 200,
+          "columns": 8,
+          "rows": 6,
+          "frameCount": 47,
+          "frameDurationsMs": 40,
+          "fps": 25.0,
+          "durationMs": 1880,
+          "loop": "continuous",
+          "gifLoopExtension": 0,
+          "alpha": "1-bit (0 or 255) from GIF",
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/swim/TMP_F101.gif",
+            "bytes": 691700,
+            "sha256": "da47eb5451e654f10f0c0e895cda7109abdbe87b039798b583255be510ddd3d7"
+          }
+        },
+        "catch": {
+          "file": "fish/TMP_F101/catch-sheet.webp",
+          "width": 2560,
+          "height": 800,
+          "bytes": 226836,
+          "sha256": "98f1cfeae52a1b8f1ab09f1c6a48761c5029ec81e402cd207133ab79349a9ded",
+          "encode": "webp lossless method6; frames from GIF (1-bit transparency) packed row-major",
+          "usage": "catch reaction, play once, hold last frame",
+          "frameWidth": 320,
+          "frameHeight": 200,
+          "columns": 8,
+          "rows": 4,
+          "frameCount": 28,
+          "frameDurationsMs": [
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            520
+          ],
+          "fps": 25.0,
+          "durationMs": 1600,
+          "loop": "once",
+          "gifLoopExtension": null,
+          "alpha": "1-bit (0 or 255) from GIF",
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/catch/TMP_F101.gif",
+            "bytes": 416314,
+            "sha256": "7546d61a4cc8854c10632d335f32f518568e81efd70c64cafb5b7e718bf6eef7"
+          },
+          "endsOnExpression": "special",
+          "mouthDerivedPerFrame": [
+            [
+              43,
+              114.6
+            ],
+            [
+              44,
+              109.0
+            ],
+            [
+              45,
+              103.0
+            ],
+            [
+              45,
+              99.8
+            ],
+            [
+              44,
+              99.3
+            ],
+            [
+              43,
+              95.0
+            ],
+            [
+              42,
+              98.0
+            ],
+            [
+              42,
+              101.0
+            ],
+            [
+              42,
+              101.0
+            ],
+            [
+              42,
+              100.0
+            ],
+            [
+              43,
+              98.0
+            ],
+            [
+              43,
+              97.0
+            ],
+            [
+              44,
+              102.0
+            ],
+            [
+              44,
+              102.8
+            ],
+            [
+              44,
+              105.4
+            ],
+            [
+              43,
+              102.5
+            ],
+            [
+              43,
+              104.0
+            ],
+            [
+              43,
+              104.5
+            ],
+            [
+              43,
+              105.5
+            ],
+            [
+              43,
+              104.5
+            ],
+            [
+              43,
+              104.5
+            ],
+            [
+              43,
+              104.0
+            ],
+            [
+              43,
+              104.0
+            ],
+            [
+              43,
+              104.0
+            ],
+            [
+              43,
+              104.0
+            ],
+            [
+              43,
+              104.0
+            ],
+            [
+              43,
+              104.0
+            ],
+            [
+              43,
+              104.0
+            ]
+          ],
+          "mouthNote": "package has no mouth/hook anchor; values are the leftmost opaque pixel (alpha>=128) column and the mean y of that column, derived by script"
+        }
+      }
+    },
+    "TMP_F201": {
+      "name": "蓝纹长鱼",
+      "frameCanvas": {
+        "width": 320,
+        "height": 200
+      },
+      "facing": "left (mouth at small x, tail at large x)",
+      "pivot": {
+        "x": 235,
+        "y": 91,
+        "meaning": "tail axis (rig body/tail seam), in 320x200 frame px; from G-legacy-six/manifest.json"
+      },
+      "files": {
+        "still": {
+          "file": "fish/TMP_F201/still.webp",
+          "width": 2172,
+          "height": 724,
+          "bytes": 104148,
+          "sha256": "62e869c7ed4e7e210b6be5abf533121b6de89653922aabb90a5c2baf699b4fbc",
+          "encode": "webp lossy q95 alpha_quality100 method6 (alpha lossless)",
+          "rgbPsnrDbAlphaGt0": 43.08,
+          "usage": "high-res original art (card / creel / aquarium / codex candidate); own pixel space, NOT the 320x200 frame space",
+          "artBox": [
+            128,
+            50,
+            2084,
+            687
+          ],
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/png/TMP_F201.png",
+            "bytes": 702437,
+            "sha256": "da3b175c66a89ed07b6118d129714ac1fb39a71d8a31be0c29c6b4bcce5c72e6"
+          }
+        },
+        "proud": {
+          "file": "fish/TMP_F201/proud.webp",
+          "width": 320,
+          "height": 200,
+          "bytes": 14408,
+          "sha256": "9b0cf3081336058a68649ec82fdf6207a160839c4c8cdc91b0bed3529a3ab596",
+          "encode": "webp lossless method6",
+          "usage": "proud expression pose, 320x200 frame space",
+          "artBox": [
+            42,
+            62,
+            279,
+            139
+          ],
+          "mouthDerived": [
+            42,
+            99.0
+          ],
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/expressions/TMP_F201-proud.png",
+            "bytes": 22330,
+            "sha256": "ea2eff72ee7b6f38ce8ef3aae1fd7173ec504cae3768127f419a7de645485a85"
+          }
+        },
+        "special": {
+          "file": "fish/TMP_F201/special.webp",
+          "width": 320,
+          "height": 200,
+          "bytes": 14394,
+          "sha256": "9ca7ebca5ffa156216c6e27523428039f1487c0c8fc0036e1468f702195738bb",
+          "encode": "webp lossless method6",
+          "usage": "special expression pose, 320x200 frame space",
+          "artBox": [
+            42,
+            62,
+            279,
+            139
+          ],
+          "mouthDerived": [
+            42,
+            99.0
+          ],
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/expressions/TMP_F201-special.png",
+            "bytes": 22312,
+            "sha256": "e1a9f9831c231e1289dd41453355993774c1b9e95d25aaa09a18b6d4981c1ac7"
+          }
+        },
+        "swim": {
+          "file": "fish/TMP_F201/swim-sheet.webp",
+          "width": 2560,
+          "height": 1200,
+          "bytes": 238464,
+          "sha256": "dea5fa2d767aacd591db9bd11fc290880ce365edafb51a69c795e47341d9c1a2",
+          "encode": "webp lossless method6; frames from GIF (1-bit transparency) packed row-major",
+          "usage": "swim loop (aquarium), in-place whole fish",
+          "frameWidth": 320,
+          "frameHeight": 200,
+          "columns": 8,
+          "rows": 6,
+          "frameCount": 42,
+          "frameDurationsMs": 40,
+          "fps": 25.0,
+          "durationMs": 1680,
+          "loop": "continuous",
+          "gifLoopExtension": 0,
+          "alpha": "1-bit (0 or 255) from GIF",
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/swim/TMP_F201.gif",
+            "bytes": 359921,
+            "sha256": "0db6b08e94ee2182beb4f7f791ca14aa94f153d8b272f0e3253da1fc875c2fa4"
+          }
+        },
+        "catch": {
+          "file": "fish/TMP_F201/catch-sheet.webp",
+          "width": 2560,
+          "height": 800,
+          "bytes": 144180,
+          "sha256": "f85f139761355c0ee4a52c173c8deff1e5256af164ce9192b3803529e159d8dc",
+          "encode": "webp lossless method6; frames from GIF (1-bit transparency) packed row-major",
+          "usage": "catch reaction, play once, hold last frame",
+          "frameWidth": 320,
+          "frameHeight": 200,
+          "columns": 8,
+          "rows": 4,
+          "frameCount": 28,
+          "frameDurationsMs": [
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            520
+          ],
+          "fps": 25.0,
+          "durationMs": 1600,
+          "loop": "once",
+          "gifLoopExtension": null,
+          "alpha": "1-bit (0 or 255) from GIF",
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/catch/TMP_F201.gif",
+            "bytes": 233911,
+            "sha256": "99e0525b1294ab808e9373b20021a01ef98604120ebc86d70d5f319259687e9a"
+          },
+          "endsOnExpression": "special",
+          "mouthDerivedPerFrame": [
+            [
+              43,
+              102.5
+            ],
+            [
+              45,
+              93.0
+            ],
+            [
+              46,
+              87.5
+            ],
+            [
+              45,
+              85.0
+            ],
+            [
+              44,
+              86.5
+            ],
+            [
+              42,
+              90.0
+            ],
+            [
+              41,
+              93.5
+            ],
+            [
+              41,
+              95.5
+            ],
+            [
+              41,
+              96.5
+            ],
+            [
+              41,
+              95.0
+            ],
+            [
+              42,
+              93.5
+            ],
+            [
+              42,
+              92.0
+            ],
+            [
+              43,
+              92.0
+            ],
+            [
+              43,
+              93.5
+            ],
+            [
+              43,
+              96.0
+            ],
+            [
+              42,
+              97.5
+            ],
+            [
+              42,
+              99.0
+            ],
+            [
+              42,
+              100.5
+            ],
+            [
+              42,
+              100.5
+            ],
+            [
+              42,
+              100.5
+            ],
+            [
+              42,
+              99.5
+            ],
+            [
+              42,
+              99.0
+            ],
+            [
+              42,
+              99.0
+            ],
+            [
+              42,
+              99.0
+            ],
+            [
+              42,
+              99.0
+            ],
+            [
+              42,
+              99.0
+            ],
+            [
+              42,
+              99.0
+            ],
+            [
+              42,
+              99.0
+            ]
+          ],
+          "mouthNote": "package has no mouth/hook anchor; values are the leftmost opaque pixel (alpha>=128) column and the mean y of that column, derived by script"
+        }
+      }
+    },
+    "TMP_F301": {
+      "name": "云纹大鱼",
+      "frameCanvas": {
+        "width": 320,
+        "height": 200
+      },
+      "facing": "left (mouth at small x, tail at large x)",
+      "pivot": {
+        "x": 181,
+        "y": 115,
+        "meaning": "tail axis (rig body/tail seam), in 320x200 frame px; from G-legacy-six/manifest.json"
+      },
+      "files": {
+        "still": {
+          "file": "fish/TMP_F301/still.webp",
+          "width": 1536,
+          "height": 1024,
+          "bytes": 102258,
+          "sha256": "043011895a090decb892b2d386ffd4f885a9659887181992d996f3c48d65a8b9",
+          "encode": "webp lossy q95 alpha_quality100 method6 (alpha lossless)",
+          "rgbPsnrDbAlphaGt0": 43.71,
+          "usage": "high-res original art (card / creel / aquarium / codex candidate); own pixel space, NOT the 320x200 frame space",
+          "artBox": [
+            91,
+            96,
+            1459,
+            925
+          ],
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/png/TMP_F301.png",
+            "bytes": 1221589,
+            "sha256": "425cf64d342fd2a33c12a3ddf6337dda699a9ba8cfd9606fbbce2962445f16ca"
+          }
+        },
+        "proud": {
+          "file": "fish/TMP_F301/proud.webp",
+          "width": 320,
+          "height": 200,
+          "bytes": 25752,
+          "sha256": "09bd08c59730e4c47517df222a53b71e7142160d4fba09b42a24a41e102f8d6f",
+          "encode": "webp lossless method6",
+          "usage": "proud expression pose, 320x200 frame space",
+          "artBox": [
+            49,
+            33,
+            272,
+            168
+          ],
+          "mouthDerived": [
+            49,
+            111.0
+          ],
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/expressions/TMP_F301-proud.png",
+            "bytes": 41428,
+            "sha256": "f43529df8ff9ee5c12474c4b39c3d995d21f10894ebe2906cfb0496f5f4bfef7"
+          }
+        },
+        "special": {
+          "file": "fish/TMP_F301/special.webp",
+          "width": 320,
+          "height": 200,
+          "bytes": 25698,
+          "sha256": "22173027288416793b8f2dbd9f3f881e96992e09c8677dbaa93b4e284c7e9142",
+          "encode": "webp lossless method6",
+          "usage": "special expression pose, 320x200 frame space",
+          "artBox": [
+            49,
+            33,
+            272,
+            168
+          ],
+          "mouthDerived": [
+            49,
+            111.0
+          ],
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/expressions/TMP_F301-special.png",
+            "bytes": 41399,
+            "sha256": "9ca142117e4e326ab03efe9385bece6f8cc0cfa362c2b5c7e775f71b59d1df1a"
+          }
+        },
+        "swim": {
+          "file": "fish/TMP_F301/swim-sheet.webp",
+          "width": 2560,
+          "height": 1600,
+          "bytes": 650912,
+          "sha256": "9e68ee96d25f51a7d5c800f235cf89be4ef8cfdacbba772489ce9ad65449223f",
+          "encode": "webp lossless method6; frames from GIF (1-bit transparency) packed row-major",
+          "usage": "swim loop (aquarium), in-place whole fish",
+          "frameWidth": 320,
+          "frameHeight": 200,
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 57,
+          "frameDurationsMs": 40,
+          "fps": 25.0,
+          "durationMs": 2280,
+          "loop": "continuous",
+          "gifLoopExtension": 0,
+          "alpha": "1-bit (0 or 255) from GIF",
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/swim/TMP_F301.gif",
+            "bytes": 983690,
+            "sha256": "3ed4a7139d7dea41518cd81ec5de558b9dfb62118f9d0bea5786a841f43cf19b"
+          }
+        },
+        "catch": {
+          "file": "fish/TMP_F301/catch-sheet.webp",
+          "width": 2560,
+          "height": 800,
+          "bytes": 284894,
+          "sha256": "2ba803d020af0540fd1fcdb0da9330c5ffaf5e0d6598c3e807b317924091ec03",
+          "encode": "webp lossless method6; frames from GIF (1-bit transparency) packed row-major",
+          "usage": "catch reaction, play once, hold last frame",
+          "frameWidth": 320,
+          "frameHeight": 200,
+          "columns": 8,
+          "rows": 4,
+          "frameCount": 28,
+          "frameDurationsMs": [
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            520
+          ],
+          "fps": 25.0,
+          "durationMs": 1600,
+          "loop": "once",
+          "gifLoopExtension": null,
+          "alpha": "1-bit (0 or 255) from GIF",
+          "source": {
+            "path": "moyu-art-handoff/G-legacy-six/catch/TMP_F301.gif",
+            "bytes": 464511,
+            "sha256": "0aa1dc7914094b85a7cf09b1f104f5c6ecf5117619db223ebf6646978bb1ca34"
+          },
+          "endsOnExpression": "special",
+          "mouthDerivedPerFrame": [
+            [
+              49,
+              115.5
+            ],
+            [
+              50,
+              106.5
+            ],
+            [
+              51,
+              100.0
+            ],
+            [
+              51,
+              98.0
+            ],
+            [
+              50,
+              99.5
+            ],
+            [
+              49,
+              102.0
+            ],
+            [
+              49,
+              100.6
+            ],
+            [
+              48,
+              102.5
+            ],
+            [
+              48,
+              98.0
+            ],
+            [
+              49,
+              102.1
+            ],
+            [
+              49,
+              100.9
+            ],
+            [
+              49,
+              103.5
+            ],
+            [
+              50,
+              101.1
+            ],
+            [
+              50,
+              102.9
+            ],
+            [
+              49,
+              108.0
+            ],
+            [
+              49,
+              109.5
+            ],
+            [
+              49,
+              111.0
+            ],
+            [
+              49,
+              109.2
+            ],
+            [
+              49,
+              108.2
+            ],
+            [
+              49,
+              109.2
+            ],
+            [
+              49,
+              109.5
+            ],
+            [
+              49,
+              111.0
+            ],
+            [
+              49,
+              110.5
+            ],
+            [
+              49,
+              110.5
+            ],
+            [
+              49,
+              110.5
+            ],
+            [
+              49,
+              110.5
+            ],
+            [
+              49,
+              111.0
+            ],
+            [
+              49,
+              111.0
+            ]
+          ],
+          "mouthNote": "package has no mouth/hook anchor; values are the leftmost opaque pixel (alpha>=128) column and the mean y of that column, derived by script"
+        }
+      }
+    }
+  },
+  "totals": {
+    "outputBytes": 5527412,
+    "sourceBytes": 17075981
+  }
+}

@@ -10,6 +10,7 @@
 // 毫秒边界由内核测试（B11-02、04）测；这里页面每秒检查一次，所以时刻允许晚 1 秒多。
 import { runBatch, sleep } from './cdp.mjs';
 import { startRelay } from './relay.mjs';
+import { shoreAt, boxesOverlap } from './scene-helpers.mjs';
 import { T_, ROOM_HELPERS as HELPERS } from './room-helpers.mjs';
 
 const LOCKED = '正在切换房主，暂时不能切图或换位。'; // TXT-ROOM-027
@@ -122,7 +123,7 @@ await runBatch({
       const rooms = await Promise.all(bcd.map(p => p.room()));
       const bears = await Promise.all(bcd.map(p => p.bears()));
       const migratingLine = await Promise.all(bcd.map(p => p.migrating()));
-      check('B11-20 静默断开房主 A：第 4 秒 B、C、D 仍 4/4、没有"正在切换房主…"；6—11 秒内三页都出"房主已离开，正在切换房主…"，A 的角色不在、3/4、成员列表没有 A、没人是房主',
+      check('B11-20 静默断开房主 A：第 4 秒 B、C、D 仍 4/5、没有"正在切换房主…"；6—11 秒内三页都出"房主已离开，正在切换房主…"，A 的角色不在、3/5、成员列表没有 A、没人是房主',
         at4.every(x => x.count === '4' && !x.migrating) && confirmAt.every(s => s !== null && s >= 6 && s <= 11) &&
         rooms.every(r => r.count === '3' && !r.members.some(m => m.id === 'u-A') && !r.members.some(m => m.host)) &&
         bears.every(bs => bs.length === 3 && !bs.some(b => b.id === 'u-A')) && migratingLine.every(s => s === T_.migrating),
@@ -141,16 +142,18 @@ await runBatch({
       await C.closePanels();
       const bs = await C.bears();
       const me = bs.find(b => b.id === 'u-C');
-      let x = null;
-      for (let cx = 200; cx <= 1400; cx += 20) if (bs.every(b => b.mode === 'Wade' || Math.abs(b.x - cx) >= 200)) { x = cx; break; }
+      // 岸边空处：B13 起按地图二的岸区多边形找和谁都不相交的一点（原来是 y = 565 直线上离谁都超过 200 的 x）
+      let spot = null;
+      for (let cx = 150; cx <= 1450 && !spot; cx += 10) { const q = shoreAt('map2', cx); if (q && bs.every(b => !boxesOverlap(q, b))) spot = q; }
+      const x = spot?.x ?? null;
       await C.clearSeen();
-      if (x !== null) await C.t.clickAt(await C.T(`scene(${x}, 565)`), 0);
+      if (spot) await C.t.clickAt(await C.T(`scene(${spot.x}, ${spot.y})`), 0);
       await sleep(1500);
       const placeSaid = await C.sawAny(LOCKED);
       const meAfter = (await C.bears()).find(b => b.id === 'u-C');
       check('B11-21 等待中：C 的地图页说明"正在切换房主，暂时不能切图或换位。"，点地图一出这句、仍在地图二；单击岸边空处出这句、位置不动',
         note.kind === 'migrating' && note.text === LOCKED && mapSaid && mapAfter === 'map2' && x !== null && placeSaid && Math.abs(meAfter.x - me.x) < 1 && Math.abs(meAfter.y - me.y) < 1,
-        { note, mapSaid, mapAfter, x, placeSaid, me, meAfter });
+        { note, mapSaid, mapAfter, spot, placeSaid, me, meAfter });
       await C.roomPanel();
     }
 
@@ -159,7 +162,7 @@ await runBatch({
       const wait = tConfirm + 25000 - Date.now();
       if (wait > 0) await sleep(wait);
       const st = await Promise.all(bcd.map(async p => ({ line: await p.migrating(), count: (await p.room())?.count, failed: await p.sawAny(FAILED) })));
-      check('B11-22 确认后 25 秒（过了以前的 10 秒上限）：B、C、D 仍显示"房主已离开，正在切换房主…"、3/4，没有"房主迁移失败…"',
+      check('B11-22 确认后 25 秒（过了以前的 10 秒上限）：B、C、D 仍显示"房主已离开，正在切换房主…"、3/5，没有"房主迁移失败…"',
         st.every(s => s.line === T_.migrating && s.count === '3' && !s.failed), st);
     }
 
@@ -180,7 +183,7 @@ await runBatch({
     {
       const rooms = await Promise.all([B, C].map(p => p.room()));
       const seen = await Promise.all([B, C].map(p => p.seen()));
-      check('B11-24 回环服务移出 A、所有者给 B：B、C 出"B已成为房主。"，两页房主都是 B、2/4、仍在地图二；没有"房主迁移失败…"',
+      check('B11-24 回环服务移出 A、所有者给 B：B、C 出"B已成为房主。"，两页房主都是 B、2/5、仍在地图二；没有"房主迁移失败…"',
         seen.every(s => s.includes(T_.newHost('B')) && !s.includes(FAILED)) && rooms.every(r => r.count === '2' && r.map === 'map2' && r.members.find(m => m.host)?.id === 'u-B'),
         { seen: seen.map(s => s.filter(x => x.includes('房主'))), rooms: rooms.map(r => ({ count: r.count, map: r.map, host: r.members.find(m => m.host)?.id })) });
       const dNow = { room: await D.room(), seen: await D.seen() };
@@ -202,7 +205,7 @@ await runBatch({
       const ar = await A.room();
       const rejoin = await Promise.all([B, C].map(p => p.sawAny(T_.rejoined('A'))));
       const hosts = await Promise.all([A, B, C].map(async p => (await p.room()).members.find(m => m.host)?.id));
-      check('B11-25 A 被移出后回单机、"连接已中断…"、有"重新加入"；点了回房是成员，3 页 3/4、房主仍是 B；B、C 出"A已重新加入房间。"',
+      check('B11-25 A 被移出后回单机、"连接已中断…"、有"重新加入"；点了回房是成员，3 页 3/5、房主仍是 B；B、C 出"A已重新加入房间。"',
         ar0.status === T_.selfDropped && ar0.buttons.includes('重新加入') && ar.count === '3' && ar.members.find(m => m.self)?.host === false && hosts.every(h => h === 'u-B') && rejoin.every(Boolean),
         { a0: { status: ar0.status, buttons: ar0.buttons }, a: ar.members, hosts, rejoin });
     }

@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runBatch, sleep, near } from './cdp.mjs';
+import { inShore, shoreAt, boxesOverlap } from './scene-helpers.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TEXTS = fs.readFileSync(path.join(REPO, 'web/Moyu.Web/Services/Texts.cs'), 'utf8');
@@ -22,13 +23,11 @@ const COPY = fs.readFileSync(path.join(REPO, 'doc/策划案/文案交接 v0.1/04
 const cm = mm => `${Math.floor(mm / 10)}.${mm % 10} cm`;
 const FISH = { TMP_F001: '银白小鱼', TMP_F002: '青圆点鱼', TMP_F003: '金扇尾鱼', TMP_F101: '荷叶尾鱼', TMP_F201: '蓝纹长鱼', TMP_F301: '云纹大鱼' };
 const MAPS = { map1: '地图一', map2: '地图二', map3: '地图三' };
-const MODE = { 路亚: 'Lure', 手竿: 'Pole', 摸鱼: 'Wade' };
-// 地图空间（09 §3）：占地框 180×40，同一区域里两两不相交（贴住算不相交）
-const AREA = { shore: { l: 40, t: 540, r: 1560, b: 590 }, shallow: { l: 40, t: 650, r: 1560, b: 760 } };
-const areaOf = mode => mode === 'Wade' ? 'shallow' : 'shore';
-const inArea = b => { const a = AREA[areaOf(b.mode)]; return b.x - 90 >= a.l - 1e-6 && b.x + 90 <= a.r + 1e-6 && b.y - 20 >= a.t - 1e-6 && b.y + 20 <= a.b + 1e-6; };
-const apart = bs => bs.every((a, i) => bs.every((b, j) => j <= i || areaOf(a.mode) !== areaOf(b.mode) || Math.abs(a.x - b.x) >= 180 - 1e-6 || Math.abs(a.y - b.y) >= 40 - 1e-6));
-const placed = bs => bs.length > 0 && apart(bs) && bs.every(inArea);
+const MODE = { 路亚: 'Lure', 手竿: 'Pole' }; // B13 按 Q35：摸鱼暂停，菜单里只剩这两种
+// 地图空间（B13 起按 ART-002 / Q36）：脚点落在这张图的岸区多边形里（map-layouts.json 换算到画布），
+// 占地框 180×40 两两不相交（贴住算不相交）。原来是写死的岸边 y 540—590、浅水 650—760 两条矩形。
+const apart = bs => bs.every((a, i) => bs.every((b, j) => j <= i || !boxesOverlap(a, b)));
+const placed = (bs, map) => bs.length > 0 && apart(bs) && bs.every(b => inShore(map, b));
 
 // ───────────── 定稿原句（和 Texts.cs、定稿 04 一致；这里写死，改文案时两边一起对） ─────────────
 const T_ = {
@@ -37,12 +36,12 @@ const T_ = {
   refresh: '刷新会结束本次模拟，个人进度和资产按已保存状态恢复。',
   noInvite: '网页版暂不提供真实邀请链接。Steam好友邀请将在PC版接入。',
   sample: '模拟鱼获和鱼缸仅作展示，不会加入你的鱼篓、金币或捕获记录。',
-  count: n => `房间人数 ${n}/4（含房主）`,
+  count: n => `房间人数 ${n}/5（含房主）`, // B13 按 Q36 改成 5 人；定稿 04 的 TXT-ROOM-016 还写 /4（B3-35 会报）
   hostOnly: '只有房主可以切换地图。',
   hostHelp: '切换后，全房成员会一起前往所选地图。各地图进度分别保留。',
   followed: m => `已跟随房间前往${m}，原地图进度已保留。`,
   left: m => `已离开房间，留在${m}。个人进度和资产已保留。`,
-  full: '房间已满（4/4）。',
+  full: '房间已满（5/5）。', // 同上，TXT-ROOM-024
   followHost: '房间场景主题与背景鱼缸跟随当前房主，离房后恢复你的显示设置。',
   ownOutfit: '每位成员显示自己装备的人物、鱼竿和手套。',
   locked: '正在切换房主，暂时不能切图或换位。',
@@ -246,17 +245,17 @@ await runBatch({
       const b = await bears();
       await openPanel('房间');
       const after = await room();
-      check('B3-21 建房：写"本机模拟"、人数 1/4→3/4（含房主）；本人标"我""房主"，好友标"成员""模拟成员"、叫"模拟好友1/2"；刷新后回单人、没有好友的熊、房间页回到"还未进入模拟房间。"',
+      check('B3-21 建房：写"本机模拟"、人数 1/5→3/5（含房主；B13 按 Q36 上限改 5）；本人标"我""房主"，好友标"成员""模拟成员"、叫"模拟好友1/2"；刷新后回单人、没有好友的熊、房间页回到"还未进入模拟房间。"',
         r1.kind === '本机模拟' && r1.count === T_.count(1) && r3.count === T_.count(3) && b3.length === 3
         && me?.tags.join() === '我,房主' && me.host && friends.length === 2 && friends.every((f, i) => f.name === `模拟好友${i + 1}` && f.tags.join() === '成员,模拟成员' && !f.host)
         && b.length === 1 && b[0].id === 'me' && after.none === T_.none, { r1: r1.count, r3: r3.members, b, after: after.none });
       await closePanels();
     }
 
-    // ───── B3-22 4 人同屏、第 5 人被拒、三图各种模式组合都排得下 ─────
+    // ───── B3-22 5 人同屏、第 6 人被拒、三图各种模式组合都排得下（B13 按 Q36 从 4 人改 5 人） ─────
     {
       await load();
-      await create(3);
+      await create(4);
       const r4 = await room();
       const b4 = await bears();
       await demo('add', 100);
@@ -268,16 +267,22 @@ await runBatch({
         await setMap(i);
         maps.push({ map: await prefsMap(), bears: await bears() });
       }
-      await setMode('摸鱼');
-      const wade = await bears();
+      // 原来这里本人换摸鱼、查浅水也排得下；B13 按 Q35 摸鱼暂停：断言菜单里选不到摸鱼，换手竿后仍 5 只都排得下
+      const cur = await modeNow();
+      await closePanels(); await clickBtn(cur);
+      const opts = await ev(`[...document.querySelectorAll('#pet .mode-menu .opt')].map(b => b.innerText.trim())`);
+      await closePanels();
+      await setMode('手竿');
+      const pole = await bears();
       const tags = await T('tags()');
-      await shot('b3-22-four');
-      check('B3-22 4/4、场景 4 只熊落点互不相交且都在各自区域；第 5 次添加提示"房间已满（4/4）。"、仍 4 只不变；三张图各切一次、本人换摸鱼后仍是 4 只都排得下；每只熊头上有名字，本人写"我"、房主带"房主"',
-        r4.count === T_.count(4) && b4.length === 4 && placed(b4) && full === T_.full && r5.count === T_.count(4) && JSON.stringify(b5) === JSON.stringify(b4)
-        && maps.map(m => m.map).join() === 'map2,map3,map1' && maps.every(m => m.bears.length === 4 && placed(m.bears))
-        && wade.length === 4 && placed(wade) && wade.find(b => b.id === 'me').mode === 'Wade'
-        && tags.length === 4 && tags.every(t => near(t.x, wade.find(b => b.id === t.id).x, 0.01)) && tags.find(t => t.id === 'me').text === '我房主' && tags.filter(t => t.host).length === 1,
-        { b4, full, maps: maps.map(m => [m.map, m.bears.map(b => [b.id, b.x, b.y])]), wade, tags });
+      await shot('b3-22-five');
+      check('B3-22 5/5、场景 5 只熊落点互不相交且都在岸区；第 6 次添加提示"房间已满（5/5）。"、仍 5 只不变；三张图各切一次都排得下；模式菜单没有摸鱼，本人换手竿后仍 5 只都排得下；每只熊头上有名字，本人写"我"、房主带"房主"（B13 按 Q35、Q36 改：原来 4 人、本人换摸鱼）',
+        r4.count === T_.count(5) && b4.length === 5 && placed(b4, 'map1') && full === T_.full && r5.count === T_.count(5) && JSON.stringify(b5) === JSON.stringify(b4)
+        && maps.map(m => m.map).join() === 'map2,map3,map1' && maps.every(m => m.bears.length === 5 && placed(m.bears, m.map))
+        && JSON.stringify(opts) === JSON.stringify(['路亚', '手竿'])
+        && pole.length === 5 && placed(pole, 'map1') && pole.find(b => b.id === 'me').mode === 'Pole'
+        && tags.length === 5 && tags.every(t => near(t.x, pole.find(b => b.id === t.id).x, 0.01)) && tags.find(t => t.id === 'me').text === '我房主' && tags.filter(t => t.host).length === 1,
+        { r4: r4.count, b4, full, maps: maps.map(m => [m.map, m.bears.map(b => [b.id, b.x, b.y])]), opts, pole, tags });
       await setMode('路亚');
     }
 
@@ -308,7 +313,7 @@ await runBatch({
       check('B3-23 加入后到房主的地图二并提示跟随；地图页三行都不能点、写"只有房主可以切换地图。"；演示让房主切到地图三后全房在地图三；离开后提示"已离开房间，留在地图三。…"、仍在地图三、只剩自己；回地图一本轮还是 +37',
         followed === T_.followed(MAPS.map2) && r.map === 'map2' && map0 === 'map2' && r.members.find(m => m.host)?.name === '模拟好友1'
         && mapPanel.rows.length === 3 && mapPanel.rows.every(d => d) && mapPanel.note === T_.hostOnly
-        && r3.map === 'map3' && b3.length === 3 && placed(b3) && left === T_.left(MAPS.map3) && map3 === 'map3' && bLeft.length === 1 && c1 === c0 + 37,
+        && r3.map === 'map3' && b3.length === 3 && placed(b3, 'map3') && left === T_.left(MAPS.map3) && map3 === 'map3' && bLeft.length === 1 && c1 === c0 + 37,
         { followed, map0, mapPanel, r3: r3?.map, left, map3, c0, c1 });
     }
 
@@ -326,7 +331,7 @@ await runBatch({
       await openPanel('房间');
       const r = await room();
       check('B3-24 房主地图页有切图说明；切到地图二后全房在地图二、3 只熊重排且不相交，各自模式不变',
-        note === T_.hostHelp && r.map === 'map2' && (await prefsMap()) === 'map2' && after.length === 3 && placed(after)
+        note === T_.hostHelp && r.map === 'map2' && (await prefsMap()) === 'map2' && after.length === 3 && placed(after, 'map2')
         && before.every(b => after.find(a => a.id === b.id)?.mode === b.mode), { note, before, after });
       await closePanels();
     }
@@ -350,9 +355,9 @@ await runBatch({
       const back = await notice();
       const r2 = await room();
       const b2 = await bears();
-      check('B3-25 好友 1 断线：熊立即消失、提示"模拟好友1已断线，位置已释放。"、2/4；本人能换到它原来的位置；重新加入后排在别处、不挤走本人，没有"连接中"或倒计时',
+      check('B3-25 好友 1 断线：熊立即消失、提示"模拟好友1已断线，位置已释放。"、2/5；本人能换到它原来的位置；重新加入后排在别处、不挤走本人，没有"连接中"或倒计时',
         gone === T_.gone('模拟好友1') && r.count === T_.count(2) && !b1.some(b => b.id === 'sim1') && near(me.x, spot.x, 0.01) && near(me.y, spot.y, 0.01)
-        && back === T_.rejoined('模拟好友1') && r2.count === T_.count(3) && b2.length === 3 && placed(b2)
+        && back === T_.rejoined('模拟好友1') && r2.count === T_.count(3) && b2.length === 3 && placed(b2, 'map1')
         && near(b2.find(b => b.id === 'me').x, spot.x, 0.01) && !/连接中|\d+\s*秒/.test(r2.text), { gone, spot, me, back, b2 });
       await closePanels();
     }
@@ -367,15 +372,17 @@ await runBatch({
       const leaving = await notice();
       const rm = await room();
       await closePanels();
-      const me0 = (await bears()).find(b => b.id === 'me');
-      await clickScene(1300, 565);
+      const all0 = await bears(), me0 = all0.find(b => b.id === 'me');
+      // 换位点：原来写死 (1300, 565)；B13 起取这张图岸区里、和谁都不相交的一点
+      const free = [1300, 1200, 1100, 400, 300, 500, 600, 700, 800, 900, 1000].map(x => shoreAt(map, x)).find(p => p && all0.every(b => !boxesOverlap(p, b)));
+      await clickScene(free.x, free.y);
       const lockPlace = await notice();
       const me1 = (await bears()).find(b => b.id === 'me');
       await openPanel('地图');
       await clickSel('.map-row:nth-child(3)', 100);
       const lockMap = await notice();
       await closePanels();
-      await setMode('摸鱼');
+      await setMode('手竿'); // 原来换摸鱼；B13 按 Q35 摸鱼选不到，换模式的锁用手竿测
       const lockMode = await notice();
       const modeAfter = await modeNow();
       await demo('migrate-ok', 100);
@@ -390,7 +397,7 @@ await runBatch({
         && lockPlace === T_.locked && near(me1.x, me0.x, 0.01) && lockMap === T_.locked && lockMode === T_.locked && modeAfter === '路亚' && (await prefsMap()) === map
         && newHost === T_.newHost('模拟好友2') && r.members.find(m => m.host)?.id === 'sim2' && r.map === map && near(me2.x, me0.x, 0.01) && near(me2.y, me0.y, 0.01)
         && back === T_.rejoined('模拟好友1') && r2.members.find(m => m.id === 'sim1')?.tags.includes('成员') && !r2.members.find(m => m.id === 'sim1').host,
-        { leaving, lockPlace, lockMap, lockMode, modeAfter, newHost, back, me0, me2 });
+        { leaving, free, lockPlace, lockMap, lockMode, modeAfter, newHost, back, me0, me2 });
       await closePanels();
     }
 

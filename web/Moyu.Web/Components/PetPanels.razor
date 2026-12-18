@@ -6,7 +6,8 @@
     case Panel.ModeMenu:
         <div class="popup solid mode-menu">
             <div class="popup-head"><b>玩法模式</b><button class="x" title="关闭" @onclick="Close"><Icon Name="close" /></button></div>
-            @foreach (var m in Enum.GetValues<FishingMode>())
+            @* 只列现在能选的（Q35 暂停摸鱼：路亚、手竿） *@
+            @foreach (var m in FishingModeExtensions.Selectable)
             {
                 <button class="opt @(Pet.State.Mode == m ? "lime" : "")" title="@Texts.ModeHelp(m)" @onclick="() => SwitchMode(m)">
                     <Icon Name="@PetWindow.ModeIcon(m)" /><span>@PetWindow.ModeName(m)</span>
@@ -66,7 +67,7 @@
                         var tick = Session.Checked.Contains(f.Id);
                         <div class="fish-cell @(on ? "on" : "")" data-fish="@f.Id">
                             <button class="pick" title="@Texts.FishName(f.SpeciesId)" @onclick="() => Session.FocusFishId = f.Id">
-                                <svg viewBox="-60 -40 120 80"><Fish Species="@f.SpeciesId" Length="100" /></svg>
+                                <FishImg Species="@f.SpeciesId" />
                                 <span class="len">@Texts.Cm(f.LengthMm)</span>
                             </button>
                             <button class="tick @(tick ? "on" : "")" title="多选" aria-pressed="@(tick ? "true" : "false")" @onclick="() => ToggleCheck(f.Id)">
@@ -78,7 +79,7 @@
                 <div class="fish-detail">
                     @if (Focus is { } sel)
                     {
-                        <svg viewBox="-60 -40 120 80" class="big"><Fish Species="@sel.SpeciesId" Length="100" /></svg>
+                        <FishImg Species="@sel.SpeciesId" Class="big" />
                         <div class="name">@Texts.FishName(sel.SpeciesId)</div>
                         <div class="desc">@Texts.FishDescription(sel.SpeciesId)</div>
                         @* TXT-BASKET-003 *@
@@ -139,8 +140,10 @@
                         {
                             var f = tank[i];
                             var (x, y) = TankSpot(i);
-                            <g class="tank-fish @(f.Id == Session.TankFishId ? "on" : "")" data-fish="@f.Id" data-len="@f.LengthMm" @onclick="() => Session.TankFishId = f.Id">
-                                <Fish Species="@f.SpeciesId" X="x" Y="y" Length="@(f.LengthMm * scale)" />
+                            @* 鱼缸游动：帧表按时间取帧（art.js），来回巡游和转向由外面这层负责；全缸同一个每毫米缩放（CONTENT-04） *@
+                            <g class="tank-fish @(f.Id == Session.TankFishId ? "on" : "")" @key="f.Id" data-fish="@f.Id" data-len="@f.LengthMm" data-mm-scale="@FishArt.F(scale)"
+                               style="animation-duration:@(9 + i % 5)s;animation-delay:-@(i * 1.7 % 9)s" @onclick="() => Session.TankFishId = f.Id">
+                                <Fish Species="@f.SpeciesId" X="x" Y="y" Length="@(f.LengthMm * scale)" Anim="swim" />
                             </g>
                         }
                     </svg>
@@ -196,7 +199,7 @@
                         var r = Record(rs.Id);
                         @if (r != null)
                         {
-                            <svg viewBox="-60 -40 120 80" class="big"><Fish Species="@rs.Id" Length="100" /></svg>
+                            <FishImg Species="@rs.Id" Class="big" />
                             <div class="name">@Texts.FishName(rs.Id)</div>
                             <div class="desc">@Texts.FishDescription(rs.Id)</div>
                             <div class="len" data-len="@r.MaxLengthMm">@Texts.Longest(r.MaxLengthMm)</div>
@@ -423,7 +426,9 @@
                                 @for (int i = 0; i < vf.Count; i++)
                                 {
                                     var (x, y) = TankSpot(i);
-                                    <Fish Species="@vf[i].SpeciesId" X="x" Y="y" Length="@(vf[i].LengthMm * vs)" />
+                                    <g class="tank-fish view" data-len="@vf[i].LengthMm" data-mm-scale="@FishArt.F(vs)" style="animation-duration:@(9 + i % 5)s;animation-delay:-@(i * 1.7 % 9)s">
+                                        <Fish Species="@vf[i].SpeciesId" X="x" Y="y" Length="@(vf[i].LengthMm * vs)" Anim="swim" />
+                                    </g>
                                 }
                             </svg>
                             <div class="view-list">
@@ -631,7 +636,7 @@
          style="@FormattableString.Invariant($"left:{left:0.#}px;top:{top:0.#}px;width:{FriendCardWidth}px")">
         <span class="card-head">@Texts.FriendCatchTitle(fc.Name)</span>
         <span class="card-body">
-            <svg viewBox="-60 -40 120 80"><Fish Species="@fc.Latest.SpeciesId" Length="100" /></svg>
+            <FishImg Species="@fc.Latest.SpeciesId" />
             <span class="txt">
                 <span class="line1">@Texts.FriendCatchLine(fc.Latest.SpeciesId, fc.Latest.LengthMm)</span>
                 <span class="tag sim">模拟收获</span>
@@ -646,7 +651,7 @@
     <button class="catch-card solid" style="@CardStyle" data-fish="@card.Latest.Id" data-count="@card.Fish.Count" title="打开鱼篓" @onclick="Session.OpenCard">
         <span class="card-head">新鱼获@(card.Fish.Count > 1 ? $" +{card.Fish.Count}" : "")@if (card.Latest.Guaranteed) { <span class="tag" data-guaranteed="true">保底</span> }</span>
         <span class="card-body">
-            <svg viewBox="-60 -40 120 80"><Fish Species="@card.Latest.SpeciesId" Length="100" /></svg>
+            <FishImg Species="@card.Latest.SpeciesId" />
             <span class="txt">
                 <span class="name">@Texts.FishName(card.Latest.SpeciesId)</span>
                 <span class="len">@Texts.Cm(card.Latest.LengthMm)</span>
@@ -792,10 +797,11 @@
         return OnChanged.InvokeAsync();
     }
 
-    private Task SelectMap(string id)
+    /// <summary>选图：新图解码好才切，失败什么都不变（Session.SelectMapAsync）。</summary>
+    private async Task SelectMap(string id)
     {
-        Session.SelectMap(id);
-        return OnChanged.InvokeAsync();
+        await Session.SelectMapAsync(id);
+        await OnChanged.InvokeAsync();
     }
 
     // ---- 房间 ----

@@ -24,7 +24,12 @@ namespace Moyu.Core.Engine
             Maps = maps;
             State = state ?? new GameState { Window = layout.DefaultPosition };
             if (Maps.Find(State.MapId) == null) State.MapId = Maps.Default.Id;
-            if (State.Spot == null || !SpotValid(State.Spot.Value)) Rearrange();
+            // 旧档正在摸鱼（Q35 暂停）：回到路亚、按路亚重新安排岸位；不碰玩法档，摸鱼进度原样冻结、不转给路亚。
+            // 迁移后模式就是路亚，存下来再载入不会再走这里，所以只做一次。
+            bool leftWade = !State.Mode.IsSelectable();
+            if (leftWade) State.Mode = FishingMode.Lure;
+            // 旧坐标落在新地图岸区外（或放不下）时首次进图重新安排；仍然有效就原样沿用（02 §2.4、Q36）。
+            if (leftWade || State.Spot == null || !SpotValid(State.Spot.Value)) Rearrange();
         }
 
         public MapDef CurrentMap => Maps.Find(State.MapId) ?? Maps.Default;
@@ -81,15 +86,17 @@ namespace Moyu.Core.Engine
 
         // ---- 模式、地图、选位 ----
 
-        /// <summary>切模式：同一时刻只有一个当前模式；岸边/浅水不同时为角色重新安排位置（09 §2）。</summary>
-        public void SwitchMode(FishingMode mode)
+        /// <summary>
+        /// 切模式：同一时刻只有一个当前模式（09 §2）。只能切到可选的模式（Q35：路亚、手竿），切摸鱼被拒绝、什么都不改，返回 false。
+        /// 路亚和手竿都在岸上，换了不重新安排；原来没落点（安排失败过）才再安排一次。
+        /// </summary>
+        public bool SwitchMode(FishingMode mode)
         {
+            if (!mode.IsSelectable()) return false;
             State.Panel = Panel.None;
-            // Stryker disable once Statement : 去掉也一样——同模式时 sameArea 为真且已有落点，不会重排
-            if (State.Mode == mode) return;
-            bool sameArea = State.Mode.Area() == mode.Area();
             State.Mode = mode;
-            if (!sameArea || State.Spot == null) Rearrange();
+            if (State.Spot == null) Rearrange();
+            return true;
         }
 
         /// <summary>切地图：旧坐标不直接沿用，按新地图区域重新安排（09 §4.2）。</summary>

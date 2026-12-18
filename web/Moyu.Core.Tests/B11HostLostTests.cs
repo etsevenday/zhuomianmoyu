@@ -105,9 +105,9 @@ public partial class B9CaseTests
         lobby2.Blocked.Add(("a", "b"));
         var b2 = lobby2.Links["b"];
         Pass(lobby2, 2000);
-        lobby2.Links["a"].SetMode(FishingMode.Wade);
+        lobby2.Links["a"].SetMode(FishingMode.Pole);
         lobby2.Run();
-        Assert.That(b2.Room!.Find("a")!.Mode, Is.EqualTo(FishingMode.Wade), "快照到了");
+        Assert.That(b2.Room!.Find("a")!.Mode, Is.EqualTo(FishingMode.Pole), "快照到了");
         Pass(lobby2, Silence - 1);
         Assert.That(b2.Room!.Migrating, Is.False, "差 1 毫秒");
         Pass(lobby2, 1);
@@ -206,7 +206,7 @@ public partial class B9CaseTests
         var p = FreeShorePoint(b.Room!);
         Assert.That(b.Place(p), Is.EqualTo((RoomResult.Migrating, (PlaceResult?)PlaceResult.NoRoom)));
         Assert.That(b.SwitchMap(M2), Is.EqualTo(RoomResult.Migrating));
-        Assert.That(b.SetMode(FishingMode.Wade), Is.EqualTo(RoomResult.Migrating));
+        Assert.That(b.SetMode(FishingMode.Pole), Is.EqualTo(RoomResult.Migrating));
         Assert.That(b.Out, Is.Empty);
         Assert.That(b.Room!.MapId, Is.EqualTo(M1));
         b.Leave();

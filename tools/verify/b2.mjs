@@ -14,6 +14,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runBatch, sleep, near } from './cdp.mjs';
+import { MAPS } from './scene-helpers.mjs';
+
+// B13 起场景是交付的原画、摸鱼暂停（Q35）：选位点改成 map1 岸区里的 Q36 样例脚点；"第二条鱼"原来靠切摸鱼出，改用手竿
+const SHORE1 = MAPS.map1.feet;
+/** 手竿 30 分钟只差 5 秒：把这一组的有效时间改成 1795000（patch 里用）。 */
+const poleAlmost = (p, map = 'map1') => { const k = `pole|${map}`; p.Groups[k] = { Count: 0, Cycle: p.Groups[k]?.Cycle ?? 0, ElapsedMs: 1795000 }; };
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TEXTS = fs.readFileSync(path.join(REPO, 'web/Moyu.Web/Services/Texts.cs'), 'utf8');
@@ -237,7 +243,8 @@ await runBatch({
         details.push(await ev(`document.querySelector('.records .fish-detail').innerText.trim()`));
       }
       const dump = await ev(`(() => { const p = document.querySelector('.records'); return p.innerText + ' ' + [...p.querySelectorAll('*')].flatMap(e => ['title', 'aria-label', 'alt'].map(a => e.getAttribute(a) || '')).join(' '); })()`);
-      const shapes = await ev(`document.querySelectorAll('.records .record-row svg, .records .fish-detail svg').length`);
+      // B13：鱼形换成原画图（img.fish-img），一起数
+      const shapes = await ev(`document.querySelectorAll('.records .record-row svg, .records .fish-detail svg, .records img.fish-img').length`);
       const leaks = [...FISH_NAMES, ...mapNames, '出处'].filter(w => dump.includes(w));
       const found = await statText('records');
       check('B2-12 新档记录：顶部"已发现 0/6"；6 行都只写"？"、详情只有"？"；没有鱼形、鱼名、地图名、"出处"；有记录说明',
@@ -286,8 +293,9 @@ await runBatch({
         }
       })(path.join(REPO, 'web/Moyu.Web'));
       const page = await ev(`document.body.innerText`);
-      check('B2-29 三种模式各有定稿帮助句（手竿写 30 分钟）；房间页写"还未进入模拟房间。"、没有"邀请好友"（B3 改）；角落试玩说明；网页代码和页面里没有"计时未开放""出处：""？？？"和文案占位',
-        Object.entries(T_.modeHelp).every(([k, v]) => help[k] === v) && room.none === T_.roomNone && !room.invite
+      // B13 按 Q35 改：模式菜单只剩路亚、手竿（摸鱼的帮助句不再出现在菜单里）
+      check('B2-29 模式菜单的路亚、手竿各有定稿帮助句（手竿写 30 分钟），没有摸鱼（B13 按 Q35 改，原来是三种）；房间页写"还未进入模拟房间。"、没有"邀请好友"（B3 改）；角落试玩说明；网页代码和页面里没有"计时未开放""出处：""？？？"和文案占位',
+        ['路亚', '手竿'].every(k => help[k] === T_.modeHelp[k]) && JSON.stringify(Object.keys(help)) === JSON.stringify(['路亚', '手竿']) && room.none === T_.roomNone && !room.invite
         && corner.includes(T_.trial) && offenders.length === 0 && !/计时未开放|出处：/.test(page), { help, room, corner, offenders });
     }
 
@@ -458,7 +466,7 @@ await runBatch({
     // ───── B2-15 卡片和新鱼数同时出现、超时不清；合成；打开鱼篓清掉 ─────
     {
       await clearBadge();
-      await patch(p => { setCount(p, 'lure|map1', 999); setCount(p, 'wade|map1', 1999); });
+      await patch(p => { setCount(p, 'lure|map1', 999); poleAlmost(p); });
       await setMode('路亚');
       const b0 = await T('badge()');
       await focusNotepad(); await key('k');
@@ -472,8 +480,9 @@ await runBatch({
       await patch(p => { setCount(p, 'lure|map1', 999); });
       await focusNotepad(); await key('k');
       await waitFor(`!!document.querySelector('.catch-card')`, 5000);
-      await setMode('摸鱼');
-      await focusNotepad(); await key('k');
+      // 第二条（B13 按 Q35 改：原来切摸鱼按一下出，现在切手竿、时钟拨过剩下的 5 秒）
+      await setMode('手竿');
+      await ev('window.moyuDev.skew(10000)'); await ev('window.moyuDev.poleTick()');
       const merged = await waitFor(`document.querySelector('.catch-card')?.dataset.count === '2'`, 5000);
       const two = { text: await ev(`document.querySelector('.catch-card')?.innerText ?? ''`), badge: await T('badge()') };
       await clickBtn('鱼篓');
@@ -487,11 +496,11 @@ await runBatch({
 
     // ───── B2-16 刷新恢复；开着鱼篓时到的鱼直接算看过 ─────
     {
-      await patch(p => { setCount(p, 'lure|map1', 999); setCount(p, 'wade|map1', 1999); });
+      await patch(p => { setCount(p, 'lure|map1', 999); poleAlmost(p); });
       await focusNotepad(); await key('k');
       await waitFor(`window.__t.badge() === '1'`, 5000);
-      await setMode('摸鱼');
-      await focusNotepad(); await key('k');
+      await setMode('手竿'); // B13 按 Q35 改：第二条原来靠摸鱼出
+      await ev('window.moyuDev.skew(10000)'); await ev('window.moyuDev.poleTick()');
       await waitFor(`window.__t.badge() === '2'`, 5000);
       await setMode('路亚');
       await patch(p => { setCount(p, 'lure|map1', 999); });
@@ -571,7 +580,7 @@ await runBatch({
         const details = [];
         for (const r of rows) {
           await clickSel(`.record-row[data-slot="${r.slot}"]`, 100);
-          details.push(await ev(`(() => { const d = document.querySelector('.records .fish-detail'); return { text: d.innerText.replace(/\\s+/g, ' ').trim(), svg: !!d.querySelector('svg.big') }; })()`));
+          details.push(await ev(`(() => { const d = document.querySelector('.records .fish-detail'); return { text: d.innerText.replace(/\\s+/g, ' ').trim(), svg: !!d.querySelector('svg.big, img.fish-img.big') }; })()`));
         }
         return { rows, details, found: await statText('records') };
       };
@@ -716,46 +725,61 @@ await runBatch({
       const s = await ev(`(() => {
         const svg = document.querySelector('svg.scene'), g = svg.querySelector('.bg-tank'), frame = g.querySelector('.bg-tank-frame'), clip = svg.querySelector('#bg-tank-clip rect');
         const box = e => ({ x: +e.getAttribute('x'), y: +e.getAttribute('y'), w: +e.getAttribute('width'), h: +e.getAttribute('height') });
-        const fish = [...g.querySelectorAll('.bg-fish')].map(f => { const b = f.getBBox(); return { len: +f.dataset.len, s: +/scale\\(([\\d.]+)\\)/.exec(f.querySelector('.fish').getAttribute('transform'))[1], b: { x: b.x, y: b.y, w: b.width, h: b.height } }; });
+        // B13：鱼是原画帧（svg.fish），没有 scale 变换了；比例按实际画出来的鱼身长（场景单位）= 每帧像素的场景宽 × 鱼身框宽
+        const k = Math.hypot(svg.getScreenCTM().a, svg.getScreenCTM().b);
+        // 落点：B13 起鱼是 320×200 的帧（鱼身只占帧里一块，帧的其余地方透明），getBBox 会把整张帧表算进去。
+        // 改量鱼身框（data-art-box，帧内像素）在屏上的位置：帧内点 + 当前帧的 viewBox 偏移，经 svg.fish 的屏幕矩阵换到屏上，再换回场景坐标
+        const sr = svg.getBoundingClientRect(), u = 1600 / sr.width;
+        const fish = [...g.querySelectorAll('.bg-fish')].map(f => { const e = f.querySelector('svg.fish'), m = e.getScreenCTM(), vb = e.viewBox.baseVal, ab = e.dataset.artBox.split(',').map(Number);
+          const pts = [[ab[0], ab[1]], [ab[2], ab[1]], [ab[0], ab[3]], [ab[2], ab[3]]].map(([x, y]) => new DOMPoint(vb.x + x, vb.y + y).matrixTransform(m)).map(q => ({ x: (q.x - sr.left) * u, y: (q.y - sr.top) * u }));
+          const xs = pts.map(q => q.x), ys = pts.map(q => q.y), x0 = Math.min(...xs), y0 = Math.min(...ys);
+          return { len: +f.dataset.len, s: Math.hypot(m.a, m.b) / k * (ab[2] - ab[0]), b: { x: x0, y: y0, w: Math.max(...xs) - x0, h: Math.max(...ys) - y0 } }; });
         return { first: svg.firstElementChild === g, beforeBear: !!(g.compareDocumentPosition(svg.querySelector('g.bear')) & Node.DOCUMENT_POSITION_FOLLOWING),
           frame: box(frame), frameFill: frame.getAttribute('fill'), clip: box(clip), clipped: g.querySelector('.bg-tank-fish').getAttribute('clip-path'), nohit: getComputedStyle(g).pointerEvents, fish };
       })()`);
       const inside = (b, r) => b.x >= r.x && b.y >= r.y && b.x + b.w <= r.x + r.w && b.y + b.h <= r.y + r.h;
       const canvas = { x: 0, y: 0, w: 1600, h: 900 };
-      // scale 在场景里只写到小数点后 3 位：用最大那条（相对误差最小）反推共用比例，每条的 scale 和它差不超过写出来的精度
+      // 鱼身长 / 体长 要一样（屏上量的，留 0.1% 的浮点余量）
       const big = s.fish.reduce((a, f) => (f.len > a.len ? f : a), s.fish[0]);
-      const sameScale = s.fish.length === 3 && s.fish.every(f => near(f.s, big.s / big.len * f.len, 0.0006));
+      const sameScale = s.fish.length === 3 && s.fish.every(f => near(f.s / f.len, big.s / big.len, 0.001 * big.s / big.len));
       await shot('03-bg-tank');
-      check('B2-20 鱼缸层是场景第一个元素（最底下），小熊等都画在它上面；缸框在 1600×900 内、向内画、不填色；鱼裁在缸内且落在缸里；缸里鱼共用一个比例；整层不接指针',
+      check('B2-20 鱼缸层是场景第一个元素（最底下），小熊等都画在它上面；缸框在 1600×900 内、向内画、不填色；鱼裁在缸内且鱼身（B13 起按原画鱼身框量）落在缸里；缸里鱼共用一个比例；整层不接指针',
         s.first && s.beforeBear && inside(s.frame, canvas) && s.frame.x > 0 && s.frameFill === 'none' && inside(s.clip, canvas) && s.clipped === 'url(#bg-tank-clip)'
         && s.fish.every(f => inside(f.b, s.clip)) && sameScale && s.nohit === 'none', s);
 
       // ───── B2-21 不截获点击 ─────
-      const fishPt = await ev(`(() => { const r = document.querySelector('svg.scene .bg-fish .fish').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+      // B13：场景原画盖在鱼缸层上面，"天空里的缸鱼"取中心落在原画透明处（alpha 0）的那条
+      // 取点要在缸框里（场景 20—1580 × 20—880），不然点到小窗外面去，穿透开关都测不出差别
+      const skyFish = `[...document.querySelectorAll('svg.scene .bg-fish svg.fish')].map(f => { const r = f.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, s = document.querySelector('svg.scene').getBoundingClientRect(), sx = (x - s.left) / s.width * 1600, sy = (y - s.top) / s.height * 900; return { x, y, sx, sy, a: window.moyuArt.alphaAt(sx, sy) }; }).find(p => p.a === 0 && p.sx > 20 && p.sx < 1580 && p.sy > 20 && p.sy < 880)`;
+      await waitFor(`!!(${skyFish})`, 15000); // 鱼在游：等一条游到天空里
+      const fishPt = await ev(skyFish);
       const framePt = await scenePt(16, 300);
-      const hitOn = { fish: await T(`inPet(${fishPt.x}, ${fishPt.y})`), frame: await T(`inPet(${framePt.x}, ${framePt.y})`) };
+      const hitOn = { fish: fishPt ? await T(`inPet(${fishPt.x}, ${fishPt.y})`) : null, frame: await T(`inPet(${framePt.x}, ${framePt.y})`) };
       const b0 = await T('bear()');
-      await clickAt(await scenePt(b0.x > 800 ? 600 : 1000, 565));
+      const s1 = b0.x > 800 ? SHORE1[1] : SHORE1[3];
+      await clickAt(await scenePt(s1.x, s1.y));
       const b1 = await T('bear()');
-      await setMode('摸鱼');
+      await setMode('手竿');
       const bw = await T('bear()');
-      await clickAt(await scenePt(bw.x > 800 ? 450 : 1450, 700));
+      const s2 = bw.x > 800 ? SHORE1[0] : SHORE1[4];
+      await clickAt(await scenePt(s2.x, s2.y));
       const b2 = await T('bear()');
       await setMode('路亚');
-      check('B2-21 穿透开：天空里的缸鱼和缸框处命中下层桌面；岸边、浅水（摸鱼）照常选位',
-        !hitOn.fish && !hitOn.frame && b1.x !== b0.x && b2.x !== bw.x && b2.mode === 'Wade', { hitOn, bears: [b0.x, b1.x, bw.x, b2.x] });
+      check('B2-21 穿透开：天空里（原画透明处）的缸鱼和缸框处命中下层桌面；岸边照常选位（路亚、手竿各一次；B13 按 Q35 改：原来第二次是浅水摸鱼）',
+        !!fishPt && !hitOn.fish && !hitOn.frame && near(b1.x, s1.x, 1) && near(b2.x, s2.x, 1) && b2.mode === 'Pole', { fishPt, hitOn, bears: [b0.x, b1.x, bw.x, b2.x] });
       await openPanel('设置');
       await clickSel('.setting-row[data-setting=passthrough] [role=switch]');
       await closePanels();
-      const hitOff = await ev(`(() => { const e = document.elementFromPoint(${fishPt.x}, ${fishPt.y}); return { pet: !!e?.closest('#pet'), tank: !!e?.closest('.bg-tank') }; })()`);
+      await waitFor(`!!(${skyFish})`, 15000);
+      const fp = await ev(skyFish) ?? fishPt;
+      const hitOff = await ev(`(() => { const e = document.elementFromPoint(${fp?.x}, ${fp?.y}); return { pet: !!e?.closest('#pet'), tank: !!e?.closest('.bg-tank') }; })()`);
       const t0 = await total();
-      const fp = await ev(`(() => { const r = document.querySelector('svg.scene .bg-fish .fish').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
       await clickAt(fp, 500);
       const after = { panels: await T('panels()'), total: (await total()) - t0 };
       await openPanel('设置');
       await clickSel('.setting-row[data-setting=passthrough] [role=switch]');
       await closePanels();
-      check('B2-21 穿透关：缸鱼处命中小窗本身而不是鱼缸层；单击缸鱼不打开任何东西、不计数', hitOff.pet && !hitOff.tank && after.panels.length === 0 && after.total === 0, { hitOff, after });
+      check('B2-21 穿透关：缸鱼处命中小窗本身而不是鱼缸层；单击缸鱼不打开任何东西、不计数', hitOff.pet && !hitOff.tank && after.panels.length === 0 && after.total === 0, { fp, hitOff, after });
 
       // ───── B2-22 归属变化及时反映；取消不清鱼；空缸只画缸框 ─────
       const count = () => ev(`document.querySelectorAll('svg.scene .bg-fish').length`);

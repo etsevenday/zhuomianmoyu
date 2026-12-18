@@ -274,18 +274,19 @@ async function run() {
       { collapsed, inputs: t1 - t0, acts: a1 - a0, replay: a2 - a1, panels });
     npPoint = await placeNotepad();
   }
-  // B5-11 落在当前模式
+  // B5-11 落在当前模式（B13 按 Q35 摸鱼暂停、选不到：原来换到摸鱼查摸鱼那组 +10，改成换到手竿查手竿统计 +10；手竿没有本轮按键进度，只计统计）
   {
     const cur = await p.ev(`document.querySelector('#pet .mode span').innerText`);
-    if (cur !== '摸鱼') { await p.btn(cur); await p.btn('摸鱼'); }
+    if (cur !== '手竿') { await p.btn(cur); await p.btn('手竿'); }
     await sleep(300);
     const mode = await p.ev(`document.querySelector('#pet .mode span').innerText`);
     await focusNotepad(); // 点记事本那一下也计，基线放在它后面
-    const l0 = await groups('lure'), w0 = await groups('wade'), t0 = await inputs();
+    const poleN = async () => (await prof()).ModeInputs?.pole ?? 0;
+    const l0 = await groups('lure'), w0 = await poleN(), t0 = await inputs();
     await si.cmd(`keys ${np.hwnd} 10`);
     const d = (await settle(t0 + 10)) - t0;
-    const l1 = await groups('lure'), w1 = await groups('wade');
-    check('B5-11 换到摸鱼后按 10 次：摸鱼那组 +10、路亚那组不变', mode === '摸鱼' && d === 10 && w1 - w0 === 10 && l1 === l0, { mode, wade: w1 - w0, lure: l1 - l0 });
+    const l1 = await groups('lure'), w1 = await poleN();
+    check('B5-11 换到手竿后按 10 次：手竿统计 +10、路亚那组不变（B13 按 Q35 改：原来换摸鱼）', mode === '手竿' && d === 10 && w1 - w0 === 10 && l1 === l0, { mode, pole: w1 - w0, lure: l1 - l0 });
   }
   // B5-12 玩家关掉
   {

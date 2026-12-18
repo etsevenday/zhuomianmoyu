@@ -159,10 +159,10 @@ public partial class B9CaseTests
         Assert.That(c.Notes, Is.Empty);
     }
 
-    [Test(Description = "B10-37 我来了的反例：成员收到不理；资料读不懂不理；已经在房里的人发来不重复加、不改次序；房间满了不加")]
+    [Test(Description = "B10-37 我来了的反例：成员收到不理；资料读不懂不理；已经在房里的人发来不重复加、不改次序；房间满了（B13 起 5 人）不加")]
     public void Hello_is_only_for_the_host_and_newcomers()
     {
-        var lobby = Four("a", "b", "c");
+        var lobby = Four("a", "b", "c", "d");
         var a = lobby.Links["a"];
         var host = a.Room!;
         var hello = "J|" + ProfileOf("E");

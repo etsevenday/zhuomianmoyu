@@ -18,6 +18,7 @@ window.moyuPlay = (() => {
   let dotnet = null;
   let press = null;
   let failSaves = false;
+  let frozen = false; // 开发入口写入存档夹具后、刷新前：不再存，免得把夹具盖掉
   let acts = 0;
 
   // PC 版窗口里收到的键鼠都是对小窗的操作，这里一律不算；别的程序里的输入由外壳的后台输入转来（B5，见 init）
@@ -122,6 +123,7 @@ window.moyuPlay = (() => {
   // 只有记录里的修订号还是 baseRevision 时才写（别的标签页写过就拒绝），事务 complete 才算成功
   async function save(json, baseRevision) {
     if (failSaves) return { ok: false, message: '模拟保存失败' };
+    if (frozen) return { ok: false, message: '正在写入存档夹具' };
     try {
       const db = await openDb();
       try {
@@ -209,6 +211,34 @@ window.moyuPlay = (() => {
         roomReplay: () => ref.invokeMethodAsync('DevRoomReplay'),
         // 同图房间：界面上这时点不到的演示（收起时让好友收获、查看鱼缸时让对方断线或结束模拟）：catch / drop / end
         room: (action, id) => ref.invokeMethodAsync('DevRoom', action, id ?? null),
+        // B13：模拟房间加到 n 人（含本人，没房间先建，最多到上限），返回人数
+        roomFill: n => ref.invokeMethodAsync('DevRoomFill', n),
+        // B13：让某位模拟成员换模式（Lure / Pole / Wade），返回房间结果：Ok / Unchanged（摸鱼被拒）/ Migrating / NotFound
+        roomMode: (id, mode) => ref.invokeMethodAsync('DevRoomMode', id, String(mode)),
+        // B13：写入存档夹具再刷新。prefs 是小窗设置（localStorage，PetPrefs 的字段），profile 是玩法档（IndexedDB，moyuDev.profile() 的格式）；
+        // 不给的那份不动。写入后本页不再保存，刷新后按夹具载入
+        writeSave: async ({ prefs, profile, reload = true } = {}) => {
+          frozen = true;
+          window.moyuPet.freeze();
+          if (prefs !== undefined) {
+            try { window.localStorage.setItem('moyu.prefs.v1', prefs === null ? '' : JSON.stringify(prefs)); } catch { }
+          }
+          if (profile !== undefined) {
+            const db = await openDb();
+            try {
+              await new Promise((ok, bad) => {
+                const tx = db.transaction(STORE, 'readwrite');
+                const store = tx.objectStore(STORE);
+                if (profile === null) store.delete(KEY);
+                else store.put({ revision: typeof profile.Revision === 'number' && profile.Revision > 0 ? profile.Revision : 1, json: JSON.stringify(profile) }, KEY);
+                tx.oncomplete = ok;
+                tx.onabort = () => bad(tx.error);
+              });
+            } finally { db.close(); }
+          }
+          if (reload) setTimeout(() => window.location.reload(), 50);
+          return true;
+        },
       };
     },
     get failingSaves() { return failSaves; },

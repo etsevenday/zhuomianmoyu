@@ -126,6 +126,7 @@ window.moyuPet = (() => {
   }
 
   let suppressClickUntil = 0;
+  let frozen = false;
 
   // 缩放中按 Esc 取消（UI-15）
   function onKey(e) {
@@ -228,8 +229,10 @@ window.moyuPet = (() => {
       try { return window.localStorage.getItem(key); } catch { return null; }
     },
     save(key, value) {
+      if (frozen) return; // 开发入口正在写存档夹具（play.js writeSave），刷新前不再存
       try { window.localStorage.setItem(key, value); } catch { /* 存不下就算了 */ }
     },
+    freeze() { frozen = true; },
     isDev() {
       return new URLSearchParams(window.location.search).get('dev') === '1';
     },

@@ -1,3 +1,4 @@
+using Moyu.Core.Rooms;
 using Moyu.Core.Play;
 using Moyu.Core.Scene;
 
@@ -209,14 +210,14 @@ public static class Texts
     public const string RoomNone = "还未进入模拟房间。"; // TXT-ROOM-012
     public const string RoomRefreshNote = "刷新会结束本次模拟，个人进度和资产按已保存状态恢复。"; // TXT-ROOM-013
     public const string RoomNoInvite = "网页版暂不提供真实邀请链接。Steam好友邀请将在PC版接入。"; // TXT-ROOM-014
-    public static string RoomCount(int n) => $"{n}/4"; // TXT-ROOM-016
-    public static string RoomCountFull(int n) => $"房间人数 {n}/4（含房主）"; // TXT-ROOM-016
+    public static string RoomCount(int n) => $"{n}/{Room.Capacity}"; // TXT-ROOM-016（上限跟内核，B13 起 5 人）
+    public static string RoomCountFull(int n) => $"房间人数 {n}/{Room.Capacity}（含房主）"; // TXT-ROOM-016
     public static string RoomMap(string map) => $"当前地图：{map}"; // TXT-ROOM-018
     public const string RoomHostOnlyMap = "只有房主可以切换地图。"; // TXT-ROOM-019
     public const string RoomHostMapHelp = "切换后，全房成员会一起前往所选地图。各地图进度分别保留。"; // TXT-ROOM-020
     public static string RoomFollowed(string map) => $"已跟随房间前往{map}，原地图进度已保留。"; // TXT-ROOM-021
     public static string RoomLeft(string map) => $"已离开房间，留在{map}。个人进度和资产已保留。"; // TXT-ROOM-023
-    public const string RoomFull = "房间已满（4/4）。"; // TXT-ROOM-024
+    public static readonly string RoomFull = $"房间已满（{Room.Capacity}/{Room.Capacity}）。"; // TXT-ROOM-024
     public const string RoomFollowHostNote = "房间场景主题与背景鱼缸跟随当前房主，离房后恢复你的显示设置。"; // TXT-ROOM-025
     public const string RoomOwnOutfitNote = "每位成员显示自己装备的人物、鱼竿和手套。"; // TXT-ROOM-026
     public const string RoomMigratingLocked = "正在切换房主，暂时不能切图或换位。"; // TXT-ROOM-027

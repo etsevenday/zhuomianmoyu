@@ -22,7 +22,7 @@ const INTRO = TEXTS.match(/PcInputIntro = "([^"]+)"/)[1]; // TXT-PC-007，提示
 const LONG = { total: '9999.9万', coins: '9999.9万', save: '读档失败', len: '130.0 cm' };
 const MODES = [
   { name: '路亚', fmt: /^\d+\/(500|1000)( 保底)?$/, longest: '999/1000 保底' },
-  { name: '摸鱼', fmt: /^\d+\/\d+00( 保底)?$/, longest: '1999/2000 保底' },
+  // 摸鱼（/200…/2000 保底）B13 按 Q35 暂停、菜单里选不到：B8-02 改成断言菜单只剩路亚、手竿
   { name: '手竿', fmt: /^\d\d:\d\d\/30:00$/, longest: '29:59/30:00' },
 ];
 
@@ -110,12 +110,11 @@ await runBatch({
     setBuild(await ev(`document.querySelector('meta[name=app-build]')?.content`));
     await sleep(800);
 
-    // 前置：有币有鱼，再真钓一条让鱼篓带新鱼数（摸鱼：每 200 次判定一次，最晚第 2000 次保底出）
+    // 前置：有币有鱼，再真钓一条让鱼篓带新鱼数（原来用摸鱼按 2000 次；B13 按 Q35 摸鱼暂停，改用手竿：开发入口拨时钟，30 分钟内出）
     await ev('window.moyuDev.addCoins(3000)');
     await ev('window.moyuDev.injectFish(6)');
-    await mode('摸鱼');
-    await ev(`document.querySelector('#notepad textarea')?.focus(), true`);
-    for (let i = 0; i < 205 && !(await ev(`!!document.querySelector('#pet .badge')`)); i++) await main.press(10);
+    await mode('手竿');
+    for (let i = 0; i < 20 && !(await ev(`!!document.querySelector('#pet .badge')`)); i++) { await ev('window.moyuDev.skew(270000)'); await ev('window.moyuDev.poleTick()'); await sleep(150); }
     const badge = await waitFor(`!!document.querySelector('#pet .badge')`, 5000);
     await sleep(4500); // 出鱼卡片自己收起
 
@@ -145,8 +144,11 @@ await runBatch({
         const cyc = real.stats.cycle.text.replace(/^本轮\s*/, '');
         res.push({ mode: m.name, cycle: cyc, fmt: m.fmt.test(cyc), real: [...real.hits, ...real.outside, ...real.cut], longest: [...longest.hits, ...longest.outside.map(x => '出区 ' + x), ...longest.cut.map(x => '截断 ' + x)] });
       }
-      check('B8-02 底栏三种模式、最长内容（9999.9万、读档失败、各模式最长进度）都不重叠、不出区、不截断',
-        badge && res.every(r => r.fmt && r.real.length === 0 && r.longest.length === 0), { badge, res });
+      await click(`document.querySelector('#pet .pill.mode')`);
+      const opts = (await ev(`[...document.querySelectorAll('#pet .popup .opt')].map(b => b.innerText.trim())`)).map(t => t.split(/\s/)[0]);
+      await closeIfOpen();
+      check('B8-02 底栏两种模式（路亚、手竿；B13 按 Q35 摸鱼暂停，菜单里没有摸鱼）、最长内容（9999.9万、读档失败、各模式最长进度）都不重叠、不出区、不截断',
+        badge && res.length === 2 && res.every(r => r.fmt && r.real.length === 0 && r.longest.length === 0) && JSON.stringify(opts) === JSON.stringify(['路亚', '手竿']), { badge, res, opts });
       await mode('路亚');
     }
 

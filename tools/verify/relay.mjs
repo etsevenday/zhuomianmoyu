@@ -1,8 +1,11 @@
 // B9 本机回环服务：按 Steam 房间的规矩做的假房间服务，让几个网页在一台电脑上联机测协议（NET-EVAL-001 §6 第 2 步）。
 // 规矩照 §8 实测：所有者唯一、所有者走了交给剩下的人、只有所有者写得进房间数据（别人写不报错但不生效）、每人只写自己的成员数据、
-// 消息点对点；4 人上限，满了拒绝。网页带 ?net=<本服务地址>&name=<名字> 连上来：GET /events 收事件（SSE），POST /cmd 发命令。
+// 消息点对点；5 人上限（B13 起，原 4 人），满了拒绝。网页带 ?net=<本服务地址>&name=<名字> 连上来：GET /events 收事件（SSE），POST /cmd 发命令。
 // 脚本另有直接控制：accept（代替"在 Steam 里点接受邀请"）、drop（拔网线）、silence（静默失联）、replay（把一条旧消息再发一次）等。零依赖。
 import http from 'node:http';
+
+/** 房间上限（含房主），和内核 Room.Capacity 一致：B13 起 5 人（SIM-02、NET-01）。 */
+export const CAPACITY = 5;
 
 export async function startRelay({ port = Number(process.env.RELAY_PORT || 5197), ownerFirst = false } = {}) {
   const users = new Map();   // id → { id, name, playing, res（连着时的 SSE 响应）, lobby }
@@ -20,7 +23,7 @@ export async function startRelay({ port = Number(process.env.RELAY_PORT || 5197)
   function enter(u, lobbyId) {
     const l = lobbies.get(lobbyId);
     if (!l) return push(u.id, { type: 'enterFailed', reason: 'gone' });
-    if (l.members.length >= 4) return push(u.id, { type: 'enterFailed', reason: 'full' });
+    if (l.members.length >= CAPACITY) return push(u.id, { type: 'enterFailed', reason: 'full' });
     if (u.lobby) leave(u, false);
     l.members.push(u.id);
     u.lobby = l.id;
