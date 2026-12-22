@@ -1,163 +1,41 @@
-@* 占位角色（开发方按 G 粗笔风格画的 SVG，等正式分层素材替换，B0 Q3；B13 先站在新场景图上，B14 换六角色）。
-   原点在脚下；路亚、手竿两种岸钓姿态（ART-04，摸鱼 Q35 暂停，姿态代码留着）。整组是"角色"命中区：按住拖窗，单击不换位。
-   外观（04 §4）：人物、鱼竿、手套按装备换样子，都是占位画法（B1 Q12 假设 A），不改身体占位和命中区。
-   竿从握点（竿柄端点就是握点）出发，线从竿梢落到浮漂；浮漂和波纹在内核给的落漂点（SpotPlanner.FloatPoint，浅水多边形里）。
-   浮漂在脚点左边时整只转身朝左。验收要量的点（场景坐标）写在 data-foot、data-grip、data-rod-butt、data-rod-tip、data-float、data-ripple。
-   每次有效输入 js/play.js 给它加 act，pose 做一个短动作（02 §2）。 *@
-<g class="bear" data-hit="@(Preview ? null : "character")" data-drag-target="@(Preview ? null : "pet")" data-mode="@Mode"
-   data-skins="@($"{Character} {Rod} {Glove}")"
-   data-foot="@(Float.HasValue ? FishArt.Pt(Spot) : null)" data-grip="@ScenePt(Grip)" data-rod-butt="@ScenePt(Grip)"
-   data-rod-tip="@ScenePt(Tip)" data-float="@ScenePt(FloatLocal)" data-ripple="@ScenePt(FloatLocal)"
+@* 一个角色（B14 起是六角色成衣图，ART-003-01—03）。这里只出命中区和数据，画面由 js/rig.js 画在同一个 svg 的 canvas.rig 上（见 RigLayer）。
+   数据：data-role / data-hat / data-cloth / data-rod（角色和三件装备的 ID）、data-foot（脚点，场景坐标）、data-float（落漂点，内核 SpotPlanner.FloatPoint）、
+   data-face（浮漂在脚点左边时整只朝左）。rig.js 画完把实际画出来的点写回这个元素：data-ready、data-art（成衣图地址）、data-state、data-rod-art、
+   data-grip、data-rod-butt、data-rod-tip、data-line、data-bob、data-clip、data-fx（见开发记录 B14 §3）。
+   命中区：脚点上方一个椭圆（约等于角色身体），按住拖窗，单击不换位；预览、好友的不接指针。
+   class 和 .pose 沿用占位小熊时的名字（验收脚本和 js/play.js 的短动作按它找）。 *@
+<g class="bear" data-hit="@(Preview || Friend ? null : "character")" data-drag-target="@(Preview || Friend ? null : "pet")" data-mode="@Mode"
+   data-actor="@ActorId" data-preview="@(Preview ? PreviewKey ?? "" : null)"
+   data-role="@Role" data-hat="@Hat" data-cloth="@Cloth" data-rod="@Rod" data-skins="@($"{Role} {Hat} {Cloth} {Rod}")"
+   data-foot="@FishArt.Pt(Spot)" data-float="@(Float is { } f ? FishArt.Pt(f) : null)" data-ripple="@(Float is { } r ? FishArt.Pt(r) : null)"
+   data-face="@(FaceLeft ? "left" : "right")"
    transform="translate(@F(Spot.X) @F(Spot.Y))@(FaceLeft ? " scale(-1 1)" : "")">
     <g class="pose">
-    @if (Mode == FishingMode.Wade)
-    {
-        @* 摸鱼：站在浅水里，弯腰探水 *@
-        <ellipse cx="0" cy="-120" rx="90" ry="105" class="fur" />
-        <ellipse cx="22" cy="-105" rx="50" ry="62" class="belly" />
-        <Outfit Skin="@Character" Head="new(8, -252)" Body="new(0, -120)" />
-        <circle cx="-48" cy="-312" r="27" class="fur" />
-        <circle cx="50" cy="-318" r="25" class="fur" />
-        <ellipse cx="8" cy="-252" rx="86" ry="76" class="fur" />
-        <ellipse cx="52" cy="-226" rx="42" ry="31" class="belly" />
-        <ellipse cx="74" cy="-242" rx="13" ry="10" fill="#1f1d1a" />
-        <circle cx="30" cy="-266" r="9" fill="#1f1d1a" />
-        <path d="M56 -212 q10 7 20 0" class="line" stroke-width="5" fill="none" />
-        <Hat Skin="@Character" Head="new(8, -252)" />
-        <ellipse cx="74" cy="-40" rx="30" ry="44" fill="@GloveFill" stroke-width="@GloveStroke" stroke="@GloveEdge" transform="rotate(-20 74 -40)" />
-        <ellipse cx="-50" cy="-48" rx="28" ry="42" fill="@GloveFill" stroke-width="@GloveStroke" stroke="@GloveEdge" transform="rotate(18 -50 -48)" />
-        @* 水面盖住下半身 *@
-        <path d="M-150 -42 q25 -14 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V40 H-150 Z" fill="@WaterColor" />
-        <path d="M-120 -42 q25 -14 50 0 t50 0 t50 0 t50 0 t50 0" class="line" stroke-width="7" />
-        <path d="M-130 -10 h40 M70 6 h50 M-40 18 h30" class="line" stroke-width="6" />
-        <path d="M108 -70 l14 -20 M126 -56 l24 -10 M-110 -74 l-12 -20" class="line" stroke-width="6" />
-        <g class="splash nohit"><ellipse cx="10" cy="-30" rx="120" ry="20" fill="none" class="line" stroke-width="5" /></g>
-    }
-    else
-    {
-        @* 路亚、手竿：坐在岸边 *@
-        <circle cx="-86" cy="-34" r="26" class="fur" />
-        <ellipse cx="0" cy="-96" rx="92" ry="100" class="fur" />
-        <ellipse cx="18" cy="-86" rx="52" ry="62" class="belly" />
-        <Outfit Skin="@Character" Head="new(6, -232)" Body="new(0, -96)" />
-        <ellipse cx="-32" cy="-12" rx="42" ry="25" class="fur" />
-        <ellipse cx="52" cy="-10" rx="42" ry="25" class="fur" />
-        <circle cx="-46" cy="-292" r="27" class="fur" />
-        <circle cx="46" cy="-299" r="25" class="fur" />
-        <ellipse cx="6" cy="-232" rx="88" ry="78" class="fur" />
-        <ellipse cx="50" cy="-206" rx="43" ry="31" class="belly" />
-        <ellipse cx="72" cy="-222" rx="13" ry="10" fill="#1f1d1a" />
-        <Hat Skin="@Character" Head="new(6, -232)" />
-        @if (Mode == FishingMode.Pole)
-        {
-            @* 手竿：竿架等着，眯眼；竿柄架在右手上，竿身搭在竿架叉口 *@
-            <path d="M18 -250 q10 8 20 0" class="line" stroke-width="6" fill="none" />
-            <path d="M54 -192 q10 6 20 0" class="line" stroke-width="5" fill="none" />
-            <ellipse cx="-30" cy="-72" rx="26" ry="40" fill="@GloveFill" stroke="@GloveEdge" stroke-width="@GloveStroke" transform="rotate(10 -30 -72)" />
-            <g class="nohit">
-                <path d="@StandPath" class="line" stroke-width="9" />
-                <path d="@PoleRod" class="line" stroke-width="22" />
-                <path d="@PoleRod" stroke="@RodColor" stroke-width="10" stroke-linecap="round" fill="none" />
-                <RodMarks Skin="@Rod" Points="LinePoints(Grip.X, Grip.Y, Tip.X, Tip.Y)" />
-                <path d="@LinePath" class="line" stroke-width="3" />
-                <Bobber At="FloatLocal" />
-            </g>
-            <ellipse cx="76" cy="-70" rx="26" ry="40" fill="@GloveFill" stroke="@GloveEdge" stroke-width="@GloveStroke" transform="rotate(-14 76 -70)" />
-        }
-        else
-        {
-            @* 路亚：双手握竿 *@
-            <circle cx="28" cy="-246" r="9" fill="#1f1d1a" />
-            <path d="M54 -192 q10 8 20 0" class="line" stroke-width="5" fill="none" />
-            <g class="nohit">
-                <path d="@LureRod" class="line" stroke-width="24" fill="none" />
-                <path d="@LureRod" stroke="@RodColor" stroke-width="12" stroke-linecap="round" fill="none" />
-                <RodMarks Skin="@Rod" Points="CurvePoints()" />
-                <path d="@LinePath" class="line" stroke-width="3" />
-                <Bobber At="FloatLocal" />
-                <g class="splash"><ellipse cx="@F(FloatLocal.X)" cy="@F(FloatLocal.Y)" rx="90" ry="20" fill="none" class="line" stroke-width="5" /></g>
-            </g>
-            <circle cx="@F(Grip.X)" cy="@F(Grip.Y)" r="20" fill="@GripColor" class="line" stroke-width="6" />
-            <circle cx="@F(Grip.X)" cy="@F(Grip.Y)" r="7" fill="#b98ed6" />
-            <ellipse cx="62" cy="-140" rx="44" ry="26" fill="@GloveFill" stroke="@GloveEdge" stroke-width="@GloveStroke" />
-        }
-    }
+        <ellipse class="hitbox" cx="0" cy="-88" rx="74" ry="90" fill="transparent" />
     </g>
 </g>
 
 @code {
     [Parameter] public FishingMode Mode { get; set; }
     [Parameter] public ScenePoint Spot { get; set; }
-    [Parameter] public string WaterColor { get; set; } = "#7dbba5";
-    [Parameter] public string Character { get; set; } = "BASE_CHAR";
+    [Parameter] public string Role { get; set; } = SkinCatalog.DefaultRole;
+    [Parameter] public string Hat { get; set; } = "BASE_HAT";
+    [Parameter] public string Cloth { get; set; } = "BASE_CLOTH";
     [Parameter] public string Rod { get; set; } = "BASE_ROD";
-    [Parameter] public string Glove { get; set; } = "BASE_GLOVE";
-    /// <summary>皮肤页预览里的小熊：不是命中区，不能拖窗。</summary>
+    /// <summary>场景里的角色编号（本人是 SelfId，好友是成员号）；rig.js 按它播动作。</summary>
+    [Parameter] public string? ActorId { get; set; }
+    /// <summary>皮肤页、选角色、房间面板里的预览：不是命中区，不能拖窗，没有落漂点（rig.js 用默认水点）。</summary>
     [Parameter] public bool Preview { get; set; }
+    /// <summary>预览区分用的名字（验收脚本按它找预览）。</summary>
+    [Parameter] public string? PreviewKey { get; set; }
+    /// <summary>好友：不接指针（点到等于点到下面的岸，09 §5）。</summary>
+    [Parameter] public bool Friend { get; set; }
 
-    /// <summary>落漂点（场景坐标，内核 SpotPlanner.FloatPoint）。预览里的小熊没有，用默认的右前方。</summary>
+    /// <summary>落漂点（场景坐标，内核 SpotPlanner.FloatPoint）。预览没有。</summary>
     [Parameter] public ScenePoint? Float { get; set; }
 
     /// <summary>浮漂在脚点左边时整只转身朝左，竿和线都朝着浮漂。</summary>
     private bool FaceLeft => Float is { } f && f.X < Spot.X;
-    private double Sx => FaceLeft ? -1 : 1;
-
-    /// <summary>浮漂在小熊自己坐标里的位置（转身后也对得上场景里的落漂点）。</summary>
-    private ScenePoint FloatLocal => Float is { } f ? new((f.X - Spot.X) * Sx, f.Y - Spot.Y) : new(200, 80);
-
-    /// <summary>握点：路亚是双手握住的竿柄，手竿是右手托着的竿柄；竿从这里出发（B13-25 握点到竿柄端点为 0）。</summary>
-    private ScenePoint Grip => Mode == FishingMode.Pole ? new(76, -70) : new(70, -108);
-    /// <summary>竿梢。</summary>
-    private ScenePoint Tip => Mode == FishingMode.Pole ? new(320, -250) : new(230, -330);
-    /// <summary>路亚竿是二次曲线：握点—控制点—竿梢。</summary>
-    private static readonly ScenePoint LureCtrl = new(120, -320);
-    private string LureRod => $"M{F(Grip.X)} {F(Grip.Y)} Q {F(LureCtrl.X)} {F(LureCtrl.Y)} {F(Tip.X)} {F(Tip.Y)}";
-    // 路径串在代码里拼：Razor 把属性里紧贴字母的 "M@F(…)" 当成邮箱地址原样输出，竿、竿架和线就画不出来（B13 验收发现）
-    private string PoleRod => $"M{F(Grip.X)} {F(Grip.Y)} L{F(Tip.X)} {F(Tip.Y)}";
-    /// <summary>竿梢到浮漂的线。</summary>
-    private string LinePath => $"M{F(Tip.X)} {F(Tip.Y)} L{F(FloatLocal.X)} {F(FloatLocal.Y - 6)}";
-
-    /// <summary>手竿的竿架立在竿身下面：叉口顶在竿身上。</summary>
-    private const double StandX = 170;
-    private double StandTop => Grip.Y + (Tip.Y - Grip.Y) * (StandX - Grip.X) / (Tip.X - Grip.X);
-    private string StandPath => $"M{F(StandX - 20)} 0 L{F(StandX)} {F(StandTop)} M{F(StandX + 20)} 0 L{F(StandX)} {F(StandTop)} M{F(StandX)} {F(StandTop)} L{F(StandX - 10)} {F(StandTop - 20)} M{F(StandX)} {F(StandTop)} L{F(StandX + 14)} {F(StandTop - 18)}";
-
-    /// <summary>小熊坐标里的点换成场景坐标；预览里的小熊（没有落漂点）不写。</summary>
-    private string? ScenePt(ScenePoint local) => Float.HasValue && Mode != FishingMode.Wade
-        ? FishArt.Pt(new ScenePoint(Spot.X + local.X * Sx, Spot.Y + local.Y)) : null;
-
-    private string RodColor => Rod switch
-    {
-        "WEB_ROD_01" => "#9fe0c8",
-        "WEB_ROD_02" => "#c9b46a",
-        "WEB_ROD_03" => "#33508a",
-        _ => "#e3ea6c",
-    };
-
-    private string GripColor => Rod == "WEB_ROD_01" ? "#fbf3e3" : Rod == "WEB_ROD_03" ? "#e8c35a" : "#fbf3e3";
-
-    private string GloveFill => Glove switch
-    {
-        "WEB_GLOVE_01" => "#f7d94c",
-        "WEB_GLOVE_02" => "#9cc463",
-        "WEB_GLOVE_03" => "#33508a",
-        _ => "#c99a7c",
-    };
-
-    private string GloveEdge => Glove == "WEB_GLOVE_03" ? "#f29a4a" : "#1f1d1a";
-    private string GloveStroke => Glove == "WEB_GLOVE_03" ? "10" : "8";
-
-    /// <summary>竿身上做装饰的几个点：直竿按线段等分。</summary>
-    private static IReadOnlyList<ScenePoint> LinePoints(double x0, double y0, double x1, double y1) =>
-        Enumerable.Range(1, 5).Select(i => new ScenePoint(x0 + (x1 - x0) * i / 6, y0 + (y1 - y0) * i / 6)).ToList();
-
-    /// <summary>路亚竿身上按参数等分取的点。</summary>
-    private IReadOnlyList<ScenePoint> CurvePoints() =>
-        Enumerable.Range(1, 5).Select(i =>
-        {
-            double t = i / 6.0, u = 1 - t;
-            return new ScenePoint(u * u * Grip.X + 2 * u * t * LureCtrl.X + t * t * Tip.X, u * u * Grip.Y + 2 * u * t * LureCtrl.Y + t * t * Tip.Y);
-        }).ToList();
 
     private static string F(double v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
 }

@@ -109,8 +109,11 @@ namespace Moyu.Core.Play
     /// </summary>
     public sealed class Profile
     {
-        /// <summary>2：加了手竿有效时间和新鱼表（B2）。1 是 B1 的档，读进来时升级。</summary>
-        public const int CurrentSchema = 2;
+        /// <summary>
+        /// 3：六角色和帽衣竿 90 件（B14，Q34）。2：加了手竿有效时间和新鱼表（B2）。1 是 B1 的档。
+        /// 旧版本读进来时逐级升级（PlayEngine.Upgrade）；2 升 3 时清退旧外观，版本号就是"已迁移过"的标记，只迁一次（WE-09）。
+        /// </summary>
+        public const int CurrentSchema = 3;
 
         public int Schema { get; set; } = CurrentSchema;
         public string RulesVersion { get; set; } = "";
@@ -141,8 +144,14 @@ namespace Moyu.Core.Play
         /// <summary>设为观赏背景的鱼缸；null 表示不显示（03 §3：新档默认不设）。</summary>
         public string? BackgroundTankId { get; set; }
 
+        /// <summary>当前角色（F01—F06，Q34 免费自选）。</summary>
+        public string Role { get; set; } = SkinCatalog.DefaultRole;
+        /// <summary>玩家自己选过角色没有。新档和旧档迁移后是 false：先显示 F01，首次提供选择（WE-07、WE-09）。</summary>
+        public bool RoleChosen { get; set; }
+
+        /// <summary>抽到的物品（90 件池里的 ID，不含基础三件，基础件总能穿）。</summary>
         public List<string> OwnedSkins { get; set; } = new List<string>();
-        /// <summary>每类当前装备（键：SkinCategory 名）。</summary>
+        /// <summary>每个部位当前装备（键：SkinCategory 名 Hat / Cloth / Rod）。</summary>
         public Dictionary<string, string> Equipped { get; set; } = new Dictionary<string, string>();
         public long DrawSeq { get; set; }
         /// <summary>连续抽到重复的次数；抽到新款归零。</summary>

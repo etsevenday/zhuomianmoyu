@@ -10,7 +10,7 @@ namespace Moyu.Web.Services;
 /// </summary>
 public static class Texts
 {
-    // ---- 6 种鱼、16 件外观（定稿 §8、§9） ----
+    // ---- 6 种鱼（定稿 §8） ----
 
     public static string FishName(string speciesId) => speciesId switch
     {
@@ -34,9 +34,237 @@ public static class Texts
         _ => "",
     };
 
+    // ---- 角色与外观（《文案交接 v0.1/06 Q31与Q34界面及外观文案定稿》Q34 部分，2026-12-18 定稿） ----
+
+    /// <summary>外观显示名（Q34 定稿"默认穿戴"和"90 件可抽单品"，按 ID 逐字）。</summary>
     public static string SkinName(string skinId) => skinId switch
     {
-        "BASE_CHAR" or "BASE_ROD" or "BASE_GLOVE" or "BASE_SCENE" => "默认",
+        "BASE_HAT" => "无头饰",
+        "BASE_CLOTH" => "原本模样",
+        "BASE_ROD" => "基础鱼竿",
+        "HAT_white-dawn" => "麦穗软包巾",
+        "CLOTH_white-dawn" => "晨耕褶纹罩衫",
+        "ROD_white-dawn" => "白桦晨钓竿",
+        "HAT_white-knit" => "炭栗绒球帽",
+        "CLOTH_white-knit" => "火塘费尔岛毛衫",
+        "ROD_white-knit" => "烟棕木把竿",
+        "HAT_white-ferry" => "南风长后檐",
+        "CLOTH_white-ferry" => "渡头油布长衣",
+        "ROD_white-ferry" => "芦梗轻木竿",
+        "HAT_white-market" => "砂锅店折厨帽",
+        "CLOTH_white-market" => "豆汤交叉围裙",
+        "ROD_white-market" => "细麻旧木竿",
+        "HAT_white-birch" => "刨花护目镜",
+        "CLOTH_white-birch" => "刨木背带工装",
+        "ROD_white-birch" => "楔纹练习竿",
+        "HAT_white-linen" => "盐白平顶草帽",
+        "CLOTH_white-linen" => "蓝边水手领衫",
+        "ROD_white-linen" => "蒲草细柄竿",
+        "HAT_green-frog" => "蛙眼泳盔",
+        "CLOTH_green-frog" => "荷叶侧扣救生衣",
+        "ROD_green-frog" => "莲脉听雨",
+        "HAT_green-orange" => "橘叶斜贝雷",
+        "CLOTH_green-orange" => "柑橘采果裙",
+        "ROD_green-orange" => "柑枝打潮",
+        "HAT_green-ginkgo" => "卷叶钟形帽",
+        "CLOTH_green-ginkgo" => "秋汀大袖短襦",
+        "ROD_green-ginkgo" => "金扇叶骨",
+        "HAT_green-courier" => "蜜苔双翼盔",
+        "CLOTH_green-courier" => "水路邮差斜挎袋",
+        "ROD_green-courier" => "河驿折尺",
+        "HAT_green-tea" => "结绳茶布额带",
+        "CLOTH_green-tea" => "茶焙斜门窄袖衫",
+        "ROD_green-tea" => "焙茶千丝竹",
+        "HAT_green-heron" => "苇心尖顶箬笠",
+        "CLOTH_green-heron" => "盐泥连身涉水裤",
+        "ROD_green-heron" => "滩涂苇笔",
+        "HAT_blue-porcelain" => "白釉花簪",
+        "CLOTH_blue-porcelain" => "浪纹工衣",
+        "ROD_blue-porcelain" => "釉龙吐线杖",
+        "HAT_blue-frostwood" => "霜杉护耳帽",
+        "CLOTH_blue-frostwood" => "雪木牛角扣短外套",
+        "ROD_blue-frostwood" => "鹿角霜叉",
+        "HAT_blue-swallow" => "轻翼飞行耳麦",
+        "CLOTH_blue-swallow" => "青燕滑翔背架",
+        "ROD_blue-swallow" => "雨燕滑翼尺",
+        "HAT_blue-chart" => "海图船长三角帽",
+        "CLOTH_blue-chart" => "海雾手摇风机",
+        "ROD_blue-chart" => "潮向量规",
+        "HAT_blue-festival" => "潮鼓薄纱额冠",
+        "CLOTH_blue-festival" => "岛祭宽袖法被",
+        "ROD_blue-festival" => "潮鼓耳木槌",
+        "HAT_blue-glaze" => "莓汽透明防护面屏",
+        "CLOTH_blue-glaze" => "软糖管线工具腰封",
+        "ROD_blue-glaze" => "莓汽糖管",
+        "HAT_purple-kite" => "缎鸢木翼发扣",
+        "CLOTH_purple-kite" => "云轨折叠翼架",
+        "ROD_purple-kite" => "折骨纸鸢",
+        "HAT_purple-moth" => "灯蛾触角头箍",
+        "CLOTH_purple-moth" => "双翅绒领大衣",
+        "ROD_purple-moth" => "灯蛾触须钩",
+        "HAT_purple-ink" => "磁流焊接面罩",
+        "CLOTH_purple-ink" => "炉口耐热护身装",
+        "ROD_purple-ink" => "铸钢雷纹竿",
+        "HAT_purple-quartz" => "石英裂壳工盔",
+        "CLOTH_purple-quartz" => "晶核载物箱",
+        "ROD_purple-quartz" => "晶洞错节矿杖",
+        "HAT_purple-firefly" => "栖萤提灯簪",
+        "CLOTH_purple-firefly" => "夜摊三足营灯",
+        "ROD_purple-firefly" => "萤茧采光勺",
+        "HAT_purple-aurora" => "星野针织头套",
+        "CLOTH_purple-aurora" => "极地绗缝连身服",
+        "ROD_purple-aurora" => "极光雪橇刃梢",
+        "HAT_gold-sun" => "曙翼天使环",
+        "CLOTH_gold-sun" => "年轮根座",
+        "ROD_gold-sun" => "世界树初枝",
+        "HAT_gold-crane" => "鹤羽前庭礼冠",
+        "CLOTH_gold-crane" => "纸鹤仪仗圆台",
+        "ROD_gold-crane" => "丹顶纸羽竿",
+        "HAT_gold-whale" => "鱼群水镜圆盔",
+        "CLOTH_gold-whale" => "鲸腹浮舱",
+        "ROD_gold-whale" => "沉鲸弧肋",
+        "HAT_gold-hour" => "齿轮钟塔高礼帽",
+        "CLOTH_gold-hour" => "时砂维修束带",
+        "ROD_gold-hour" => "逆刻擒纵长臂",
+        "HAT_gold-wish" => "柿枝蝶冠",
+        "CLOTH_gold-wish" => "柿绣圆领节衣",
+        "ROD_gold-wish" => "熟柿走马灯挑杆",
+        "HAT_gold-koi" => "鲤旗转轴顶饰",
+        "CLOTH_gold-koi" => "朱鲤醒狮巡游甲",
+        "ROD_gold-koi" => "飞鲤招潮旗",
+        _ => LegacySkinName(skinId),
+    };
+
+    /// <summary>外观描述（同上）。</summary>
+    public static string SkinDescription(string skinId) => skinId switch
+    {
+        "BASE_HAT" => "摘下头饰，吹吹河边的风。",
+        "BASE_CLOTH" => "露出伙伴原本的花色。",
+        "BASE_ROD" => "一根轻便的鱼竿，陪你从第一条鱼钓起。",
+        "HAT_white-dawn" => "把一束麦穗系在头巾边，带上清晨的麦香。",
+        "CLOTH_white-dawn" => "罩衫压了细褶，蹲在田埂上也很自在。",
+        "ROD_white-dawn" => "白桦木削出的细竿，握久了会泛起柔光。",
+        "HAT_white-knit" => "一颗栗子似的绒球，暖到耳朵尖。",
+        "CLOTH_white-knit" => "一圈圈织进毛衫的花纹，像炉边剪的小雪花。",
+        "ROD_white-knit" => "木柄烘成烟棕色，仿佛还留着炭火的余温。",
+        "HAT_white-ferry" => "长长的后檐，正好挡住背后的日头。",
+        "CLOTH_white-ferry" => "渡口常备的油布长衣，衣摆沾着咸咸的海风。",
+        "ROD_white-ferry" => "芦梗般轻巧，适合坐在渡口等一天的潮。",
+        "HAT_white-market" => "把帽沿折得整整齐齐，赶上早市第一锅热汤。",
+        "CLOTH_white-market" => "围裙在身前交叠，藏着豆汤铺的香气。",
+        "ROD_white-market" => "旧木竿上缠了细麻绳，摸得到一圈圈纹路。",
+        "HAT_white-birch" => "戴好护目镜，让卷卷的刨花尽管飞。",
+        "CLOTH_white-birch" => "扣好背带，木作小师傅准备出门了。",
+        "ROD_white-birch" => "竿上的楔形纹路，记着第一次学木工的手艺。",
+        "HAT_white-linen" => "晒得盐白的平顶草帽，留了一圈阴凉。",
+        "CLOTH_white-linen" => "蓝边领子平铺在肩头，刚在海风里晾干。",
+        "ROD_white-linen" => "细柄像一茎蒲草，竿尖向水面轻轻低头。",
+        "HAT_green-frog" => "两只鼓鼓的蛙眼，悄悄探出荷叶丛。",
+        "CLOTH_green-frog" => "把荷叶扣在身侧，换上池塘边的清凉绿。",
+        "ROD_green-frog" => "把荷叶的脉络收进竿身，听雨滴落进池塘。",
+        "HAT_green-orange" => "一片小橘叶，给斜戴的帽子添了点俏皮。",
+        "CLOTH_green-orange" => "裹好采果裙，把山坡上的橘色带到水边。",
+        "ROD_green-orange" => "挑一根弯弯的柑枝，去试试今天的潮水。",
+        "HAT_green-ginkgo" => "帽檐卷成一片秋叶，轻轻拢住头顶。",
+        "CLOTH_green-ginkgo" => "大袖随风舒展，像两片叠起来的银杏叶。",
+        "ROD_green-ginkgo" => "一柄秋天的小扇子，把叶骨舒展成钓竿。",
+        "HAT_green-courier" => "头盔两侧生出小翅膀，捎来溪谷的消息。",
+        "CLOTH_green-courier" => "斜挎着邮差的袋子，今天的信寄往对岸。",
+        "ROD_green-courier" => "把驿站的折尺展开，量一量溪水里的倒影。",
+        "HAT_green-tea" => "茶布打个结，额前便添了一抹新绿。",
+        "CLOTH_green-tea" => "斜襟配窄袖，穿着它去翻一炉春茶。",
+        "ROD_green-tea" => "细竹染上焙茶色，竿梢挑着一缕茶香。",
+        "HAT_green-heron" => "箬笠尖尖，像芦苇丛里露出的一座小山。",
+        "CLOTH_green-heron" => "连身长裤带着潮滩的泥色，裤脚还留着盐霜。",
+        "ROD_green-heron" => "芦苇做笔，把一圈水纹画在滩头。",
+        "HAT_blue-porcelain" => "白瓷小花开在发间，花瓣上浮着一层釉光。",
+        "CLOTH_blue-porcelain" => "把青蓝浪纹描在工服上，穿着走出窑坊。",
+        "ROD_blue-porcelain" => "釉色顺着竿身流下，像一条探向水面的龙。",
+        "HAT_blue-frostwood" => "厚厚的护耳把两边裹好，挡住河谷的风。",
+        "CLOTH_blue-frostwood" => "一排牛角扣，扣住短外套里暖暖的空气。",
+        "ROD_blue-frostwood" => "竿梢分出鹿角的枝杈，像刚结了一夜白霜。",
+        "HAT_blue-swallow" => "耳边添了一双轻翼，等候远方的回音。",
+        "CLOTH_blue-swallow" => "背起青燕的双翼，把天空的颜色带到岸上。",
+        "ROD_blue-swallow" => "沿着雨燕掠过的弧线，挑起一根轻巧的竿。",
+        "HAT_blue-chart" => "把一张海图折成三角帽，船长就位。",
+        "CLOTH_blue-chart" => "带着小风机，坐在礁边听风从哪边来。",
+        "ROD_blue-chart" => "用测风站的量规，指向潮水转弯的地方。",
+        "HAT_blue-festival" => "薄纱绕过额前，像退潮时的一道白沫。",
+        "CLOTH_blue-festival" => "披上祭典的宽袖短褂，等第一声鼓响。",
+        "ROD_blue-festival" => "鼓槌变成了钓竿，海浪正好替它打拍子。",
+        "HAT_blue-glaze" => "透过清亮的面屏，水面也像一层莓果糖衣。",
+        "CLOTH_blue-glaze" => "把软糖似的管线收进腰封，整齐又鲜亮。",
+        "ROD_blue-glaze" => "糖管弯出漂亮的弧度，像一口微甜的汽水。",
+        "HAT_purple-kite" => "木翼扣住缎带，一只小鸢停在头顶。",
+        "CLOTH_purple-kite" => "把云间的航线折进翼架，轻轻背在身后。",
+        "ROD_purple-kite" => "沿着折骨展开纸鸢，让长线牵住一阵风。",
+        "HAT_purple-moth" => "两根弯弯的触角，把夜色也勾了过来。",
+        "CLOTH_purple-moth" => "绒领暖暖，背后拢着一对安静的翅膀。",
+        "ROD_purple-moth" => "竿梢向内弯起，像触须碰到一星灯火。",
+        "HAT_purple-ink" => "焊接面罩映着紫光，像工坊熄灯前的最后一刻。",
+        "CLOTH_purple-ink" => "穿上厚实的护身装，带着炉火的余温出门。",
+        "ROD_purple-ink" => "细小的电光沿钢纹跳过，在竿梢一闪。",
+        "HAT_purple-quartz" => "石英从盔顶的裂缝里探出一点亮色。",
+        "CLOTH_purple-quartz" => "把今天采到的晶核装好，背下一座小矿山。",
+        "ROD_purple-quartz" => "矿杖一节错开一节，藏着晶洞深处的光。",
+        "HAT_purple-firefly" => "一盏小灯栖在发间，替夜市留住一点微光。",
+        "CLOTH_purple-firefly" => "带上三足营灯，在岸边摆个小小的夜摊。",
+        "ROD_purple-firefly" => "竿梢弯成勺，像是要舀起水里的星光。",
+        "HAT_purple-aurora" => "针织头套包住脸颊，只留一小片迎风的地方。",
+        "CLOTH_purple-aurora" => "绗缝里蓄着暖意，适合守候漫长的极夜。",
+        "ROD_purple-aurora" => "雪橇刃般的竿梢，划开一抹淡淡的极光。",
+        "HAT_gold-sun" => "小翅膀守着一圈晨光，金色光点时隐时现。",
+        "CLOTH_gold-sun" => "坐进树根围成的年轮里，看金叶慢慢飘落。",
+        "ROD_gold-sun" => "世界树的第一根嫩枝，叶尖还闪着晨光。",
+        "HAT_gold-crane" => "鹤羽从额前舒展，轻轻托起一顶礼冠。",
+        "CLOTH_gold-crane" => "在圆台上坐稳，陪纸鹤一起迎接清晨。",
+        "ROD_gold-crane" => "红顶点在纸羽之间，竿骨折出白鹤的姿态。",
+        "HAT_gold-whale" => "隔着圆圆的水镜，仿佛能看见一群小鱼。",
+        "CLOTH_gold-whale" => "坐进鲸鱼肚子似的浮舱，身边冒出一串气泡。",
+        "ROD_gold-whale" => "竿身弯成鲸肋的弧度，带着深海的蓝。",
+        "HAT_gold-hour" => "把一座小钟塔戴在头顶，齿轮藏在帽檐间。",
+        "CLOTH_gold-hour" => "系好维修束带，收起从钟里漏下的时砂。",
+        "ROD_gold-hour" => "钟表的长臂伸向水面，像要拨回一小格时光。",
+        "HAT_gold-wish" => "柿枝绕成花冠，一只小蝶停在枝头。",
+        "CLOTH_gold-wish" => "圆领节衣绣满熟柿，把丰收的喜气穿在身上。",
+        "ROD_gold-wish" => "挑起一盏熟柿色的走马灯，等天边亮起晚霞。",
+        "HAT_gold-koi" => "鲤旗高高扬起，巡游从头顶开始。",
+        "CLOTH_gold-koi" => "朱红的甲衣借来醒狮的神气，衬着一身喜色。",
+        "ROD_gold-koi" => "把飞鲤挂上长竿，让它迎着潮水游向天空。",
+        _ => "",
+    };
+
+    /// <summary>六位伙伴的名字（Q34 定稿"六位伙伴"）。</summary>
+    public static string RoleName(string roleId) => roleId switch
+    {
+        "F01" => "墨豆",
+        "F02" => "糯耳",
+        "F03" => "圆尾",
+        "F04" => "团爪",
+        "F05" => "栗团",
+        "F06" => "薯伯",
+        _ => "墨豆",
+    };
+
+    /// <summary>六位伙伴的介绍（同上）。</summary>
+    public static string RoleIntro(string roleId) => roleId switch
+    {
+        "F01" => "墨豆总把小翅膀收得整整齐齐，直到浮漂动了。",
+        "F02" => "糯耳垂着一对粉耳朵，最喜欢听水边的风。",
+        "F03" => "圆尾常顺着河岸散步，走累了就找个地方下竿。",
+        "F04" => "团爪喜欢盯着涟漪，偶尔也会盯上自己的倒影。",
+        "F05" => "栗团把蓬松的尾巴拢在身边，一坐就是一下午。",
+        "F06" => "薯伯总能挑到最舒服的位置，慢悠悠地等鱼来。",
+        _ => "",
+    };
+
+    /// <summary>
+    /// B14 以前的 16 件占位外观（WEB_CHAR、WEB_ROD、WEB_GLOVE、WEB_SCENE 和基础件）已清退，只在账本里的旧抽奖回执上还会出现：
+    /// 照旧定稿（03 B0-B1界面文案定稿 §9）的名字显示，不把 ID 露给玩家（B14-93，Q34"历史回执可查"）。
+    /// </summary>
+    public static string LegacySkinName(string skinId) => skinId switch
+    {
+        "BASE_CHAR" or "BASE_GLOVE" or "BASE_SCENE" => "默认",
         "WEB_CHAR_01" => "草帽背带",
         "WEB_CHAR_02" => "黄雨衣",
         "WEB_CHAR_03" => "条纹领巾",
@@ -49,38 +277,34 @@ public static class Texts
         "WEB_SCENE_01" => "暖灯",
         "WEB_SCENE_02" => "细雨",
         "WEB_SCENE_03" => "月光",
-        _ => skinId,
-    };
-
-    public static string SkinDescription(string skinId) => skinId switch
-    {
-        "BASE_CHAR" => "保留伙伴原本的模样，轻轻松松坐在水边。",
-        "BASE_ROD" => "熟悉的鱼竿，搭配基础配色和握柄。",
-        "BASE_GLOVE" => "简洁的基础手套，陪伙伴一起探探水。",
-        "BASE_SCENE" => "保留当前地图原本的光线与装饰。",
-        "WEB_CHAR_01" => "戴上草帽，穿好薄荷色背带裤。",
-        "WEB_CHAR_02" => "柔黄的连帽雨衣，让水边多一点亮色。",
-        "WEB_CHAR_03" => "白蓝条纹上衣，配一条蓝色小领巾。",
-        "WEB_ROD_01" => "薄荷色竿身，搭配奶油色握柄。",
-        "WEB_ROD_02" => "竹节纹样的竿身，缠着一小段红线。",
-        "WEB_ROD_03" => "深蓝竿身点缀金环，竿尖添上一抹亮色。",
-        "WEB_GLOVE_01" => "柔黄的手套，收在奶白色袖口里。",
-        "WEB_GLOVE_02" => "自然绿色的手套，印着几片简洁的叶纹。",
-        "WEB_GLOVE_03" => "深蓝手套配橙色边线，掌面添上防滑纹样。",
-        "WEB_SCENE_01" => "水边亮起几盏小灯，添一点暖光。",
-        "WEB_SCENE_02" => "细细的雨线落下，水面泛起小小涟漪。",
-        "WEB_SCENE_03" => "青色月光和几点微亮装饰，轻轻落在场景里。",
-        _ => "",
+        _ => "外观",
     };
 
     /// <summary>TXT-SKIN-001</summary>
     public static string Category(SkinCategory c) => c switch
     {
-        SkinCategory.Character => "人物",
-        SkinCategory.Rod => "鱼竿",
-        SkinCategory.Glove => "手套",
-        _ => "场景",
+        SkinCategory.Hat => "头饰",
+        SkinCategory.Cloth => "衣服",
+        _ => "鱼竿",
     };
+
+    /// <summary>TXT-SKIN-021</summary>
+    public static string Tier(SkinTier? t) => t switch
+    {
+        SkinTier.White => "白色",
+        SkinTier.Green => "绿色",
+        SkinTier.Blue => "蓝色",
+        SkinTier.Purple => "紫色",
+        SkinTier.Gold => "金色",
+        _ => "",
+    };
+
+    public const string RoleEntry = "选择角色"; // TXT-ROLE-001
+    public const string RoleFirstTime = "选一位伙伴，一起去钓鱼吧。以后可以随时更换。"; // TXT-ROLE-002
+    public const string RoleConfirm = "就选这位"; // TXT-ROLE-003
+    public const string RoleInUse = "使用中"; // TXT-ROLE-004
+    public const string SkinShared = "获得的外观可供六位伙伴使用，头饰、衣服和鱼竿可以自由搭配。"; // TXT-SKIN-023
+    public const string LegacyCleared = "旧版人物外观、鱼竿、手套和场景外观已移除，不补发金币或外观。你的金币余额和捕鱼进度已保留。"; // TXT-SKIN-022
 
     // ---- 模式与窗口（定稿 §2） ----
 
@@ -124,12 +348,12 @@ public static class Texts
     public const string PcInputIntro = "已开启后台输入，将统计游戏界面以外的按键和点击次数。可在设置中随时关闭。"; // TXT-PC-007
     public const string PcInputTurnedOn = "后台输入已开启。"; // TXT-PC-008
     public const string PcInputTurnedOff = "后台输入已关闭。"; // TXT-PC-009
-    public const string PcInputOffNote = "关闭后，路亚和摸鱼不再累计工作输入；已有进度保留。手竿仍按有效时间计时。"; // TXT-PC-010
+    public const string PcInputOffNote = "关闭后，路亚不再累计工作输入，已有进度保留。手竿仍按有效时间计时。"; // TXT-PC-010
     public const string PcInputCollapsedNote = "收起或被其他窗口遮挡时，后台输入仍按开关运行。退出游戏后停止。"; // TXT-PC-011
     public const string PcPoleNote = "手竿在收起或被遮挡时继续累计有效时间，退出停止，不补离线时间。"; // TXT-PC-012
     public const string PcInputStarting = "正在启动后台输入…"; // TXT-PC-013
     public const string PcInputFailed = "后台输入启动失败，当前没有采集工作输入。请重试。"; // TXT-PC-014
-    public const string PcInputUnsupported = "当前环境暂不支持后台输入，路亚和摸鱼暂不累计工作输入。"; // TXT-PC-015
+    public const string PcInputUnsupported = "当前环境暂不支持后台输入，路亚暂不累计工作输入。"; // TXT-PC-015
     public const string PcInputInterrupted = "后台输入已中断，请重试。"; // TXT-PC-016
     public const string PcInputIdle = "尚未采集"; // TXT-PC-017
     public const string PcInputRunning = "正在采集"; // TXT-PC-018
@@ -186,7 +410,8 @@ public static class Texts
 
     public const string SkinLocked = "还没拥有，获得后可以装备。"; // TXT-SKIN-004
     public const string DrawPrice = "每抽100金币，重复返20金币。"; // TXT-SKIN-005
-    public const string DrawOdds = "12款外观各有1/12机会，允许重复。分类页签只筛选浏览，不改变抽取池。"; // TXT-SKIN-006
+    public const string DrawOdds = "共90件外观，白色44%、绿色30%、蓝色20%、紫色5%、金色1%。每个品阶有18件，同品阶内每件机会相同。普通抽取可能重复，切换页签不会改变抽取范围。"; // TXT-SKIN-006（Q34 定稿）
+    public const string DrawRules = "每次获得一件外观。连续4次抽到重复外观后，下一抽必得新款。抽到新款后，连续重复次数清零。"; // TXT-SKIN-020
     public static string Streak(int n) => $"连续重复 {n}/4"; // TXT-SKIN-007
     public const string NextIsNew = "下一抽必出新款。"; // TXT-SKIN-008
     public static string GuaranteedOdds(int unowned) => $"本次只从尚未拥有的外观中等概率抽取，每款机会为1/{unowned}。"; // TXT-SKIN-009
@@ -196,6 +421,14 @@ public static class Texts
     public const string AllOwned = "已拥有全部可抽外观，不再扣除金币。"; // TXT-SKIN-015
     public const string CosmeticOnly = "外观只改变样子，不影响出鱼、售价或鱼缸容量。"; // TXT-SKIN-016
     public const string EquipHelp = "新外观不会自动装备，可以在这里主动更换。"; // TXT-SKIN-017
+    public static string DrawConfirm(long balance) => $"花费100金币抽取一次？当前余额 {balance}。"; // TXT-SKIN-010
+    public const string DrawConfirmNote = "重复返还会在抽取后到账，开始抽取前需有100金币。"; // TXT-SKIN-011
+    public const string AllOwnedTag = "已集齐"; // TXT-SKIN-015
+    public const string ArtNotReady = "外观资源尚未准备好，本次未扣除金币。"; // TXT-SKIN-018
+    /// <summary>TXT-SKIN-002</summary>
+    public const string StateLocked = "未拥有", StateOwned = "已拥有", StateEquipped = "装备中";
+    /// <summary>TXT-SKIN-003</summary>
+    public const string ActPreview = "预览", ActEquip = "装备", ActDraw = "抽取", ActOdds = "查看内容";
 
     // ---- 格式（定稿 §1） ----
 

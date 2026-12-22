@@ -32,7 +32,19 @@ public sealed partial class PetSession
     private const int ChimeMergeMs = 300;
 
     private static readonly FishingMode[] SampleModes = { FishingMode.Lure, FishingMode.Pole }; // Q35 暂停摸鱼：模拟成员只在路亚、手竿里选
-    private static readonly string[] SampleScenes = { "WEB_SCENE_02", "WEB_SCENE_03", "BASE_SCENE" };
+    /// <summary>
+    /// 模拟成员的外观样本（SIM-07、B14-91）：依次是第 1—6 位模拟好友的角色、帽、衣、竿，再往后循环。
+    /// 前四位（五人房里的 4 名模拟成员）角色、装扮各不相同，其中第 1、3 位同是糯耳、装扮不同；有金整套（常驻特效）、紫竿和混搭。
+    /// </summary>
+    private static readonly (string Role, string Hat, string Cloth, string Rod)[] SampleLooks =
+    {
+        ("F02", "HAT_gold-crane", "CLOTH_gold-crane", "ROD_gold-crane"),
+        ("F04", "HAT_purple-ink", "CLOTH_white-knit", "ROD_purple-ink"),
+        ("F02", "HAT_green-frog", "CLOTH_blue-chart", "ROD_white-knit"),
+        ("F06", "BASE_HAT", "CLOTH_purple-moth", "ROD_gold-whale"),
+        ("F03", "HAT_gold-koi", "BASE_CLOTH", "BASE_ROD"),
+        ("F05", "HAT_white-dawn", "CLOTH_gold-sun", "ROD_green-tea"),
+    };
 
     public Room? Room { get; private set; }
     /// <summary>房间页上常驻的一行结果（本人断线、迁移失败、正在重新加入、重新加入失败）；有房间时为 null。</summary>
@@ -70,7 +82,6 @@ public sealed partial class PetSession
     private RoomMember? SharedHost => Room is { Migrating: false, Host: { IsSelf: false } h } ? h : null;
     public bool FollowingHost => SharedHost != null;
 
-    public string ShownSceneSkin => SharedHost?.SceneSkin ?? Play?.EquippedId(SkinCategory.Scene) ?? Skins.BaseOf(SkinCategory.Scene).Id;
     /// <summary>画的是谁的缸："me" 或房主的成员号。</summary>
     public string ShownTankOwner => SharedHost?.Id ?? SelfId;
     public string? ShownTankId => SharedHost is { } h ? h.Tank.TankId : Play?.Profile.BackgroundTankId;
@@ -461,17 +472,18 @@ public sealed partial class PetSession
 
     private RoomMember NewSelf() => new(SelfId, "我", true, false, Pet.State.Mode) { Tank = OwnTank() };
 
-    /// <summary>第 n 位模拟好友的样本：模式、外观组合、场景主题、背景缸三种情况（有 3 条鱼、空缸、未设）轮着来。</summary>
+    /// <summary>第 n 位模拟好友的样本：模式、背景缸三种情况（有 3 条鱼、空缸、未设）轮着来；外观按 SampleLooks。</summary>
     private RoomMember NewFriend()
     {
         int n = ++_simCount;
         int k = (n - 1) % 3;
+        var look = SampleLooks[(n - 1) % SampleLooks.Length];
         var m = new RoomMember($"sim{n}", Texts.SimFriendName(n), false, true, SampleModes[k % SampleModes.Length])
         {
-            Character = $"WEB_CHAR_0{k + 1}",
-            Rod = $"WEB_ROD_0{(k + 1) % 3 + 1}",
-            Glove = $"WEB_GLOVE_0{(k + 2) % 3 + 1}",
-            SceneSkin = SampleScenes[k],
+            Role = look.Role,
+            Hat = look.Hat,
+            Cloth = look.Cloth,
+            Rod = look.Rod,
         };
         m.Tank = k switch
         {

@@ -189,8 +189,12 @@ async function run() {
     check('B0-06 角色身体、底栏接得住指针', solid.bear === 'character' && solid.bottom, solid);
     const top = await ev(`[...document.querySelectorAll('#pet .topbar button')].map(b => { const c = window.__t.center(b); const e = document.elementFromPoint(c.x, c.y); return { title: b.title, self: !!e && e.closest('button') === b }; })`);
     check('B0-31 右上四个按钮各有独立热区：房间、静音、收起、关闭', top.length === 4 && top.every(t => t.self) && top.map(t => t.title).join('|') === '房间|取消静音|收起|关闭', top);
+    // B14 起新档左上角有一条"第一次选角色"的提示条（WE-07、B14-80，带按钮，关掉就没了），它不是标题；
+    // UI-04 说的是"没有标题、九点符号"，所以先把这条提示关掉再量左上角（量之前记下它在不在）
+    const offer = await ev(`!!document.querySelector('#pet [data-note=role-offer]')`);
+    if (offer) await clickAt(await T(`center(document.querySelector('#pet [data-act=role-offer-close]'))`));
     const title = await ev(`(() => { const r = document.querySelector('#pet').getBoundingClientRect(); return document.elementFromPoint(r.x + 20, r.y + 20)?.closest('#pet') ? 'pet' : 'desktop'; })()`);
-    check('B0-31 左上角没有标题或拖动符号（留白透出下层）', title === 'desktop', title);
+    check('B0-31 左上角没有标题或拖动符号（留白透出下层；B14 起先关掉新档的选角色提示条再量）', title === 'desktop', { title, offerClosed: offer });
   }
 
   // B0-08 面板关闭后不留拦截热区

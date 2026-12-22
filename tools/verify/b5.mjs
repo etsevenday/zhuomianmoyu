@@ -97,6 +97,9 @@ async function run() {
   };
   /** 等页面浮出这句提示（提示 3.5 秒后自己消失）。 */
   const sawNotice = (t, ms = 6000) => p.waitFor(`document.querySelector('.notice')?.innerText.trim() === ${JSON.stringify(t)}`, ms);
+  // B5-01 的首次说明：外壳一起来就开始盯。下面起记事本（输入发送器首次要编译）在慢机器上要好几秒，
+  // 等它完了再盯，3.5 秒的提示早就消失了（虚拟机里 introShown 已记成 true、页面却没看到）。
+  const introSeen = sawNotice(TXT['TXT-PC-007']);
   /** 窗口里一点（CSS 像素）在屏幕上的物理坐标。 */
   const phys = async pt => {
     const q = await p.ev(`window.moyuPc.test.screenPoint(${pt.x}, ${pt.y})`);
@@ -152,7 +155,7 @@ async function run() {
 
   // B5-01 全新启动默认开，真跑起来才说
   {
-    const intro = await sawNotice(TXT['TXT-PC-007']);
+    const intro = await introSeen;
     const s = await waitStatus('running');
     const panels = await p.T('panels()');
     npPoint = await placeNotepad();

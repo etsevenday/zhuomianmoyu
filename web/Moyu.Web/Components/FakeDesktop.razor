@@ -151,6 +151,7 @@
         _ref = DotNetObjectReference.Create(this);
         await JS.InvokeVoidAsync("moyuPet.init", _ref, _desktop);
         await JS.InvokeVoidAsync("moyuPlay.init", _ref);
+        await JS.InvokeVoidAsync("moyuRig.init", _ref);
         await Session.NetInitAsync(_ref);
         _dev = await JS.InvokeAsync<bool>("moyuPet.isDev");
         if (!_dev) return;
@@ -194,8 +195,13 @@
 
     // ---- 工作输入与写权（js/play.js） ----
 
+    /// <summary>返回角色播什么动作（"lift" / "miss"），没接受是空串。</summary>
     [JSInvokable]
-    public bool OnWorkInput() => Session.OnWorkInput();
+    public string OnWorkInput() => Session.OnWorkInput();
+
+    /// <summary>角色清单读到了（js/rig.js）：可以抽奖了（TXT-SKIN-018）。</summary>
+    [JSInvokable]
+    public void OnRigReady(bool ready) => Session.OnRigReady(ready);
 
     /// <summary>PC 后台输入的真实开关和状态（外壳推来）。</summary>
     [JSInvokable]
@@ -271,6 +277,20 @@
         await Commit();
         return r;
     }
+
+    // ---- B14 角色与外观的开发入口（js/play.js 的 moyuDev） ----
+
+    /// <summary>直接造外观相关的档：{ own: [...] | "all" | "none", role, roleChosen, hat, cloth, rod, streak, coins }，返回存成功没有。</summary>
+    [JSInvokable]
+    public Task<bool> DevWardrobe(string json) => Session.DevWardrobeAsync(json);
+
+    /// <summary>试穿任意一身（不要求拥有、不存档）；四个都空就取消。返回本人现在显示的"角色 帽 衣 竿"。</summary>
+    [JSInvokable]
+    public string DevTryOn(string? role, string? hat, string? cloth, string? rod) => Session.DevTryOn(role, hat, cloth, rod);
+
+    /// <summary>给模拟成员换一身，返回"角色 帽 衣 竿"；没有这个模拟成员返回空串。</summary>
+    [JSInvokable]
+    public string DevRoomLook(string id, string? role, string? hat, string? cloth, string? rod) => Session.DevRoomLook(id, role, hat, cloth, rod);
 
     private async Task ToggleSaveFailure() => await JS.InvokeAsync<object>("moyuDev.failSaves", !_failSaves);
 

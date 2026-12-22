@@ -2,31 +2,32 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using Moyu.Core.Play;
 using Moyu.Core.Scene;
 
 namespace Moyu.Core.Rooms
 {
     /// <summary>
-    /// 每位成员自己写的展示资料（房间服务的"成员数据"，每人只能写自己的）：名字、进房时的模式、外观、场景主题、背景缸（Q20、Q21）。
-    /// 不带金币、鱼篓、输入记录。
+    /// 每位成员自己写的展示资料（房间服务的"成员数据"，每人只能写自己的）：名字、进房时的模式、角色、帽、衣、竿、背景缸
+    /// （01 §4.5、SIM-07、Q21）。不带金币、鱼篓、输入记录；手套和场景主题从 B14 起不再同步（Q34 清退）。
     /// </summary>
     public sealed class MemberProfile
     {
         public string Name { get; set; } = "";
         public FishingMode Mode { get; set; }
-        public string Character { get; set; } = "BASE_CHAR";
+        public string Role { get; set; } = SkinCatalog.DefaultRole;
+        public string Hat { get; set; } = "BASE_HAT";
+        public string Cloth { get; set; } = "BASE_CLOTH";
         public string Rod { get; set; } = "BASE_ROD";
-        public string Glove { get; set; } = "BASE_GLOVE";
-        public string SceneSkin { get; set; } = "BASE_SCENE";
         public TankSnapshot Tank { get; set; } = TankSnapshot.NotSet;
 
         public void ApplyTo(RoomMember m)
         {
             m.Name = Name;
-            m.Character = Character;
+            m.Role = Role;
+            m.Hat = Hat;
+            m.Cloth = Cloth;
             m.Rod = Rod;
-            m.Glove = Glove;
-            m.SceneSkin = SceneSkin;
             m.Tank = Tank;
         }
     }
@@ -59,6 +60,7 @@ namespace Moyu.Core.Rooms
             Text = text;
         }
 
+        // Stryker disable once String : 只供调试输出（测试失败时打印），不属于任何规则
         public override string ToString() => $"{Op} {Key} {Text}";
 
         // Stryker disable once String : 离开只看 Op，Key 和 Text 用不上
@@ -106,6 +108,7 @@ namespace Moyu.Core.Rooms
         public string SpeciesId { get; set; } = "";
         public int LengthMm { get; set; }
 
+        // Stryker disable once String : 只供调试输出（测试失败时打印），不属于任何规则
         public override string ToString() => $"{Kind} {MemberId} {Name}";
     }
 
@@ -442,7 +445,7 @@ namespace Moyu.Core.Rooms
             if (Room?.Find(SelfId) != null) Out.Add(new LinkCommand(LinkOp.Broadcast, "", "T"));
         }
 
-        /// <summary>本人的资料变了（换装、换主题、背景缸进出鱼）：重写成员数据。</summary>
+        /// <summary>本人的资料变了（换角色、换帽衣竿、背景缸进出鱼）：重写成员数据。</summary>
         public void UpdateProfile(MemberProfile profile)
         {
             _self = profile;
@@ -606,10 +609,10 @@ namespace Moyu.Core.Rooms
         // Stryker disable once String : 广播的 Key 用不上
         private void Broadcast(string text) => Out.Add(new LinkCommand(LinkOp.Broadcast, "", text));
 
+        /// <summary>房主发快照。调用处都已核过有房间（B14 变异测试发现原来的"没房间就不发"走不到，删了）。</summary>
         private void Publish()
         {
-            if (Room == null) return;
-            Out.Add(new LinkCommand(LinkOp.SetLobbyData, "room", RoomWire.Snapshot(Room.Snapshot(), ++_rev)));
+            Out.Add(new LinkCommand(LinkOp.SetLobbyData, "room", RoomWire.Snapshot(Room!.Snapshot(), ++_rev)));
             Note(LinkNoteKind.Changed);
         }
 
@@ -665,15 +668,21 @@ namespace Moyu.Core.Rooms
             return (new RoomSnapshot(epoch.Value, host == "" ? null : host, Unesc(f[4]), members), rev.Value);
         }
 
+        /// <summary>
+        /// 资料：P2|名字|模式|角色|帽|衣|竿|背景缸|容量|鱼。P2 从 B14 起（角色和帽衣竿）；B3—B13 的 P1（人物、竿、手套、场景）整条不认。
+        /// </summary>
         public static string Profile(MemberProfile p) =>
-            string.Join("|", "P1", Esc(p.Name), p.Mode.ToString(), Esc(p.Character), Esc(p.Rod), Esc(p.Glove), Esc(p.SceneSkin), Esc(p.Tank.TankId ?? ""),
+            string.Join("|", "P2", Esc(p.Name), p.Mode.ToString(), Esc(p.Role), Esc(p.Hat), Esc(p.Cloth), Esc(p.Rod), Esc(p.Tank.TankId ?? ""),
                 p.Tank.Capacity.ToString(CultureInfo.InvariantCulture),
                 string.Join(",", p.Tank.Fish.Select(x => Esc(x.SpeciesId) + ":" + x.LengthMm.ToString(CultureInfo.InvariantCulture))));
 
+        /// <summary>
+        /// 读资料。格式不对的整条不认；角色、帽、衣、竿里没见过的 ID（或部位不对）不算错，那一项按 F01 / 基础件显示（B14-78）。
+        /// </summary>
         public static MemberProfile? ParseProfile(string text)
         {
             var f = text.Split('|');
-            if (f.Length != 10 || f[0] != "P1") return null;
+            if (f.Length != 10 || f[0] != "P2") return null;
             var mode = Mode(f[2]);
             int? cap = Int(f[8]);
             if (mode == null || cap == null) return null;
@@ -686,14 +695,15 @@ namespace Moyu.Core.Rooms
                 fish.Add((Unesc(x[0]), mm.Value));
             }
             var tank = Unesc(f[7]);
+            var skins = SkinCatalog.CreateWardrobe();
             return new MemberProfile
             {
                 Name = Unesc(f[1]),
                 Mode = mode.Value,
-                Character = Unesc(f[3]),
-                Rod = Unesc(f[4]),
-                Glove = Unesc(f[5]),
-                SceneSkin = Unesc(f[6]),
+                Role = SkinCatalog.RoleOrDefault(Unesc(f[3])),
+                Hat = skins.OrBase(SkinCategory.Hat, Unesc(f[4])),
+                Cloth = skins.OrBase(SkinCategory.Cloth, Unesc(f[5])),
+                Rod = skins.OrBase(SkinCategory.Rod, Unesc(f[6])),
                 Tank = tank == "" ? TankSnapshot.NotSet : new TankSnapshot(tank, fish, cap.Value),
             };
         }

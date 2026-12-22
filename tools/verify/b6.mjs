@@ -72,7 +72,8 @@ async function run() {
     zip = path.join(PC, 'dist', ZIP_NAME);
   }
   const size = fs.statSync(zip).size;
-  check('B6-05 包不超过 200 MB', size <= 200 * 1048576, `${(size / 1048576).toFixed(1)} MB`);
+  // B14 起正式包全带六角色 5,766 张帽衣状态图（约 170 MB），门槛从 200 MB 改成 400 MB（B14 用例表"开发方先定的做法"·包体，方案 1）
+  check('B6-05 包不超过 400 MB', size <= 400 * 1048576, `${(size / 1048576).toFixed(1)} MB`);
 
   // ── B6-01 包的结构 ──
   const x = path.join(tmp, 'x');

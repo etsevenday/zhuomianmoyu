@@ -7,7 +7,7 @@ namespace Moyu.Web.Services;
 
 /// <summary>场景里的一个角色（本人或房间成员），按这一帧画出来的样子。</summary>
 public sealed record SceneActor(string Id, bool IsSelf, bool IsHost, string Name, int JoinOrder, FishingMode Mode, ScenePoint Spot,
-    string Character, string Rod, string Glove);
+    string Role, string Hat, string Cloth, string Rod);
 
 /// <summary>
 /// 这一帧场景画什么：哪张图（和它的命中区域是同一个版本）、谁站在哪。
@@ -70,16 +70,27 @@ public sealed partial class PetSession
         var list = new List<SceneActor>();
         if (Room is { } room)
             list.AddRange(room.Members.Where(m => !m.IsSelf && m.Spot.HasValue).Select(m =>
-                new SceneActor(m.Id, false, m.Id == room.HostId, m.Name, m.JoinOrder, m.Mode, m.Spot!.Value, m.Character, m.Rod, m.Glove)));
+                new SceneActor(m.Id, false, m.Id == room.HostId, m.Name, m.JoinOrder, m.Mode, m.Spot!.Value, m.Role, m.Hat, m.Cloth, m.Rod)));
         if (Pet.State.Spot is { } spot) list.Add(SelfActor(spot));
         return list;
     }
 
     private SceneActor SelfActor(ScenePoint spot) => new(SelfId, true, Room != null && IsHost, SelfMember?.Name ?? "我",
-        SelfMember?.JoinOrder ?? 0, Pet.State.Mode, spot,
-        Equipped(SkinCategory.Character), Equipped(SkinCategory.Rod), Equipped(SkinCategory.Glove));
+        SelfMember?.JoinOrder ?? 0, Pet.State.Mode, spot, ShownRole, Shown(SkinCategory.Hat), Shown(SkinCategory.Cloth), Shown(SkinCategory.Rod));
 
-    private string Equipped(SkinCategory c) => Play?.EquippedId(c) ?? Skins.BaseOf(c).Id;
+    /// <summary>本人现在装着的（存档里的）。</summary>
+    public string Equipped(SkinCategory c) => Play?.EquippedId(c) ?? Skins.BaseOf(c).Id;
+
+    /// <summary>场景里本人显示的角色：开发入口"试穿"时是试穿的，否则是存档里的。</summary>
+    public string ShownRole => DevTryOnLook?.Role ?? Play?.Role ?? SkinCatalog.DefaultRole;
+
+    /// <summary>场景里本人显示的装备：开发入口"试穿"时是试穿的（不要求拥有、不存档），否则是存档里装着的。</summary>
+    public string Shown(SkinCategory c) => DevTryOnLook is { } t ? c switch
+    {
+        SkinCategory.Hat => t.Hat,
+        SkinCategory.Cloth => t.Cloth,
+        _ => t.Rod,
+    } : Equipped(c);
 
     private void ShowMap(string mapId)
     {
@@ -176,6 +187,8 @@ public sealed partial class PetSession
     {
         var show = new HookShow(species, Now, ++_hookSeq);
         _hooks[ownerId] = show;
+        // 角色播一次"钓中"（role-rig.js catch，1540 毫秒）：线头留在落漂点，鱼挂在那里
+        _ = PlayClipAsync(ownerId, "catch");
         _ = Later(CardMs, CancellationToken.None, () =>
         {
             if (_hooks.TryGetValue(ownerId, out var cur) && cur == show) _hooks.Remove(ownerId);

@@ -33,6 +33,7 @@ namespace Moyu.Core.Rooms
         public string? Text { get; set; }
         public IReadOnlyList<FriendEntry>? Friends { get; set; }
 
+        // Stryker disable once String : 只供调试输出（测试失败时打印），不属于任何规则
         public override string ToString() => $"{Type} {Lobby}{Id}{Owner}{Reason} {Text}";
     }
 

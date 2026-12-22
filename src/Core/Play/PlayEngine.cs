@@ -83,7 +83,10 @@ namespace Moyu.Core.Play
             Skins = skins;
         }
 
-        /// <summary>新档（WA-01）：金币 0、空鱼篓、1 个 20 条的免费鱼缸、四类默认外观已装备。</summary>
+        /// <summary>
+        /// 新档（WA-01、B14-71）：金币 0、空鱼篓、1 个 20 条的免费鱼缸；抽奖池持有 0 件，穿基础帽、衣、竿；
+        /// 角色 F01、还没选过（首次提供选择）。
+        /// </summary>
         public static Profile NewProfile(string profileId, ulong seed, SkinCatalog skins)
         {
             var p = new Profile
@@ -94,12 +97,16 @@ namespace Moyu.Core.Play
                 Seed = seed,
             };
             p.Tanks.Add(new Tank { Id = FirstTankId, Capacity = FirstTankCapacity });
-            foreach (var b in skins.Bases)
-            {
-                p.OwnedSkins.Add(b.Id);
-                p.Equipped[b.Category.ToString()] = b.Id;
-            }
+            WearBases(p, skins);
             return p;
+        }
+
+        /// <summary>新档：三个部位都是基础件、角色 F01 且算没选过（旧档迁移由 Upgrade 的 Repair 得到同样结果）。</summary>
+        private static void WearBases(Profile p, SkinCatalog skins)
+        {
+            p.Equipped = skins.Bases.ToDictionary(b => b.Category.ToString(), b => b.Id);
+            p.Role = SkinCatalog.DefaultRole;
+            p.RoleChosen = false;
         }
 
         public static string ModeKey(FishingMode mode) => mode.ToString().ToLowerInvariant();
@@ -327,18 +334,46 @@ namespace Moyu.Core.Play
             return new TradeResult { Status = TradeStatus.Ok, Receipt = receipt };
         }
 
+        // ---- 角色 ----
+
+        /// <summary>当前角色；档里的不认识时按 F01（读档时 Upgrade 已经修过，这里只是兜底）。</summary>
+        public string Role => SkinCatalog.RoleOrDefault(Profile.Role);
+
+        /// <summary>选角色（WE-07）：六只都免费；不认识的 ID 不换、返回 false。选过就不再算"还没选过"。装备和持有不动。</summary>
+        public bool SelectRole(string roleId)
+        {
+            if (!SkinCatalog.IsRole(roleId)) return false;
+            Profile.Role = roleId;
+            Profile.RoleChosen = true;
+            return true;
+        }
+
         // ---- 外观 ----
 
-        public bool Owns(string skinId) => Profile.OwnedSkins.Contains(skinId);
-        public bool AllOwned => Skins.Pool.All(s => Owns(s.Id));
-        /// <summary>下一抽是不是连续重复后的必新抽。</summary>
+        /// <summary>能不能穿：基础三件总能穿；池里的要抽到过；不认识的不能。</summary>
+        public bool Owns(string skinId)
+        {
+            var s = Skins.Find(skinId);
+            return s != null && (s.IsBase || Profile.OwnedSkins.Contains(s.Id));
+        }
+
+        /// <summary>池里还没有的，按池子顺序：必新抽就从这里等概率取。</summary>
+        public IReadOnlyList<SkinDef> Unowned => Skins.Pool.Where(s => !Owns(s.Id)).ToList();
+        public bool AllOwned => Unowned.Count == 0;
+        /// <summary>下一抽是不是连续重复后的必新抽（计数到 4，WE-08）。</summary>
         public bool NextDrawGuaranteed => Profile.DuplicateStreak >= SkinCatalog.StreakForGuarantee;
 
+        /// <summary>抽一次，随机数由档案种子和第几抽决定（同一抽重试、刷新都是同一个结果）。</summary>
+        public TradeResult Draw(string opId, long nowMs) =>
+            Draw(opId, nowMs, n => Dice.Below(Profile.Seed, $"draw|{Profile.DrawSeq}", n));
+
         /// <summary>
-        /// 抽一次（04 §3）：要有 100 币；普通抽在 12 款里等概率抽，抽到已有的返 20 币、连续重复 +1；
-        /// 连续重复已到 4 次时这一抽只从未拥有里等概率抽。扣币、返还或解锁、计数、回执在同一笔里。不自动装备。
+        /// 抽一次（Q34、WE-06、WE-08）：要有 100 币、还有没拥有的；roll(n) 给一个 [0, n) 的整数。
+        /// 普通抽 n = 1800，按每件的整数权重落点，包含已拥有的；抽到已有的返 20 币、连续重复 +1；
+        /// 连续重复已到 4 次时这一抽 n = 未拥有件数，从未拥有里等概率取，不看品阶。抽到新的计数清零、不返币。
+        /// 扣币、返还或解锁、计数、回执在同一笔里；同一操作号只做一次。不自动装备。
         /// </summary>
-        public TradeResult Draw(string opId, long nowMs)
+        public TradeResult Draw(string opId, long nowMs, Func<int, int> roll)
         {
             var done = Profile.Ledger.FirstOrDefault(e => e.OpId == opId);
             if (done != null) return new TradeResult { Status = TradeStatus.AlreadyDone, Receipt = done };
@@ -346,10 +381,14 @@ namespace Moyu.Core.Play
             if (Profile.Coins < SkinCatalog.DrawCost) return new TradeResult { Status = TradeStatus.NotEnoughCoins };
 
             Profile.DrawSeq++;
-            var key = $"draw|{Profile.DrawSeq}";
             bool guaranteed = NextDrawGuaranteed;
-            var candidates = guaranteed ? Skins.Pool.Where(s => !Owns(s.Id)).ToList() : Skins.Pool.ToList();
-            var skin = candidates[Dice.Below(Profile.Seed, key, candidates.Count)];
+            SkinDef skin;
+            if (guaranteed)
+            {
+                var left = Unowned;
+                skin = left[roll(left.Count)];
+            }
+            else skin = Skins.PickOrdinary(roll(Skins.TotalWeight));
             bool duplicate = Owns(skin.Id);
             int delta = -SkinCatalog.DrawCost;
             if (duplicate)
@@ -370,12 +409,19 @@ namespace Moyu.Core.Play
             return new TradeResult { Status = TradeStatus.Ok, Receipt = receipt };
         }
 
-        /// <summary>装备一件已拥有的外观；未拥有或不认识的不换，原装备不变（WE-07）。</summary>
+        /// <summary>装备一件能穿的物品到它自己的部位；未拥有或不认识的不换，原装备不变（WE-07）。换回基础件也走这里。</summary>
         public bool Equip(string skinId)
         {
             var skin = Skins.Find(skinId);
-            if (skin == null || !Owns(skinId)) return false;
-            Profile.Equipped[skin.Category.ToString()] = skin.Id;
+            return skin != null && Equip(skin.Category, skinId);
+        }
+
+        /// <summary>装备到指定部位：部位不对（帽子装到衣服位置）、未拥有、不认识都不换（WE-07）。只动这一个部位。</summary>
+        public bool Equip(SkinCategory slot, string skinId)
+        {
+            var skin = Skins.Find(skinId);
+            if (skin == null || skin.Category != slot || !Owns(skinId)) return false;
+            Profile.Equipped[slot.ToString()] = skin.Id;
             return true;
         }
 
@@ -407,14 +453,52 @@ namespace Moyu.Core.Play
         // ---- 读档检查 ----
 
         /// <summary>
-        /// 旧版档案升到当前版本，读档检查之前做（08 §4）。B1 的档（版本 1）没有手竿时间和新鱼表：
-        /// 手竿各图从 0 毫秒算、新鱼表空（旧鱼不补标新），其余资产原样。别的版本不动，交给 Validate 拒绝。
+        /// 旧版档案升到当前版本、修好外观数据，读档检查之前做（08 §4）。逐级升：
+        /// 版本 1（B1）没有手竿时间和新鱼表：手竿各图从 0 毫秒算、新鱼表空（旧鱼不补标新），其余资产原样。
+        /// 版本 2（B2—B13）升 3 时清退旧外观（WE-09）：旧的 16 件、手套、场景外观的持有和装备全部去掉，不补偿、不映射；
+        /// 新池持有 0 件、穿基础三件、角色 F01 且算没选过；金币、账本（含旧抽奖回执）、鱼获、收藏、各玩法进度、
+        /// 连续重复计数和抽奖序号原样。版本号升到 3 就是迁移过的标记，再读不再清。
+        /// 当前版本的档再修一遍外观（B14-72）。不认识的版本不动，交给 Validate 拒绝。
         /// </summary>
-        public static void Upgrade(Profile? p)
+        public static void Upgrade(Profile? p, SkinCatalog skins)
         {
-            if (p == null || p.Schema != 1) return;
-            p.Schema = Profile.CurrentSchema;
-            p.RulesVersion = CaptureRules.RulesVersion;
+            if (p == null) return;
+            if (p.Schema == 1)
+            {
+                p.Schema = 2;
+                p.RulesVersion = CaptureRules.RulesVersion;
+            }
+            if (p.Schema == 2)
+            {
+                // 持有清空以后，紧接着的 Repair 把三个部位都换成基础件、去掉旧的四类键；
+                // 版本 2 的档没有角色字段，读进来就是默认的 F01、没选过（变异测试证实这里再显式换一遍是多余的）
+                p.OwnedSkins = new List<string>();
+                p.Schema = 3;
+            }
+            if (p.Schema == Profile.CurrentSchema) Repair(p, skins);
+        }
+
+        /// <summary>
+        /// 外观数据坏了逐项回落，不拒绝整份档（B14-72）：持有里不认识的、基础件、重复的去掉；
+        /// 某个部位装着不认识的、部位不对的、没拥有的，这个部位回到基础件；不再有的部位（旧的手套、场景）去掉；
+        /// 角色不认识回到 F01、算没选过（再给一次选择）。别的项不动。缺字段的不修，交给 Validate 拒绝。
+        /// </summary>
+        private static void Repair(Profile p, SkinCatalog skins)
+        {
+            if (p.OwnedSkins == null || p.Equipped == null) return;
+            p.OwnedSkins = p.OwnedSkins.Where(id => skins.Find(id)?.IsBase == false).Distinct().ToList();
+            var equipped = new Dictionary<string, string>();
+            foreach (var b in skins.Bases)
+            {
+                var slot = b.Category.ToString();
+                p.Equipped.TryGetValue(slot, out var id);
+                var s = skins.Find(id);
+                equipped[slot] = s != null && s.Category == b.Category && (s.IsBase || p.OwnedSkins.Contains(s.Id)) ? s.Id : b.Id;
+            }
+            p.Equipped = equipped;
+            if (SkinCatalog.IsRole(p.Role)) return;
+            p.Role = SkinCatalog.DefaultRole;
+            p.RoleChosen = false;
         }
 
         /// <summary>
@@ -436,7 +520,7 @@ namespace Moyu.Core.Play
                 if (f == null || s == null || !s.IsValidLength(f.LengthMm)) return "鱼的数据无效";
                 if (f.Place == FishPlace.Tank && p.Tanks.All(t => t.Id != f.TankId)) return "鱼在不存在的鱼缸里";
             }
-            if (p.OwnedSkins.Any(id => skins.Find(id) == null)) return "外观不认识";
+            // 外观不认识不再拒绝整份档：Upgrade 已经逐项回落（B14-72）
             return null;
         }
     }

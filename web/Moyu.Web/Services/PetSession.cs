@@ -57,7 +57,7 @@ public sealed partial class PetSession
         new(new DesktopLayout(), MapCatalog.Create());
 
     public FishCatalog FishCatalog { get; } = FishCatalog.CreateTemporary();
-    public SkinCatalog Skins { get; } = SkinCatalog.CreateFirstBatch();
+    public SkinCatalog Skins { get; } = SkinCatalog.CreateWardrobe();
 
     /// <summary>玩法引擎；读档失败、或只读页还没有档时为 null。</summary>
     public PlayEngine? Play { get; private set; }
@@ -151,7 +151,7 @@ public sealed partial class PetSession
     public HashSet<string> Checked { get; } = new();
     public Quote? PendingSale { get; private set; }
     public string? TankFishId { get; set; }
-    public SkinCategory SkinTab { get; set; } = SkinCategory.Rod;
+    public SkinCategory SkinTab { get; set; } = SkinCategory.Hat;
     public string? SkinSelected { get; set; }
     public LedgerEntry? LastDraw { get; private set; }
 
@@ -205,6 +205,12 @@ public sealed partial class PetSession
             case LoadStatus.Ok:
                 Play = new PlayEngine(r.Profile!, FishCatalog, Skins);
                 State = Writer ? SaveState.Saved : SaveState.ReadOnly;
+                if (r.Migrated && Writer)
+                {
+                    // 旧档刚升级（B14 清退旧外观，WE-09）：马上存进去；存成功了才提示一次 TXT-SKIN-022，存不进下次读档会再迁一次、再提示
+                    _dirty = true;
+                    if (await SaveNowAsync()) LegacyNotice = true;
+                }
                 break;
             case LoadStatus.None when Writer:
                 var seed = ulong.Parse(await _js.InvokeAsync<string>("moyuPlay.newSeed"));
@@ -293,21 +299,25 @@ public sealed partial class PetSession
     /// 一次页面工作输入（js/play.js 已排除游戏界面）。关闭小窗时不收；收起照收（05 §1）。
     /// 返回是否接受，接受了网页就播一个短动作。
     /// </summary>
-    public bool OnWorkInput()
+    /// <summary>
+    /// 返回角色这次播什么动作：没接受是空串；接受了是 "lift"（提竿），到随机节点判了没出鱼是 "miss"（落空，B14-15）。
+    /// 出鱼的"钓中"等鱼存进去才播（ShowHook）。事务中排队的输入先按提竿播。
+    /// </summary>
+    public string OnWorkInput()
     {
-        if (!CanPlay || Pet.State.Closed) return false;
+        if (!CanPlay || Pet.State.Closed) return "";
         var item = (Pet.State.Mode, Pet.State.MapId, Now);
         if (_inTransaction)
         {
             _queued.Add(item);
-            return true;
+            return "lift";
         }
-        Apply(item);
+        var r = Apply(item);
         NetAct();
-        return true;
+        return r.Rolled && r.Catch == null ? "miss" : "lift";
     }
 
-    private void Apply((FishingMode Mode, string Map, long At) item)
+    private InputResult Apply((FishingMode Mode, string Map, long At) item)
     {
         var r = Play!.Input(item.Mode, item.Map, item.At);
         _dirty = true;
@@ -322,6 +332,7 @@ public sealed partial class PetSession
             ScheduleSave(SaveDebounceMs);
         }
         Notify();
+        return r;
     }
 
     // ---- 保存 ----
@@ -576,24 +587,45 @@ public sealed partial class PetSession
 
     // ---- 抽取与装备 ----
 
+    /// <summary>
+    /// 抽一次（Q34）：整笔在档案副本上做、存成功才算（扣币、发放、计数、回执一起，B14-89、B14-100）；外观资源（角色清单）没就绪不抽（TXT-SKIN-018）。
+    /// 成功后打开结果页（B14-86）：动画可跳过，跳过只是不看动画，这一抽早已存好；装不装由玩家在结果页选，抽到不自动装备。
+    /// </summary>
     public async Task DrawAsync()
     {
-        if (!CanPlay) return;
-        _drawOp ??= Guid.NewGuid().ToString("N");
-        var op = _drawOp;
-        var (r, saved) = await TransactAsync(e => e.Draw(op, Now), r => r.Status == TradeStatus.Ok);
-        if (r.Status == TradeStatus.Ok && saved)
+        if (!CanPlay || Drawing) return;
+        if (!RigReady)
         {
-            _drawOp = null;
-            LastDraw = r.Receipt;
-            SkinSelected = r.Receipt!.SkinId;
-            SkinTab = Skins.Find(SkinSelected)!.Category;
+            Say(Texts.ArtNotReady, true);
+            return;
         }
-        else if (r.Status == TradeStatus.Ok) Say(Texts.SaveFailed, true);
-        else
+        Drawing = true;
+        Notify();
+        try
         {
-            _drawOp = null;
-            if (r.Status == TradeStatus.NotEnoughCoins) Say(Texts.NotEnough(SkinCatalog.DrawCost - Play!.Profile.Coins), true);
+            _drawOp ??= Guid.NewGuid().ToString("N");
+            var op = _drawOp;
+            var (r, saved) = await TransactAsync(e => e.Draw(op, Now), r => r.Status == TradeStatus.Ok);
+            if (r.Status == TradeStatus.Ok && saved)
+            {
+                _drawOp = null;
+                LastDraw = r.Receipt;
+                DrawResult = new DrawShow(r.Receipt!, ++_drawShowSeq);
+                SkinSelected = r.Receipt!.SkinId;
+                SkinTab = Skins.Find(SkinSelected)!.Category;
+            }
+            else if (r.Status == TradeStatus.Ok) Say(Texts.SaveFailed, true); // 保留同一个操作号，重试只会发一次
+            else
+            {
+                _drawOp = null;
+                if (r.Status == TradeStatus.NotEnoughCoins) Say(Texts.NotEnough(SkinCatalog.DrawCost - Play!.Profile.Coins), true);
+                else if (r.Status == TradeStatus.AllOwned) Say(Texts.AllOwned);
+            }
+        }
+        finally
+        {
+            Drawing = false;
+            Notify();
         }
     }
 

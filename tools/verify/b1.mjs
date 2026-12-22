@@ -36,12 +36,18 @@ function hash(seed, key) {
   return h ^ (h >> 31n);
 }
 const below = (seed, key, n) => Math.floor(Number(hash(seed, key) >> 11n) / 2 ** 53 * n);
-const POOL = ['CHAR', 'ROD', 'GLOVE', 'SCENE'].flatMap(c => [1, 2, 3].map(i => `WEB_${c}_0${i}`));
-const BASES = ['BASE_CHAR', 'BASE_ROD', 'BASE_GLOVE', 'BASE_SCENE'];
-/** 下一抽会抽到什么（PlayEngine.Draw）。 */
+// B14 起按 Q34：抽奖池是帽、衣、竿三类 90 件，普通抽按品阶权重（参数 JSON 顺序累加，PlayEngine.Draw / SkinCatalog.PickOrdinary），连续重复 4 次后从未拥有里等概率
+const PARAMS = JSON.parse(fs.readFileSync(path.join(REPO, 'doc/策划案/网页核心循环 v0.1/assets/网页核心循环参数 v0.1.json'), 'utf8'));
+const POOL = PARAMS.skins.unlockables.map(u => ({ id: u.id, w: u.ordinary_weight }));
+const POOL_IDS = POOL.map(s => s.id);
+const BASE_LOOK = { Hat: 'BASE_HAT', Cloth: 'BASE_CLOTH', Rod: 'BASE_ROD' };
+/** 下一抽会抽到什么（PlayEngine.Draw）。owned 只含抽奖池里的件。 */
 function nextDraw(seed, drawSeq, owned, streak) {
-  const cands = streak >= 4 ? POOL.filter(s => !owned.includes(s)) : POOL;
-  return cands[below(seed, `draw|${drawSeq + 1}`, cands.length)];
+  const key = `draw|${drawSeq + 1}`;
+  if (streak >= 4) { const left = POOL_IDS.filter(s => !owned.includes(s)); return left[below(seed, key, left.length)]; }
+  let r = below(seed, key, POOL.reduce((a, s) => a + s.w, 0));
+  for (const s of POOL) { if (r < s.w) return s.id; r -= s.w; }
+  return null;
 }
 const cm = mm => `${Math.floor(mm / 10)}.${mm % 10} cm`;
 /** 改某组本轮次数，保留周期号（周期号是捕获事件键的一部分，倒回去会让新鱼和旧鱼撞同一个事件）。 */
@@ -179,11 +185,12 @@ await runBatch({
     {
       const p = await P(), b = await T('bear()'), scene = await ev(`document.querySelector('svg.scene').dataset.scene`);
       const fresh = p.Revision === 1 && p.Tanks.length === 1 && p.Tanks[0].Id === 'tank1' && p.Tanks[0].Capacity === 20 && p.Fish.length === 0 && p.Coins === 0
-        && Object.keys(p.Records).length === 0 && p.Ledger.length === 0 && BASES.every(s => Object.values(p.Equipped).includes(s)) && b.skins === 'BASE_CHAR BASE_ROD BASE_GLOVE' && scene === 'BASE_SCENE';
+        && Object.keys(p.Records).length === 0 && p.Ledger.length === 0 && p.Role === 'F01' && JSON.stringify(p.Equipped) === JSON.stringify(BASE_LOOK) && p.OwnedSkins.length === 0
+        && b.skins === 'F01 BASE_HAT BASE_CLOTH BASE_ROD' && scene === undefined;
       await load();
       const p2 = await P();
-      check('B1-21 新档：1 个鱼缸容量 20、空；金币 0；鱼篓和记录空；四类装备默认；刷新后不多发', fresh && p2.Revision === 1 && p2.Fish.length === 0 && p2.Coins === 0,
-        { rev: [p.Revision, p2.Revision], tanks: p.Tanks, coins: p.Coins, equipped: p.Equipped, skins: b.skins, scene });
+      check('B1-21 新档：1 个鱼缸容量 20、空；金币 0；鱼篓和记录空；角色 F01、帽衣竿三件都是默认、没有抽到的外观（B14 按 Q34 改，原"四类装备默认"）；刷新后不多发', fresh && p2.Revision === 1 && p2.Fish.length === 0 && p2.Coins === 0,
+        { rev: [p.Revision, p2.Revision], tanks: p.Tanks, coins: p.Coins, role: p.Role, equipped: p.Equipped, owned: p.OwnedSkins, skins: b.skins, scene });
       await openPanel('鱼篓');
       const cells = await ev(`document.querySelectorAll('.basket .fish-cell').length`), empty = await ev(`!!document.querySelector('.basket .empty')`);
       await closePanels();
@@ -681,128 +688,158 @@ await runBatch({
       await closePanels();
     }
 
-    // ───── 皮肤：B1-40 / B1-42 / B1-44 / B1-43 / B1-45 / B1-47 / B1-53 ─────
+    // ───── 皮肤：B1-40 / B1-42 / B1-44 / B1-43 / B1-53 / B1-47 / B1-45 ─────
+    // B14 起按 Q34 改：抽奖池是帽、衣、竿三类 90 件（品阶加权，连续重复 4 次后从未拥有里等概率），没有手套、场景；
+    // 点抽取先出结果页（揭晓可跳过，扣币和发放在揭晓前就存好了），在结果页上选"装备"或"关闭"；装备在左侧预览下面的 .item-row .equip。
     {
-      const drawBtn = () => ev(`(() => { const b = document.querySelector('.draw-btn'); return b && { text: b.innerText.trim(), disabled: b.disabled }; })()`);
-      const lastDraw = () => ev(`(() => { const d = document.querySelector('.last-draw'); return d && { skin: d.dataset.skin, dup: d.dataset.duplicate === 'true' }; })()`);
+      const drawBtn = () => ev(`(() => { const b = document.querySelector('#pet .draw-btn'); return b && { text: b.innerText.trim(), disabled: b.disabled, all: b.dataset.allOwned === 'true' }; })()`);
+      const rigReady = () => waitFor(`document.querySelector('#pet svg.scene g.bear[data-hit=character]')?.dataset.ready === 'true'`, 20000);
+      /** 点一次抽取：跳过揭晓、读结果，再按 equip 点"装备"或"关闭"。没出结果页返回 null。 */
+      async function draw({ equip = false } = {}) {
+        await clickSel('#pet .draw-btn', 200);
+        if (!(await waitFor(`!!document.querySelector('#pet .draw-result')`, 6000))) return null;
+        if (await ev(`!!document.querySelector('#pet .draw-result [data-act=skip]')`)) await clickSel('#pet .draw-result [data-act=skip]', 150);
+        await waitFor(`document.querySelector('#pet .draw-result')?.dataset.revealed === 'true'`, 4000);
+        const r = await ev(`(() => { const d = document.querySelector('#pet .draw-result'); return { skin: d.dataset.skin, dup: d.dataset.duplicate === 'true' }; })()`);
+        await clickSel(equip ? '#pet [data-act=equip-drawn]' : '#pet [data-act=close-drawn]', 300);
+        await waitFor(`!document.querySelector('#pet .draw-result')`, 6000);
+        await settle();
+        return r;
+      }
+      const seedOf = async () => { const rec = await raw(); return { seed: rec.seed, p: JSON.parse(rec.json.replace(/"Seed":(\d+)/, '"Seed":"$1"')) }; };
+      const skinPanel = async () => { await rigReady(); await openPanel('皮肤'); };
 
       // 余额 99 不能抽
-      await patch(p => { p.Coins = 99; p.OwnedSkins = [...BASES]; p.DuplicateStreak = 0; p.Equipped = { Character: 'BASE_CHAR', Rod: 'BASE_ROD', Glove: 'BASE_GLOVE', Scene: 'BASE_SCENE' }; });
-      await openPanel('皮肤');
+      await patch(p => { p.Coins = 99; p.OwnedSkins = []; p.DuplicateStreak = 0; p.Equipped = { ...BASE_LOOK }; });
+      await skinPanel();
       const b99 = await drawBtn();
-      await clickSel('.draw-btn');
-      const c99 = (await P()).Coins;
-      // 120 抽到重复：把下一抽要抽到的那款先放进已拥有
-      let rec = await raw(), pr = JSON.parse(rec.json.replace(/"Seed":(\d+)/, '"Seed":"$1"'));
-      const dupSkin = nextDraw(rec.seed, pr.DrawSeq, [], 0);
-      await patch(p => { p.Coins = 120; p.OwnedSkins = [...BASES, dupSkin]; p.DuplicateStreak = 0; });
-      await openPanel('皮肤');
-      await clickSel('.draw-btn', 600);
-      const pd = await P(), ld = await lastDraw();
+      await clickSel('#pet .draw-btn', 400);
+      const c99 = { coins: (await P()).Coins, result: await ev(`!!document.querySelector('#pet .draw-result')`) };
+      // 120 抽到重复：把下一抽要抽到的那件先放进已拥有
+      let { seed, p: pr } = await seedOf();
+      const dupSkin = nextDraw(seed, pr.DrawSeq, [], 0);
+      await patch(p => { p.Coins = 120; p.OwnedSkins = [dupSkin]; p.DuplicateStreak = 0; });
+      await skinPanel();
+      const ld = await draw();
+      const pd = await P();
       // 120 抽到新款
-      await patch(p => { p.Coins = 120; p.OwnedSkins = [...BASES]; p.DuplicateStreak = 0; });
-      await openPanel('皮肤');
-      await clickSel('.draw-btn', 600);
-      const pn = await P(), ln = await lastDraw();
-      check('B1-40 余额 99 不能抽、不扣；120 抽到重复后剩 40、无副本、连续重复 +1；120 抽到新款后剩 20、解锁、连续重复归零',
-        b99.disabled && c99 === 99 && pd.Coins === 40 && ld.dup && ld.skin === dupSkin && pd.OwnedSkins.filter(s => s === dupSkin).length === 1 && pd.DuplicateStreak === 1
-        && pn.Coins === 20 && !ln.dup && pn.OwnedSkins.includes(ln.skin) && pn.DuplicateStreak === 0, { b99, c99, dup: [pd.Coins, ld, pd.DuplicateStreak], fresh: [pn.Coins, ln, pn.DuplicateStreak] });
+      await patch(p => { p.Coins = 120; p.OwnedSkins = []; p.DuplicateStreak = 0; });
+      await skinPanel();
+      const ln = await draw();
+      const pn = await P();
+      check('B1-40 余额 99 不能抽、不扣；120 抽到重复后剩 40、无副本、连续重复 +1；120 抽到新款后剩 20、解锁、连续重复归零（B14 起 90 件按品阶加权，结果页先揭晓再关）',
+        b99.disabled && c99.coins === 99 && !c99.result && ld?.dup && ld.skin === dupSkin && pd.Coins === 40 && pd.OwnedSkins.filter(s => s === dupSkin).length === 1 && pd.DuplicateStreak === 1
+        && ln && !ln.dup && pn.Coins === 20 && pn.OwnedSkins.includes(ln.skin) && pn.DuplicateStreak === 0, { b99, c99, dup: [pd.Coins, ld, pd.DuplicateStreak], fresh: [pn.Coins, ln, pn.DuplicateStreak] });
 
-      // 连续重复保底：连续重复 3 时不提示；再重复一次到 4、提示必新；刷新后还在；下一抽必新、归零
-      rec = await raw(); pr = JSON.parse(rec.json.replace(/"Seed":(\d+)/, '"Seed":"$1"'));
-      const x = nextDraw(rec.seed, pr.DrawSeq, [], 0);
-      const owned4 = [...BASES, x];
-      const expectNew = nextDraw(rec.seed, pr.DrawSeq + 1, owned4.filter(s => !BASES.includes(s)), 4);
+      // 连续重复保底：连续重复 3 时不提示；再重复一次到 4、提示必新；刷新后还在；下一抽从未拥有里出、归零
+      ({ seed, p: pr } = await seedOf());
+      const x = nextDraw(seed, pr.DrawSeq, [], 0);
+      const owned4 = [x];
+      const expectNew = nextDraw(seed, pr.DrawSeq + 1, owned4, 4);
       await patch(p => { p.Coins = 1000; p.OwnedSkins = owned4; p.DuplicateStreak = 3; });
-      await openPanel('皮肤');
-      const s3 = { streak: await statText('streak'), guaranteed: await ev(`!!document.querySelector('[data-stat=guaranteed]')`) };
-      await clickSel('.draw-btn', 600);
-      const s4 = { streak: await statText('streak'), guaranteed: await ev(`!!document.querySelector('[data-stat=guaranteed]')`), last: await lastDraw() };
+      await skinPanel();
+      const streakNow = () => ev(`(() => { const s = document.querySelector('#pet .skin-side [data-stat=streak]'); return { streak: s.innerText.trim(), n: s.dataset.streak, guaranteed: !!document.querySelector('#pet .skin-side [data-stat=guaranteed]') }; })()`);
+      const s3 = await streakNow();
+      const r4 = await draw();
+      const s4 = { ...(await streakNow()), last: r4 };
       await load();
-      await openPanel('皮肤');
-      const s4r = { streak: await statText('streak'), guaranteed: await ev(`!!document.querySelector('[data-stat=guaranteed]')`) };
-      await clickSel('.draw-btn', 600);
-      const s5 = { last: await lastDraw(), streak: (await P()).DuplicateStreak, guaranteed: await ev(`!!document.querySelector('[data-stat=guaranteed]')`) };
-      check('B1-42 连续重复 3 次不触发；第 4 次重复只记成 4/4、提示下一抽必新；刷新后还在；下一抽从未拥有里出、计数归零',
-        s3.streak === '连续重复3/4' && !s3.guaranteed && s4.last.dup && s4.streak === '连续重复4/4' && s4.guaranteed && s4r.streak === '连续重复4/4' && s4r.guaranteed
-        && !s5.last.dup && s5.last.skin === expectNew && !owned4.includes(s5.last.skin) && s5.streak === 0 && !s5.guaranteed, { s3, s4, s4r, s5, expectNew });
+      await skinPanel();
+      const s4r = await streakNow();
+      const r5 = await draw();
+      const s5 = { ...(await streakNow()), last: r5, saved: (await P()).DuplicateStreak };
+      check('B1-42 连续重复 3 次不触发；第 4 次重复只记成 4/4、提示下一抽必新；刷新后还在；下一抽从未拥有里出、计数归零（B14 起池子 90 件）',
+        s3.streak === '连续重复 3/4' && !s3.guaranteed && s4.last?.dup && s4.last.skin === x && s4.streak === '连续重复 4/4' && s4.guaranteed && s4r.streak === '连续重复 4/4' && s4r.guaranteed
+        && s5.last && !s5.last.dup && s5.last.skin === expectNew && !owned4.includes(s5.last.skin) && s5.saved === 0 && s5.streak === '连续重复 0/4' && !s5.guaranteed, { s3, s4, s4r, s5, expectNew });
 
       // 重试不重抽、不自动装备
-      rec = await raw(); pr = JSON.parse(rec.json.replace(/"Seed":(\d+)/, '"Seed":"$1"'));
-      const predicted = nextDraw(rec.seed, pr.DrawSeq, pr.OwnedSkins.filter(s => !BASES.includes(s)), pr.DuplicateStreak);
+      ({ seed, p: pr } = await seedOf());
+      const predicted = nextDraw(seed, pr.DrawSeq, pr.OwnedSkins, pr.DuplicateStreak);
       const pBefore = await P();
       await ev('window.moyuDev.failSaves(true)');
-      await clickSel('.draw-btn', 600);
-      const failed = { notice: await ev(`document.querySelector('.notice')?.dataset.error`), coins: (await P()).Coins, seq: (await P()).DrawSeq };
+      await clickSel('#pet .draw-btn', 1200);
+      const failed = { notice: await ev(`document.querySelector('.notice')?.dataset.error`), result: await ev(`!!document.querySelector('#pet .draw-result')`), coins: (await P()).Coins, seq: (await P()).DrawSeq };
       await ev('window.moyuDev.failSaves(false)');
       await settle();
-      await clickSel('.draw-btn', 600);
-      const pAfter = await P(), got = await lastDraw();
-      const cost = got.dup ? 80 : 100;
-      check('B1-44 抽取存不进时不扣币；重试拿到同一个结果（不重抽）、只扣一次；抽到的外观不自动装备',
-        failed.notice === 'true' && failed.coins === pBefore.Coins && failed.seq === pBefore.DrawSeq && got.skin === predicted && pAfter.Coins === pBefore.Coins - cost
+      const got = await draw({ equip: false });
+      const pAfter = await P();
+      const cost = got?.dup ? 80 : 100;
+      check('B1-44 抽取存不进时不扣币、不出结果页；重试拿到同一个结果（不重抽）、只扣一次；结果页点"关闭"不装备（B14 起抽到后由玩家在结果页选装不装）',
+        failed.notice === 'true' && !failed.result && failed.coins === pBefore.Coins && failed.seq === pBefore.DrawSeq && got?.skin === predicted && pAfter.Coins === pBefore.Coins - cost
         && JSON.stringify(pAfter.Equipped) === JSON.stringify(pBefore.Equipped), { failed, predicted, got, coins: [pBefore.Coins, pAfter.Coins] });
 
       // 集齐停抽
-      await patch(p => { p.OwnedSkins = [...BASES, ...POOL]; p.Coins = 500; });
-      await openPanel('皮肤');
+      await patch(p => { p.OwnedSkins = [...POOL_IDS]; p.Coins = 500; });
+      await skinPanel();
       const all = await drawBtn();
-      await clickSel('.draw-btn');
-      check('B1-43 集齐后显示已集齐、抽取不可用，点了也不扣币', all.disabled && all.text === '已集齐' && (await P()).Coins === 500, all);
+      await clickSel('#pet .draw-btn', 400);
+      check('B1-43 90 件集齐后显示已集齐、抽取不可用，点了也不扣币、不出结果页', all.disabled && all.all && all.text === '已集齐' && (await P()).Coins === 500 && !(await ev(`!!document.querySelector('#pet .draw-result')`)), all);
 
-      // B1-53 16 件外观的预览互不相同
+      // B1-53 皮肤页逐件预览（预览 = 当前装备换上这一件），每件的样子互不相同
+      // 帽、衣换的是角色状态图（data-state 由 rig.js 按清单解析写回），竿换的是竿图（data-rod-art）；两样合起来就是预览画出来的那身
       const previews = [];
-      for (const tabName of ['Character', 'Rod', 'Glove', 'Scene']) {
-        await clickSel(`.skin .tabpill[data-tab=${tabName}]`, 150);
-        const cells = await ev(`[...document.querySelectorAll('.skin-cell')].map(c => c.dataset.skin)`);
+      for (const tabName of ['Hat', 'Cloth', 'Rod']) {
+        await clickSel(`#pet .skin .tabpill[data-tab=${tabName}]`, 150);
+        const cells = await ev(`[...document.querySelectorAll('#pet .skin-cell')].map(c => c.dataset.skin)`);
         for (const c of cells) {
-          await clickSel(`.skin-cell[data-skin=${c}]`, 120);
-          previews.push([c, await ev(`document.querySelector('.skin-preview').innerHTML`)]);
+          await clickSel(`#pet .skin-cell[data-skin="${c}"]`, 60);
+          // data-hat/cloth/rod 是 Blazor 立刻写的，data-state/rod-art 是 rig.js 下一帧才写回：等写回的那份也换成这一件（主题名对上）再读，免得读到上一件
+          const th = c.startsWith('BASE_') ? 'base' : c.replace(/^[A-Z]+_/, '');
+          const fresh = tabName === 'Rod' ? (th === 'base' ? `g.dataset.rodArt === 'procedural'` : `g.dataset.rodArt.includes('/${th}.')`)
+            : `g.dataset.state === 'F01:' + ${JSON.stringify(tabName === 'Hat' ? th + '_base' : 'base_' + th)}`;
+          const expr = `(() => { const g = document.querySelector('#pet .skin-stage g.bear[data-preview]'); return g && g.dataset.ready === 'true' && g.dataset.${tabName.toLowerCase()} === ${JSON.stringify(c)} && g.dataset.state && g.dataset.rodArt && ${fresh} ? g.dataset.state + '|' + g.dataset.rodArt : null; })()`;
+          const look = (await waitFor(expr, 8000)) ? await ev(expr) : null;
+          previews.push([c, look]);
         }
       }
-      // 预览 = 当前装备（此时全是默认）换上这一件；三类"默认"都是默认小熊，本来就是同一个样子
-      const look = Object.fromEntries(previews);
-      const perCat = ['CHAR', 'ROD', 'GLOVE', 'SCENE'].every(c => new Set(previews.filter(([id]) => id.includes(c)).map(p => p[1])).size === 4);
-      const pool = POOL.map(id => look[id]);
-      check('B1-53 每类 4 件预览互不相同；12 件抽取款装上后两两不同，也都不同于全默认',
-        previews.length === 16 && perCat && new Set(pool).size === 12 && pool.every(h => h !== look.BASE_CHAR && h !== look.BASE_SCENE), previews.map(p => p[0]));
+      const perTab = ['HAT', 'CLOTH', 'ROD'].map(c => previews.filter(([id]) => id.startsWith(c) || id === `BASE_${c}`));
+      const drawn = previews.filter(([id]) => POOL_IDS.includes(id)).map(p => p[1]);
+      const baseLook = previews.find(([id]) => id === 'BASE_HAT')?.[1];
+      check('B1-53 皮肤页三个页签逐件预览：每类 31 件（默认 1 + 30）预览互不相同；90 件抽取款装上后两两不同，也都不同于全默认（B14 按 Q34 改，原 16 件四类）',
+        previews.length === 93 && previews.every(p => p[1]) && perTab.every(t => t.length === 31 && new Set(t.map(p => p[1])).size === 31) && drawn.length === 90 && new Set(drawn).size === 90 && drawn.every(h => h !== baseLook),
+        { n: previews.length, missing: previews.filter(p => !p[1]).map(p => p[0]), dupes: previews.filter(([id, h]) => previews.some(([id2, h2]) => id2 !== id && h2 === h)) });
 
       // B1-47 公示与页签
       const odds = [];
-      for (const tabName of ['Character', 'Rod', 'Glove', 'Scene']) {
-        await clickSel(`.skin .tabpill[data-tab=${tabName}]`, 150);
-        odds.push({ tab: tabName, odds: await ev(`document.querySelector('[data-stat=odds]').innerText.replace(/\\s+/g, '')`), cells: await ev(`[...document.querySelectorAll('.skin-cell')].map(c => c.dataset.skin)`) });
+      for (const tabName of ['Hat', 'Cloth', 'Rod']) {
+        await clickSel(`#pet .skin .tabpill[data-tab=${tabName}]`, 150);
+        odds.push({ tab: tabName, odds: await ev(`document.querySelector('#pet [data-stat=odds]').innerText.replace(/\\s+/g, '')`), cells: await ev(`[...document.querySelectorAll('#pet .skin-cell')].map(c => c.dataset.skin)`) });
       }
-      const wallet = await ev(`document.querySelector('.draw .wallet').innerText.trim()`);
-      const prefix = { Character: 'CHAR', Rod: 'ROD', Glove: 'GLOVE', Scene: 'SCENE' };
-      check('B1-47 皮肤页公示余额、单价 100、12 款各 1/12（B2 换定稿句）、连续重复次数；切页签只筛选（每页 4 件同类），公示不变',
-        wallet === String((await P()).Coins) && odds.every(o => o.odds === odds[0].odds && o.cells.length === 4 && o.cells.every(c => c.includes(prefix[o.tab])))
-        && odds[0].odds.includes('每抽100') && odds[0].odds.includes('12款外观各有1/12') && /连续重复\d\/4/.test(odds[0].odds), { wallet, odds });
+      await clickSel('#pet [data-act=odds]', 200);
+      const detail = await ev(`(() => { const o = document.querySelector('#pet .odds-detail'); return o && { pool: o.dataset.pool, tiers: [...o.querySelectorAll('.tier-tag')].map(t => t.dataset.tier + ':' + t.dataset.percent) }; })()`);
+      await ev(`document.querySelector('#pet .odds-detail .x')?.click(); true`);
+      const wallet = await ev(`document.querySelector('#pet [data-stat=skin-coins]').innerText.trim()`);
+      const prefix = { Hat: 'HAT', Cloth: 'CLOTH', Rod: 'ROD' };
+      const tabs = await ev(`[...document.querySelectorAll('#pet .skin .tabpill')].map(b => b.dataset.tab)`);
+      check('B1-47 皮肤页公示余额、"每抽100金币，重复返20金币。"、连续重复次数；概率说明是品阶概率（白 44、绿 30、蓝 20、紫 5、金 1）；页签帽、衣、竿三个，切页签只筛选（每页 31 件同类），公示不变（B14 按 Q34 改，原四页签、12 款各 1/12）',
+        wallet === String((await P()).Coins) && JSON.stringify(tabs) === '["Hat","Cloth","Rod"]' && odds.every(o => o.odds === odds[0].odds && o.cells.length === 31 && o.cells.every(c => c.startsWith(prefix[o.tab]) || c === `BASE_${prefix[o.tab]}`))
+        && odds[0].odds.includes('每抽100金币，重复返20金币。') && /连续重复\d\/4/.test(odds[0].odds)
+        && detail?.pool === 'all' && JSON.stringify(detail.tiers) === JSON.stringify(['White:44', 'Green:30', 'Blue:20', 'Purple:5', 'Gold:1']), { wallet, tabs, odds: odds.map(o => ({ tab: o.tab, odds: o.odds, n: o.cells.length })), detail });
 
       // B1-45 装备
-      const mine = ['WEB_CHAR_02', 'WEB_ROD_03', 'WEB_GLOVE_01', 'WEB_SCENE_02'];
-      await patch(p => { p.OwnedSkins = [...BASES, ...mine]; p.Equipped = { Character: 'BASE_CHAR', Rod: 'BASE_ROD', Glove: 'BASE_GLOVE', Scene: 'BASE_SCENE' }; });
-      await openPanel('皮肤');
-      await clickSel('.skin .tabpill[data-tab=Character]', 150);
-      await clickSel('.skin-cell[data-skin=WEB_CHAR_01]', 150);
-      const lockedBtn = await ev(`document.querySelector('.preview-side .equip').disabled`);
-      const eq0 = (await P()).Equipped.Character;
-      for (const [tabName, id] of [['Character', mine[0]], ['Rod', mine[1]], ['Glove', mine[2]], ['Scene', mine[3]]]) {
-        await clickSel(`.skin .tabpill[data-tab=${tabName}]`, 150);
-        await clickSel(`.skin-cell[data-skin=${id}]`, 150);
-        await clickSel('.preview-side .equip', 500);
+      const mine = ['HAT_green-tea', 'CLOTH_blue-chart', 'ROD_purple-ink'];
+      await patch(p => { p.OwnedSkins = [...mine]; p.Equipped = { ...BASE_LOOK }; });
+      await skinPanel();
+      await clickSel('#pet .skin .tabpill[data-tab=Hat]', 150);
+      await clickSel('#pet .skin-cell[data-skin="HAT_gold-crane"]', 150);
+      const lockedBtn = await ev(`document.querySelector('#pet .item-row .equip').disabled`);
+      await clickSel('#pet .item-row .equip', 300);
+      const eq0 = (await P()).Equipped.Hat;
+      for (const [tabName, id] of [['Hat', mine[0]], ['Cloth', mine[1]], ['Rod', mine[2]]]) {
+        await clickSel(`#pet .skin .tabpill[data-tab=${tabName}]`, 150);
+        await clickSel(`#pet .skin-cell[data-skin="${id}"]`, 150);
+        await clickSel('#pet .item-row .equip', 500);
       }
       await closePanels();
-      const worn = { bear: (await T('bear()')).skins, scene: await ev(`document.querySelector('svg.scene').dataset.scene`) };
-      await openPanel('皮肤');
-      await clickSel('.skin .tabpill[data-tab=Character]', 150);
-      await clickSel('.skin-cell[data-skin=BASE_CHAR]', 150);
-      await clickSel('.preview-side .equip', 500);
+      const worn = (await T('bear()')).skins;
+      await skinPanel();
+      await clickSel('#pet .skin .tabpill[data-tab=Hat]', 150);
+      await clickSel('#pet .skin-cell[data-skin="BASE_HAT"]', 150);
+      await clickSel('#pet .item-row .equip', 500);
+      await settle();
       await load();
-      const pe = await P(), after = { bear: (await T('bear()')).skins, scene: await ev(`document.querySelector('svg.scene').dataset.scene`) };
-      check('B1-45 未拥有的不能装、原装备不变；四类各装一件互不影响、小熊和场景跟着变；换回默认人物；刷新后都在',
-        lockedBtn && eq0 === 'BASE_CHAR' && worn.bear === `${mine[0]} ${mine[1]} ${mine[2]}` && worn.scene === mine[3]
-        && after.bear === `BASE_CHAR ${mine[1]} ${mine[2]}` && after.scene === mine[3] && pe.Equipped.Rod === mine[1], { lockedBtn, worn, after });
+      const pe = await P(), after = (await T('bear()')).skins;
+      check('B1-45 未拥有的不能装、原装备不变；帽、衣、竿各装一件互不影响、小熊跟着变；帽换回默认；刷新后都在（B14 按 Q34 改，原四类含手套、场景）',
+        lockedBtn && eq0 === 'BASE_HAT' && worn === `F01 ${mine.join(' ')}` && after === `F01 BASE_HAT ${mine[1]} ${mine[2]}` && pe.Equipped.Cloth === mine[1] && pe.Equipped.Rod === mine[2] && pe.Equipped.Hat === 'BASE_HAT', { lockedBtn, eq0, worn, after });
       await shot('04-skins');
     }
 
@@ -952,9 +989,10 @@ await runBatch({
       check('B1-54 卖掉其余的鱼：金币 = 报价合计', s2.Coins === quoted && quoted >= 100 && s2.Fish.filter(f => f.Place === 'Basket').length === 0, { quoted, coins: s2.Coins });
       await openPanel('皮肤');
       await clickSel('.draw-btn', 600);
-      const drawn = (await ev(`document.querySelector('.last-draw')?.dataset.skin`));
-      await clickSel(`.skin-cell[data-skin=${drawn}]`, 150);
-      await clickSel('.preview-side .equip', 500);
+      // B14 起抽完先出结果页（B14-86，揭晓动画可跳过）：抽到的那件在结果页上，用结果页的"装备"装上
+      const drawn = (await ev(`document.querySelector('.draw-result')?.dataset.skin`));
+      await clickSel('.draw-result [data-act=skip]', 200);
+      await clickSel('.draw-result [data-act=equip-drawn]', 500);
       await closePanels();
       const s3 = await readStored();
       const look = { bear: (await T('bear()')).skins, scene: await ev(`document.querySelector('svg.scene').dataset.scene`) };

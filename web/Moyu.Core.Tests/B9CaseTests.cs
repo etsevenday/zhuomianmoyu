@@ -219,7 +219,7 @@ public partial class B9CaseTests
         lobby.Make("b", FishingMode.Pole);
         lobby.Enter("b", FishingMode.Pole);
         lobby.Make("c", FishingMode.Pole);
-        lobby.Links["c"].UpdateProfile(new MemberProfile { Name = "小C", Mode = FishingMode.Pole, Character = "WEB_CHAR_02", SceneSkin = "WEB_SCENE_03" });
+        lobby.Links["c"].UpdateProfile(new MemberProfile { Name = "小C", Mode = FishingMode.Pole, Role = "F02", Hat = "HAT_gold-wish" });
         lobby.Links["c"].Out.Clear();
         lobby.Enter("c", FishingMode.Pole);
         lobby.Enter("d");
@@ -228,7 +228,7 @@ public partial class B9CaseTests
         Assert.That(room.Members.Select(m => (m.Id, m.Mode)), Is.EqualTo(new[] { ("a", FishingMode.Lure), ("b", FishingMode.Pole), ("c", FishingMode.Pole), ("d", FishingMode.Lure) }));
         Assert.That(room.Members.All(m => m.Spot != null));
         var c = room.Find("c")!;
-        Assert.That((c.Name, c.Character, c.SceneSkin), Is.EqualTo(("小C", "WEB_CHAR_02", "WEB_SCENE_03")));
+        Assert.That((c.Name, c.Role, c.Hat), Is.EqualTo(("小C", "F02", "HAT_gold-wish")));
         Assert.That(room.Find("d")!.IsSelf && !room.Find("a")!.IsSelf);
 
         var snap = lobby.Links["a"].Room!.Snapshot();

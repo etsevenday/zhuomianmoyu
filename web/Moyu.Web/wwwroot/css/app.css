@@ -244,13 +244,10 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
     overflow: visible;
     pointer-events: none;
 }
-.scene .line:not([stroke-width]), .skin-preview .line:not([stroke-width]) { stroke-width: 7; }
+.scene .line:not([stroke-width]) { stroke-width: 7; }
 .scene [data-hit] { pointer-events: visiblePainted; cursor: pointer; }
 .scene [data-hit=water], .scene [data-hit=character] { cursor: grab; }
 .scene .nohit, .scene .nohit * { pointer-events: none; }
-.scene .fur, .skin-preview .fur { fill: #c99a7c; stroke: var(--ink); stroke-width: 8; }
-.scene .belly, .skin-preview .belly { fill: #f8edd9; stroke: var(--ink); stroke-width: 6; }
-.scene .bobber { animation: bob 2.4s ease-in-out infinite; }
 /* B13 场景原画：只是画面，命中交给不透明处的轮廓和岸区多边形 */
 .scene .scene-art { pointer-events: none; }
 .scene .hook, .scene .hook * { pointer-events: none; }
@@ -611,15 +608,6 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .map-row.on .radio { background: var(--lime); }
 .map-row .radio .icon { width: 50px; height: 50px; }
 
-.skin { left: 515px; top: 100px; width: 1040px; height: 665px; }
-.skin .tabs { display: flex; gap: 24px; padding: 26px 50px 0; }
-.skin .tabpill { flex: 1; justify-content: center; height: 84px; font-size: 48px; }
-.skin .preview { flex: 1; display: flex; flex-direction: column; gap: 10px; border-right: 6px solid var(--purple); padding-right: 30px; }
-.skin-preview { width: 100%; flex: 1; }
-.skin .draw { width: 360px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
-.skin .cost { font-size: 48px; font-weight: 800; }
-.skin .draw .btn:not(.big) { flex: none; width: 85%; height: 86px; font-size: 44px; }
-
 .settings { left: 795px; top: 120px; width: 690px; height: auto; }
 .setting-rows { padding: 16px 44px 34px; }
 .setting-row {
@@ -788,7 +776,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
     100% { transform: none; }
 }
 
-/* 背景鱼缸的鱼：在水里来回游，不接指针 */
+/* 背景鱼缸的鱼：在水里来回游，不接指针（往左游的 90px 和 PetScene.razor 的 SwimShift 一起改） */
 .scene .bg-fish {
     transform-box: fill-box;
     transform-origin: 50% 50%;
@@ -926,42 +914,6 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .record-row { flex: none; height: 82px; font-size: 40px; }
 
 /* 皮肤 */
-.skin .preview { gap: 20px; }
-.skin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.skin-cell {
-    position: relative;
-    height: 96px;
-    border: 5px solid var(--ink);
-    border-radius: 24px;
-    background: var(--cream);
-    font-size: 26px;
-    font-weight: 800;
-    cursor: pointer;
-    padding: 0 4px;
-}
-.skin-cell.locked { color: #9a9083; background: #ece2cf; }
-.skin-cell.on { box-shadow: 0 0 0 8px var(--lime); }
-.skin-cell .tag {
-    position: absolute;
-    left: 50%;
-    bottom: -18px;
-    transform: translateX(-50%);
-    padding: 0 10px;
-    border-radius: 12px;
-    background: var(--purple);
-    font-size: 22px;
-    white-space: nowrap;
-}
-.preview-row { flex: 1; min-height: 0; display: flex; gap: 20px; align-items: center; }
-.skin-preview { flex: 1; height: 100%; min-height: 0; }
-.preview-side { width: 210px; flex: none; display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
-.preview-side .nm { font-size: 40px; font-weight: 800; text-align: center; }
-.preview-side .btn { flex: none; height: 80px; font-size: 42px; }
-.skin .draw { gap: 12px; justify-content: flex-start; }
-.odds { font-size: 30px; font-weight: 800; line-height: 1.3; text-align: center; }
-.odds .guarantee { color: #b5452f; }
-.last-draw { font-size: 28px; font-weight: 800; text-align: center; line-height: 1.2; }
-.skin .draw .btn.big { height: 110px; font-size: 64px; }
 
 /* ---------- B2 答复接入 ---------- */
 
@@ -1001,11 +953,6 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .basket .picked { position: absolute; right: 120px; top: 32px; font-size: 36px; font-weight: 800; }
 .confirm .line-row { display: block; }
 .confirm .final { font-size: 32px; font-weight: 700; color: #7a6f60; }
-.skin-cell .locked-tag { background: #d6d0c6; }
-.preview-side .state { font-size: 30px; font-weight: 800; text-align: center; color: #7a6f60; }
-.skin-desc { font-size: 30px; font-weight: 700; color: #6d6253; line-height: 1.3; }
-.skin-notes { font-size: 24px; font-weight: 700; color: #9a9083; line-height: 1.3; }
-.all-owned { font-size: 28px; font-weight: 800; text-align: center; line-height: 1.25; }
 
 /* 设置：左边四个开关，右边说明 */
 .settings { left: 335px; top: 100px; width: 1150px; height: 665px; }
@@ -1017,15 +964,6 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .placeholder-note .closed-note { color: #fff; font-weight: 700; }
 
 /* 皮肤面板放进说明和公示后要紧凑一点，不能溢出面板 */
-.skin .tabs { padding-top: 18px; }
-.skin .tabpill { height: 74px; font-size: 44px; }
-.skin .preview { gap: 12px; }
-.skin-cell { height: 84px; }
-.skin-desc { font-size: 25px; line-height: 1.25; }
-.skin-notes { font-size: 21px; line-height: 1.25; }
-.skin .draw { gap: 8px; }
-.skin .odds { font-size: 25px; line-height: 1.25; }
-.skin .draw .btn.big { height: 96px; font-size: 56px; }
 
 /* 鱼篓详情多了介绍和捕获时间，再加"已选 n 条"一行也不能溢出 */
 .basket .fish-detail { min-height: 0; }
@@ -1179,14 +1117,7 @@ html.pc .boot { color: transparent; }
 /* 提示条长句折行，不出条、不伸到右上按钮下面 */
 .notice { white-space: normal; line-height: 1.25; }
 
-/* 皮肤：卡片名字一行放下；卡片矮一点、预览一侧紧凑，预览整排落在卡片标签下面 */
-.skin-cell { height: 72px; font-size: 24px; white-space: nowrap; padding: 0; }
-.skin-grid { margin-bottom: 12px; }
-.preview-row { min-height: 160px; } /* 至少放下右边的名字、状态、按钮（不按预览图的原始高度撑） */
-.preview-side { gap: 8px; }
-.preview-side .nm { font-size: 34px; line-height: 1.25; }
-.preview-side .state { font-size: 26px; }
-.preview-side .btn { height: 64px; font-size: 36px; }
+/* 皮肤：卡片名字一行放下；卡片矮一点、预览一侧紧凑，预览整排落在卡片标签下面 */ /* 至少放下右边的名字、状态、按钮（不按预览图的原始高度撑） */
 
 /* 鱼篓格子：体长字留在边框和勾选框里面 */
 .basket .fish-cell .pick { padding: 0 14px 0 6px; gap: 0; }
@@ -1201,3 +1132,131 @@ html.pc .boot { color: transparent; }
 .room .friend-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; padding: 6px 10px; border-radius: 12px; background: rgba(255, 255, 255, .6); font-size: 26px; }
 .room .friend-row .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .room .friend-row .state { font-size: 22px; color: #5b6b62; white-space: nowrap; }
+
+/* ---------- B14 角色画布与皮肤页 ---------- */
+
+/* js/rig.js 的画布：铺满所在 svg 的 viewBox，不接指针（命中交给 g.bear 的椭圆） */
+.rig-layer, .rig-layer * { pointer-events: none; }
+.rig-layer { overflow: visible; }
+.rig-host { width: 100%; height: 100%; }
+canvas.rig { display: block; width: 100%; height: 100%; }
+.bear .hitbox { stroke: none; }
+
+/* 皮肤页：左边预览和选中的那件，中间三个页签和 31 格，右边余额与抽取（B8-06 的排版要求：名字一行、标签不压名字、都在面板里） */
+.skin { left: 40px; top: 96px; width: 1520px; height: 672px; }
+.skin .panel-head { height: 80px; font-size: 48px; }
+.skin .panel-head .x .icon { width: 56px; height: 56px; }
+.skin-body { flex: 1; min-height: 0; display: flex; gap: 20px; padding: 14px 22px; }
+.skin-stage { width: 400px; flex: none; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.role-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 52px; flex: none; }
+.role-name { font-size: 34px; font-weight: 800; white-space: nowrap; }
+.skin .btn.small { width: auto; height: 52px; padding: 0 20px; font-size: 26px; border-width: 5px; }
+.skin-preview { display: block; width: 100%; height: 250px; flex: none; border-radius: 24px; background: #eef3e4; }
+.item-head { display: flex; align-items: center; gap: 12px; flex: none; }
+.item-name { font-size: 30px; font-weight: 800; white-space: nowrap; }
+.tier-tag { padding: 0 12px; border: 4px solid var(--ink); border-radius: 14px; font-size: 20px; font-weight: 800; white-space: nowrap; line-height: 28px; }
+.tier-tag[data-tier=White] { background: #f6f1e7; }
+.tier-tag[data-tier=Green] { background: #c3e6a4; }
+.tier-tag[data-tier=Blue] { background: #b0d6f2; }
+.tier-tag[data-tier=Purple] { background: #d9b6ef; }
+.tier-tag[data-tier=Gold] { background: #f3d24b; }
+.item-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; }
+.item-state { font-size: 24px; font-weight: 800; color: #7a6f60; white-space: nowrap; }
+.skin-hint { font-size: 20px; font-weight: 700; color: #9a6f53; }
+.skin-desc { font-size: 22px; font-weight: 700; color: #6d6253; line-height: 1.3; }
+.skin-notes { font-size: 20px; font-weight: 700; color: #9a9083; line-height: 1.3; }
+
+.skin-list { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.skin .tabs { display: flex; gap: 16px; flex: none; }
+.skin .tabpill { flex: 1; justify-content: center; height: 56px; font-size: 32px; border-width: 5px; }
+.skin-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 52px; gap: 8px; }
+.skin-cell {
+    position: relative;
+    box-sizing: border-box;
+    border: 4px solid var(--ink);
+    border-left-width: 9px;
+    border-radius: 14px;
+    background: var(--cream);
+    font-size: 18px;
+    font-weight: 800;
+    white-space: nowrap;
+    padding: 2px 4px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+}
+/* 名字贴上边一行，标签贴右下角：最长 7 个字放得下，标签在下半格不压名字（B8-06、B14-95） */
+.skin-cell .nm { display: block; line-height: 22px; }
+.skin-cell.tier-white { border-left-color: #cfc6b4; }
+.skin-cell.tier-green { border-left-color: #7fbf55; }
+.skin-cell.tier-blue { border-left-color: #5d9fd6; }
+.skin-cell.tier-purple { border-left-color: #a46fd0; }
+.skin-cell.tier-gold { border-left-color: #e3a82b; }
+.skin-cell.locked { color: #9a9083; background: #ece2cf; }
+.skin-cell.on { box-shadow: 0 0 0 5px var(--lime); }
+.skin-cell .tag { position: absolute; right: 3px; bottom: 1px; padding: 0 8px; border-radius: 8px; background: var(--purple); font-size: 14px; line-height: 18px; }
+.skin-cell .locked-tag { background: #d6d0c6; }
+
+.skin-side { width: 300px; flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.skin-side .wallet { align-self: center; }
+.skin .odds { font-size: 22px; font-weight: 800; line-height: 1.3; text-align: center; }
+.skin .odds .ln { display: block; }
+.skin .guarantee { color: #b5452f; font-weight: 800; }
+.skin .draw-btn { height: 96px; font-size: 56px; }
+.skin .lack, .skin .all-owned { font-size: 22px; font-weight: 800; text-align: center; line-height: 1.3; color: #9a4a33; }
+.skin .odds-btn { align-self: center; }
+
+/* 盖在面板正文上的三页：概率说明、选角色、抽到后的结果 */
+.skin-over {
+    position: absolute;
+    left: 22px; right: 22px; top: 96px; bottom: 14px;
+    z-index: 2;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    background: var(--cream);
+    border: 5px solid var(--ink);
+    border-radius: 30px;
+    padding: 10px 24px 16px;
+}
+.over-head { display: flex; align-items: center; justify-content: space-between; font-size: 34px; flex: none; }
+.over-head .x .icon { width: 52px; height: 52px; }
+.over-body { display: flex; flex-direction: column; gap: 12px; font-size: 24px; font-weight: 800; line-height: 1.35; overflow-y: auto; }
+.tier-odds { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.role-body { flex: 1; min-height: 0; display: flex; gap: 24px; }
+.role-stage { width: 560px; flex: none; display: flex; flex-direction: column; gap: 10px; }
+.role-stage .skin-preview { height: 360px; }
+.role-intro { font-size: 26px; font-weight: 700; color: #6d6253; line-height: 1.35; }
+.role-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.role-first { font-size: 28px; font-weight: 800; line-height: 1.3; }
+.role-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.role-cell { position: relative; height: 92px; box-sizing: border-box; border: 5px solid var(--ink); border-radius: 22px; background: var(--cream); font-size: 32px; font-weight: 800; cursor: pointer; white-space: nowrap; padding: 0 0 18px; }
+.role-cell.on { background: var(--lime); }
+.role-cell .tag { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); padding: 0 10px; border-radius: 10px; background: var(--purple); font-size: 18px; line-height: 22px; }
+.skin .role-confirm { flex: none; height: 80px; font-size: 40px; }
+
+.draw-result { align-items: center; justify-content: center; }
+.reveal-card { width: 220px; height: 300px; border: 6px solid var(--ink); border-radius: 30px; background: var(--purple); display: grid; place-items: center; animation: reveal 1.4s ease-in-out both; }
+.reveal-card.tier-gold { background: #f3d24b; }
+.reveal-card.tier-purple { background: #d9b6ef; }
+.reveal-card .coin { transform: scale(2.4); }
+.draw-result .skip { margin-top: 24px; }
+@keyframes reveal { 0% { transform: scale(.6) rotateY(0); } 60% { transform: scale(1) rotateY(540deg); } 100% { transform: scale(1.06) rotateY(720deg); } }
+.result-main { width: 100%; flex: 1; min-height: 0; display: flex; gap: 28px; align-items: center; }
+.result-main .skin-preview { width: 620px; height: 430px; }
+.result-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.result-line { font-size: 28px; font-weight: 800; line-height: 1.3; }
+.result-actions { display: flex; gap: 16px; }
+.result-actions .btn { height: 80px; font-size: 40px; }
+
+/* 第一次进来的提示：左上角天空里，只有卡片本身接指针 */
+.first-notes { position: absolute; left: 14px; top: 12px; width: 660px; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.first-note { display: flex; align-items: center; gap: 14px; padding: 8px 14px 8px 20px; background: var(--cream); border: 5px solid var(--ink); border-radius: 26px; font-size: 24px; font-weight: 800; line-height: 1.3; }
+.first-note .txt { flex: 1; }
+.first-note .btn.small { width: auto; height: 52px; padding: 0 18px; font-size: 26px; border-width: 5px; white-space: nowrap; }
+.first-note .x .icon { width: 44px; height: 44px; }

@@ -19,6 +19,8 @@ import { inShore, shoreAt, boxesOverlap } from './scene-helpers.mjs';
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TEXTS = fs.readFileSync(path.join(REPO, 'web/Moyu.Web/Services/Texts.cs'), 'utf8');
 const COPY = fs.readFileSync(path.join(REPO, 'doc/策划案/文案交接 v0.1/04 B3房间文案定稿.md'), 'utf8');
+/** 房间人数上限：读内核 Room.cs 的常量（Texts.cs 里的人数句用它）。 */
+const ROOM_CAP = +/public const int Capacity = (\d+);/.exec(fs.readFileSync(path.join(REPO, 'src/Core/Rooms/Room.cs'), 'utf8'))[1];
 
 const cm = mm => `${Math.floor(mm / 10)}.${mm % 10} cm`;
 const FISH = { TMP_F001: '银白小鱼', TMP_F002: '青圆点鱼', TMP_F003: '金扇尾鱼', TMP_F101: '荷叶尾鱼', TMP_F201: '蓝纹长鱼', TMP_F301: '云纹大鱼' };
@@ -36,7 +38,7 @@ const T_ = {
   refresh: '刷新会结束本次模拟，个人进度和资产按已保存状态恢复。',
   noInvite: '网页版暂不提供真实邀请链接。Steam好友邀请将在PC版接入。',
   sample: '模拟鱼获和鱼缸仅作展示，不会加入你的鱼篓、金币或捕获记录。',
-  count: n => `房间人数 ${n}/5（含房主）`, // B13 按 Q36 改成 5 人；定稿 04 的 TXT-ROOM-016 还写 /4（B3-35 会报）
+  count: n => `房间人数 ${n}/5（含房主）`, // B13 按 Q36 改成 5 人；定稿 04 的 TXT-ROOM-016 按 Q39-文案 改成了 /5
   hostOnly: '只有房主可以切换地图。',
   hostHelp: '切换后，全房成员会一起前往所选地图。各地图进度分别保留。',
   followed: m => `已跟随房间前往${m}，原地图进度已保留。`,
@@ -191,7 +193,8 @@ await runBatch({
       const norm = s => s.replace(/\{[^}]*\}(\.\{[^}]*\})?/g, '{}');
       const bad = [], used = [];
       for (const m of TEXTS.matchAll(/(?:const string \w+ = "([^"]*)"|=> \$"([^"]*)");\s*\/\/ (TXT-ROOM-\d{3})/g)) {
-        const text = norm(m[1] ?? m[2]), id = m[3];
+        // Texts.cs 里人数上限写成 {Room.Capacity}（跟内核），定稿写的是数字：先代入内核的常量再比（Q39-文案 定稿改成 /5 后）
+        const text = norm((m[1] ?? m[2]).replaceAll('{Room.Capacity}', String(ROOM_CAP))), id = m[3];
         used.push(id);
         if (!table[id]?.map(norm).includes(text)) bad.push([id, text, table[id]]);
       }
@@ -442,22 +445,22 @@ await runBatch({
       await closePanels();
     }
 
-    // ───── B3-29 各自外观、场景主题跟房主、本人装备不变 ─────
+    // ───── B3-29 各自外观、本人装备不变 ─────
+    // B14 起按 Q34：外观是角色 + 帽衣竿三件，没有场景主题这一类了（场景只按地图画原画），"场景主题跟房主"那一半作废（B14-91 测模拟成员各自的外观）；
+    // 房间页的 TXT-ROOM-025、026 还是原句（改不改等 Q40-文案），照原句查
     {
       await load();
-      const own = await ev(`document.querySelector('svg.scene').dataset.scene`);
       await join();
       const r = await room();
-      const scene = await ev(`document.querySelector('svg.scene').dataset.scene`);
       const b = await bears();
       const eq = (await P()).Equipped;
+      const scene = await ev(`document.querySelector('svg.scene').dataset.scene ?? null`);
       await shot('b3-29-host-scene');
       await clickSel('.room .leave');
-      const back = await ev(`document.querySelector('svg.scene').dataset.scene`);
-      check('B3-29 3 只熊的人物/竿/手套组合各不相同、本人还是基础外观；场景主题是房主的 WEB_SCENE_02、本人档的场景装备不变；离开后场景回本人的；房间页写各自装备和跟随房主说明',
-        own === 'BASE_SCENE' && scene === 'WEB_SCENE_02' && back === 'BASE_SCENE' && new Set(b.map(x => x.skins)).size === 3
-        && b.find(x => x.id === 'me').skins === 'BASE_CHAR BASE_ROD BASE_GLOVE' && (eq.Scene ?? 'BASE_SCENE') === 'BASE_SCENE'
-        && r.text.includes(T_.ownOutfit) && r.text.includes(T_.followHost), { own, scene, back, skins: b.map(x => x.skins), eq });
+      check('B3-29 3 只熊的角色/帽/衣/竿组合各不相同、本人还是自己档里的 F01 加默认三件、档里装备不变；场景没有"主题"可跟（B14 起场景主题那一半作废）；房间页写各自装备和跟随房主说明',
+        new Set(b.map(x => x.skins)).size === 3 && b.find(x => x.id === 'me').skins === 'F01 BASE_HAT BASE_CLOTH BASE_ROD'
+        && JSON.stringify(eq) === JSON.stringify({ Hat: 'BASE_HAT', Cloth: 'BASE_CLOTH', Rod: 'BASE_ROD' }) && scene === null
+        && r.text.includes(T_.ownOutfit) && r.text.includes(T_.followHost), { skins: b.map(x => x.skins), eq, scene });
       await closePanels();
     }
 
@@ -635,20 +638,20 @@ await runBatch({
     }
 
     // ───── B3-37 跟随房主的标记 ─────
+    // B14 起皮肤页没有场景分类了（帽、衣、竿三个页签），皮肤页那一半作废（B14-82 测页签）；收藏页的背景鱼缸照旧跟房主
     {
       await load();
       await join();
       await openPanel('皮肤');
-      await clickSel('.skin [data-tab=Scene]');
-      const skin = await ev(`(() => { const t = document.querySelector('.follow-note .follow-host'); return t && { text: t.innerText.trim(), title: t.title }; })()`);
+      const sceneTab = await ev(`!!document.querySelector('.skin [data-tab=Scene]') || !!document.querySelector('.skin .follow-host')`);
       await openPanel('收藏');
       const tank = await ev(`(() => { const t = document.querySelector('.bg-help .follow-host'); return t && { text: t.innerText.trim(), title: t.title }; })()`);
       await openPanel('房间');
       await clickSel('.room .leave');
       await openPanel('收藏');
       const solo = await ev(`!!document.querySelector('.follow-host')`);
-      check('B3-37 加入后皮肤页场景分类、收藏页都标"跟随房主"，说明是跟随房主那句；离房后不再标',
-        skin?.text === '跟随房主' && skin.title === T_.followHost && tank?.text === '跟随房主' && tank.title === T_.followHost && !solo, { skin, tank, solo });
+      check('B3-37 加入后收藏页标"跟随房主"，说明是跟随房主那句；离房后不再标；皮肤页没有场景分类、也不标跟随（B14 起皮肤页那一半作废）',
+        !sceneTab && tank?.text === '跟随房主' && tank.title === T_.followHost && !solo, { sceneTab, tank, solo });
       await closePanels();
     }
   },

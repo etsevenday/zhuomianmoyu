@@ -86,21 +86,22 @@ window.__s = {
     const mode = g.dataset.mode;
     const data = {}; for (const k of ['foot', 'grip', 'rodButt', 'rodTip', 'float', 'ripple']) data[k] = this.pt(g.dataset[k]);
     const foot = this.ctmPt(g, 0, 0);
-    const rod = g.querySelector('g.nohit > path[stroke-linecap="round"]');
-    let butt = null, rodLen = 0;
-    // 竿的 d 写坏了（画不出来）时 getPointAtLength 会抛错：记成没有竿柄端点、长度 0
-    if (rod) { try { rodLen = rod.getTotalLength(); const p0 = rod.getPointAtLength(0); butt = this.ctmPt(rod, p0.x, p0.y); } catch { rodLen = 0; butt = null; } }
-    const hand = mode === 'Pole' ? g.querySelector('ellipse[transform^="rotate(-14"]') : g.querySelector('circle[r="20"]');
-    const grip = hand && this.ctmPt(hand, +hand.getAttribute('cx'), +hand.getAttribute('cy'));
-    const bob = g.querySelector('g.bobber');
-    const float = bob && this.ctmPt(bob.parentElement, 0, 0);
-    const rip = g.querySelector('ellipse.ripple');
-    const ripple = rip && this.ctmPt(rip, +rip.getAttribute('cx'), +rip.getAttribute('cy'));
-    const line = [...g.querySelectorAll('g.nohit > path.line')].find(p => +p.getAttribute('stroke-width') === 3);
-    let lineLen = null; try { lineLen = line ? r2(line.getTotalLength()) : null; } catch { lineLen = 0; }
-    return { member, mode, data, foot: q(foot), butt: q(butt), rodLen: r2(rodLen), grip: q(grip), float: q(float), ripple: q(ripple), lineD: line?.getAttribute('d') ?? null, lineLen };
+    // B14 起角色、竿、线、浮漂由 js/rig.js 画在 canvas.rig 上，没有 SVG 图形可量：改按它这一帧实际画出来的点量
+    // （moyuRig.probe，场景坐标）。竿柄端点 / 竿梢是竿图（或程序画的基础竿）实际的两端，握点是角色图上的握点，
+    // 浮漂是线头挂着的那个漂，波纹是水面上的落漂点。量法变了，判定不变。
+    const p = window.moyuRig?.probe(g) ?? null;
+    const P = a => a && { x: a[0], y: a[1] };
+    const butt = p && P(p.rodButt), tip = p && P(p.rodTip), grip = p && P(p.grip);
+    const rodLen = butt && tip ? Math.hypot(tip.x - butt.x, tip.y - butt.y) : 0;
+    const float = p && p.bobKind === 'float' ? P(p.bob) : null;
+    const ripple = p && P(p.float);
+    const ls = p && P(p.lineStart), le = p && P(p.lineEnd);
+    const lineLen = ls && le ? r2(Math.hypot(le.x - ls.x, le.y - ls.y)) : null;
+    return { member, mode, data, foot: q(foot), butt: q(butt), rodLen: r2(rodLen), grip: q(grip), float: q(float), ripple: q(ripple), lineD: ls && le ? 'M' + ls.x + ',' + ls.y + ' L' + le.x + ',' + le.y : null, lineLen };
   },
-  bears() { this.still(true); try { return [...document.querySelectorAll('#pet svg.scene g.bear')].map(g => this.measure(g)); } finally { this.still(false); } },
+  /** 等画布按停住的动画重画两帧再量（rig.js 每帧读好友起伏的实际变换）；后台页面不出帧时最多等 300 ms。 */
+  frames(n = 2) { return new Promise(ok => { const f = k => k ? requestAnimationFrame(() => f(k - 1)) : ok(); f(n); setTimeout(ok, 300); }); },
+  async bears() { this.still(true); try { await this.frames(); return [...document.querySelectorAll('#pet svg.scene g.bear')].map(g => this.measure(g)); } finally { this.still(false); } },
   self() { const g = document.querySelector('#pet svg.scene g.bear[data-hit=character]'); return g ? this.pt(g.dataset.foot) ?? (() => { const m = /translate\\(([-\\d.]+) ([-\\d.]+)\\)/.exec(g.getAttribute('transform')); return { x: +m[1], y: +m[2] }; })() : null; },
   mode() { return document.querySelector('#pet svg.scene g.bear[data-hit=character]')?.dataset.mode ?? null; },
   prefs() { try { return JSON.parse(localStorage.getItem('moyu.prefs.v1') || 'null'); } catch { return 'bad'; } },
@@ -260,6 +261,11 @@ async function runWeb({ main, base, check, skip, openTab, consoleErrors, setBuil
     await load();
     return p;
   }
+  /** B14 起旧档载入会出一次旧外观清退提示条：点"知道了"收掉，免得挡后面的点击。 */
+  async function closeLegacy() {
+    const ok = await ev(`(() => { const b = document.querySelector('#pet [data-act=legacy-ok]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+    if (ok) { await clickAt(ok, 400); await settle(); }
+  }
   /** 手竿：拨时钟 + 手动推一次手竿计时，直到多一条鱼（每步 4.5 分钟）。 */
   async function catchOne() {
     await setMode('手竿');
@@ -294,7 +300,8 @@ async function runWeb({ main, base, check, skip, openTab, consoleErrors, setBuil
     const art = reqs.filter(u => u.includes('/img/art/'));
     const fishReq = art.filter(u => u.includes('/img/art/fish/'));
     const scenes = art.filter(u => u.includes('/img/art/scene/'));
-    const bear = await ev(`!!document.querySelector('#pet svg.scene g.bear[data-hit=character] .pose ellipse')`);
+    // B14 起角色画在 canvas 上（rig.js），"画出来了"看 g.bear 的 data-ready（rig 解析好状态、图解码完才写 true）
+    const bear = await waitFor(`document.querySelector('#pet svg.scene g.bear[data-hit=character]')?.dataset.ready === 'true'`, 15000);
     check('B13-47 新档首屏：请求里有当前地图的场景图（池塘）、角色已画出，没有任何鱼的图或序列帧，也没拉别的地图',
       scenes.length >= 1 && scenes.every(u => u.includes('pond.webp')) && fishReq.length === 0 && bear, { art, bear });
   }
@@ -639,38 +646,45 @@ async function runWeb({ main, base, check, skip, openTab, consoleErrors, setBuil
     const prefs0 = await S('prefs()');
     if (!prefs0 || prefs0 === 'bad') throw new Error('选过位后小窗设置还没存：' + JSON.stringify(prefs0));
     // B12 的档：落点是旧默认岸上 (330, 565)（三张新图里都不在岸区内）；1 条鱼在缸里、背景设成这个缸；有一件抽来的皮肤并装备；各图有进度
+    // B14 起按 Q34：夹具写成真正的 B12 版本（Schema 2、四类旧装备、没有角色字段），旧外观载入时清退成基础三件（B14-90 测清退本身），其余逐项不变
     const fixturePrefs = { ...prefs0, MapId: 'map1', Mode: 'Lure', HasSpot: true, SpotX: 330, SpotY: 565 };
     const fixture = await patch(p => {
+      p.Schema = 2; delete p.Role; delete p.RoleChosen;
       p.Fish[0].Place = 'Tank'; p.Fish[0].TankId = 'tank1';
       p.BackgroundTankId = 'tank1';
-      p.OwnedSkins = [...new Set([...p.OwnedSkins, 'WEB_CHAR_02', 'WEB_ROD_01'])];
-      p.Equipped.Character = 'WEB_CHAR_02';
+      p.OwnedSkins = ['BASE_CHAR', 'BASE_ROD', 'BASE_GLOVE', 'BASE_SCENE', 'WEB_CHAR_02', 'WEB_ROD_01'];
+      p.Equipped = { Character: 'WEB_CHAR_02', Rod: 'BASE_ROD', Glove: 'BASE_GLOVE', Scene: 'BASE_SCENE' };
       p.Groups = { 'lure|map1': { Count: 321, Cycle: 2, ElapsedMs: 0 }, 'pole|map2': { Count: 0, Cycle: 1, ElapsedMs: 600000 }, 'lure|map3': { Count: 77, Cycle: 0, ElapsedMs: 0 } };
       p.ModeInputs = { lure: 398, pole: 0 };
       p.LifetimeInputs = 398;
     }, { prefs: fixturePrefs });
     const p = await P();
     const foot = await self(), s = await info();
-    const keys = ['Coins', 'Fish', 'Records', 'Tanks', 'BackgroundTankId', 'OwnedSkins', 'Equipped', 'Groups', 'ModeInputs', 'LifetimeInputs', 'NewFishIds', 'Ledger', 'DrawSeq', 'DuplicateStreak'];
+    const keys = ['Coins', 'Fish', 'Records', 'Tanks', 'BackgroundTankId', 'Groups', 'ModeInputs', 'LifetimeInputs', 'NewFishIds', 'Ledger', 'DrawSeq', 'DuplicateStreak'];
     const diff = keys.filter(k => JSON.stringify(p[k]) !== JSON.stringify(fixture[k]));
-    check('B13-32 写入 B12 版本存档夹具（落点 (330, 565)、4 条鱼其中 1 条在缸里设为背景、金币 777、抽来的人物装备中、三组进度）后载入：角色被安排到 map1 岸区内；金币、鱼篓、收藏、图鉴、皮肤、各图进度逐项和夹具相等',
-      s.map === 'map1' && inShore('map1', foot) && !(near(foot.x, 330, 1) && near(foot.y, 565, 1)) && diff.length === 0 && p.Coins >= 777,
-      { foot, inShore: inShore('map1', foot), diff, coins: p.Coins, skins: p.Equipped, groups: p.Groups });
+    const cleared = p.OwnedSkins.length === 0 && JSON.stringify(p.Equipped) === JSON.stringify({ Hat: 'BASE_HAT', Cloth: 'BASE_CLOTH', Rod: 'BASE_ROD' });
+    check('B13-32 写入 B12 版本存档夹具（落点 (330, 565)、4 条鱼其中 1 条在缸里设为背景、金币 777、抽来的人物装备中、三组进度）后载入：角色被安排到 map1 岸区内；金币、鱼篓、收藏、图鉴、各图进度逐项和夹具相等；旧外观清退成基础三件（B14 按 Q34 改，原"皮肤逐项相等"）',
+      s.map === 'map1' && inShore('map1', foot) && !(near(foot.x, 330, 1) && near(foot.y, 565, 1)) && diff.length === 0 && cleared && p.Coins >= 777,
+      { foot, inShore: inShore('map1', foot), diff, coins: p.Coins, skins: p.Equipped, owned: p.OwnedSkins, groups: p.Groups });
+    await closeLegacy();
   }
 
   // ══════════ B13-33 场景外观不再叠装饰 ══════════
+  // B14 起按 Q34：场景主题这一类清退了，装不上 WEB_SCENE_01 了；改成用 B12 版本的档装着 WEB_SCENE_01 打开：清退后场景上仍只有原画、命中区和角色，
+  // 皮肤页没有场景分类（"仍显示装备中"那一半作废，见本表"作废的用例号"）
   if (want('33')) {
-    await patch(p => { p.OwnedSkins = [...new Set([...p.OwnedSkins, 'WEB_SCENE_01'])]; p.Equipped.Scene = 'WEB_SCENE_01'; });
-    const s = await info();
+    await patch(p => { p.Schema = 2; delete p.Role; delete p.RoleChosen; p.OwnedSkins = ['BASE_CHAR', 'BASE_ROD', 'BASE_GLOVE', 'BASE_SCENE', 'WEB_SCENE_01']; p.Equipped = { Character: 'BASE_CHAR', Rod: 'BASE_ROD', Glove: 'BASE_GLOVE', Scene: 'WEB_SCENE_01' }; });
     const kids = await ev(`[...document.querySelectorAll('#pet svg.scene > *')].map(e => (e.getAttribute('class') || e.tagName).split(' ')[0])`);
     const deco = await ev(`document.querySelectorAll('#pet svg.scene .scene-skin').length`);
+    const p = await P();
+    await closeLegacy();
     await openPanel('皮肤');
-    await clickSel('#pet .tabs [data-tab=Scene]');
-    const cell = await ev(`(() => { const c = document.querySelector('#pet .skin-cell[data-skin=WEB_SCENE_01]'); return c && { equipped: c.dataset.equipped, tag: c.querySelector('.tag')?.innerText.trim() }; })()`);
+    const tabs = await ev(`[...document.querySelectorAll('#pet .skin .tabpill')].map(b => b.dataset.tab)`);
     await closePanels();
-    const allowed = ['bg-tank', 'defs', 'scene-art', 'scene-solid', 'scene-shore', 'friend', 'bear', 'hook', 'name-tag', 'noroom'];
-    check('B13-33 装备 WEB_SCENE_01：场景上没有占位装饰（scene-skin 0 个，场景里只有原画、命中区和角色），皮肤面板里这件仍显示"装备中"',
-      s.skin === 'WEB_SCENE_01' && deco === 0 && kids.every(k => allowed.includes(k)) && cell?.equipped === 'true' && cell.tag === '装备中', { skin: s.skin, deco, kids, cell });
+    // rig-layer：B14 起角色、竿、线、浮漂和特效画在这一层 canvas 上（还是"角色"，不是装饰）
+    const allowed = ['bg-tank', 'defs', 'scene-art', 'scene-solid', 'scene-shore', 'friend', 'bear', 'rig-layer', 'hook', 'name-tag', 'noroom'];
+    check('B13-33 B12 版本的档装着 WEB_SCENE_01 打开：场景上没有占位装饰（scene-skin 0 个，场景里只有原画、命中区和角色）；档里不再有场景装备，皮肤页没有场景分类（B14 按 Q34 改）',
+      deco === 0 && kids.every(k => allowed.includes(k)) && !('Scene' in p.Equipped) && !p.OwnedSkins.some(id => id.startsWith('WEB_')) && JSON.stringify(tabs) === '["Hat","Cloth","Rod"]', { deco, kids, equipped: p.Equipped, tabs });
   }
 
   // ══════════ B13-86 模式选择里没有摸鱼 ══════════
@@ -809,12 +823,14 @@ async function runWeb({ main, base, check, skip, openTab, consoleErrors, setBuil
     await ev(`window.moyuDev.room('catch', 'sim1')`);
     await waitFor(`!!document.querySelector('#pet svg.scene g.hook[data-member=sim1] svg.fish')`, 3000);
     await sleep(200);
-    const m = await ev(`(() => {
+    const m = await ev(`(async () => {
       window.__s.still(true);
       try {
+        await window.__s.frames();
         const h = document.querySelector('#pet svg.scene g.hook[data-member=sim1]'), f = h.querySelector('svg.fish');
         const friend = document.querySelector('#pet svg.scene g.friend[data-member=sim1] g.bear'), me = document.querySelector('#pet svg.scene g.bear[data-hit=character]');
-        const fl = g => window.__s.ctmPt(g.querySelector('g.bobber').parentElement, 0, 0);
+        // B14 起浮漂画在 canvas.rig 上：按 rig.js 这一帧线头实际挂的点量（钓中时是鱼钩，同一个点）
+        const fl = g => { const b = window.moyuRig.probe(g)?.bob; return b ? { x: b[0], y: b[1] } : null; };
         return { self: h.dataset.self, hook: window.__s.pt(f.dataset.hook), friendFloat: fl(friend), myFloat: fl(me), species: f.dataset.species,
           selfHooks: document.querySelectorAll('#pet svg.scene g.hook[data-self=true]').length };
       } finally { window.__s.still(false); } })()`);

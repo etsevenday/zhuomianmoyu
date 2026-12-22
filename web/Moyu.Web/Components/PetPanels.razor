@@ -241,77 +241,76 @@
         break;
 
     case Panel.Skin:
-        <div class="panel solid skin">
+        @* 皮肤页（B14，Q34、02 皮肤页三个页签）：左边是穿上的样子（预览可以看没拥有的，B14-85）和"选择角色"，中间是头饰 / 衣服 / 鱼竿三个页签
+           （只筛选浏览，不改变抽取范围，B14-82），右边是余额、抽取和"查看内容"（实际生效的概率和保底状态，B14-83）。
+           选角色页、概率说明、抽到后的结果页都盖在面板正文上。文字照 Q34 定稿（Texts）。 *@
+        var sf = SkinFocus;
+        var sfOwned = Session.Play?.Owns(sf.Id) ?? sf.IsBase;
+        var sfWearing = Session.Play?.EquippedId(sf.Category) == sf.Id;
+        <div class="panel solid skin" data-role="@Session.Play?.Role">
             <PanelHead Title="皮肤" OnClose="Close" />
-            <div class="tabs">
-                @foreach (var c in Enum.GetValues<SkinCategory>())
-                {
-                    <button class="pill tabpill @(Session.SkinTab == c ? "lime" : "")" data-tab="@c" @onclick="() => Session.SkinTab = c">@Texts.Category(c)</button>
-                }
-            </div>
-            @if (Session.FollowingHost && Session.SkinTab == SkinCategory.Scene)
-            {
-                <div class="follow-note"><span class="tag follow-host" title="@Texts.RoomFollowHostNote">跟随房主</span>@Texts.RoomFollowHostNote</div>
-            }
-            <div class="panel-body split">
-                <div class="preview">
+            <div class="skin-body">
+                <div class="skin-stage">
+                    <div class="role-line">
+                        <span class="role-name" data-stat="role" data-role="@CurrentRole">@Texts.RoleName(CurrentRole)</span>
+                        <button class="btn small role-btn" data-act="role" disabled="@(!Session.CanPlay)" @onclick="Session.OpenRolePicker">@Texts.RoleEntry</button>
+                    </div>
+                    <svg class="skin-preview" viewBox="@PreviewBox" data-preview="@sf.Id">
+                        <Bear Preview PreviewKey="skin" Mode="FishingMode.Lure" Spot="new(0, 0)" Role="@CurrentRole"
+                              Hat="@Look(SkinCategory.Hat, sf)" Cloth="@Look(SkinCategory.Cloth, sf)" Rod="@Look(SkinCategory.Rod, sf)" />
+                        <RigLayer X="@PreviewX" Y="@PreviewY" W="@PreviewW" H="@PreviewH" />
+                    </svg>
+                    <div class="item-head">
+                        <span class="item-name" data-name="@sf.Id">@Texts.SkinName(sf.Id)</span>
+                        @if (sf.Tier is { } tier)
+                        {
+                            <span class="tier-tag" data-tier="@tier">@Texts.Tier(tier)</span>
+                        }
+                    </div>
+                    <div class="item-row">
+                        <span class="item-state" data-state="@(sfWearing ? "equipped" : sfOwned ? "owned" : "locked")">@(sfWearing ? Texts.StateEquipped : sfOwned ? Texts.StateOwned : Texts.StateLocked)</span>
+                        @if (sfWearing)
+                        {
+                            <button class="btn small equip" disabled>@Texts.StateEquipped</button>
+                        }
+                        else
+                        {
+                            <button class="btn small lime equip" disabled="@(!Session.CanPlay || !sfOwned)" title="@(sfOwned ? Texts.ActEquip : Texts.SkinLocked)" @onclick="() => Session.EquipAsync(sf.Id)">@Texts.ActEquip</button>
+                        }
+                    </div>
+                    @if (!sfOwned)
+                    {
+                        <div class="skin-hint" data-hint="locked">@Texts.SkinLocked</div>
+                    }
+                    <div class="skin-desc" data-desc="@sf.Id">@Texts.SkinDescription(sf.Id)</div>
+                </div>
+                <div class="skin-list">
+                    <div class="tabs">
+                        @foreach (var c in Enum.GetValues<SkinCategory>())
+                        {
+                            <button class="pill tabpill @(Session.SkinTab == c ? "lime" : "")" data-tab="@c" @onclick="() => Session.SkinTab = c">@Texts.Category(c)</button>
+                        }
+                    </div>
                     <div class="skin-grid">
                         @foreach (var s in Session.Skins.All.Where(s => s.Category == Session.SkinTab))
                         {
                             var owned = Session.Play?.Owns(s.Id) ?? s.IsBase;
                             var equipped = Session.Play?.EquippedId(s.Category) == s.Id;
-                            <button class="skin-cell @(SkinFocus?.Id == s.Id ? "on" : "") @(owned ? "owned" : "locked")" data-skin="@s.Id" data-owned="@(owned ? "true" : "false")" data-equipped="@(equipped ? "true" : "false")" @onclick="() => Session.SkinSelected = s.Id">
+                            <button class="skin-cell @(sf.Id == s.Id ? "on" : "") @(owned ? "owned" : "locked") tier-@(s.Tier?.ToString().ToLowerInvariant() ?? "base")" data-skin="@s.Id" data-tier="@(s.Tier?.ToString() ?? "Base")" data-owned="@(owned ? "true" : "false")" data-equipped="@(equipped ? "true" : "false")" title="@Texts.SkinName(s.Id)" @onclick="() => Session.SkinSelected = s.Id">
                                 <span class="nm">@Texts.SkinName(s.Id)</span>
-                                @if (equipped) { <span class="tag">装备中</span> }
-                                else if (!owned) { <span class="tag locked-tag">未拥有</span> }
+                                @if (equipped) { <span class="tag">@Texts.StateEquipped</span> }
+                                else if (!owned) { <span class="tag locked-tag">@Texts.StateLocked</span> }
                             </button>
                         }
                     </div>
-                    @if (SkinFocus is { } sf)
-                    {
-                        var owned = Session.Play?.Owns(sf.Id) ?? sf.IsBase;
-                        <div class="preview-row">
-                            <svg viewBox="@(sf.Category == SkinCategory.Scene ? "0 300 1600 520" : "-180 -380 640 480")" class="skin-preview" data-preview="@sf.Id">
-                                @if (sf.Category == SkinCategory.Scene)
-                                {
-                                    <path d="M0 540 C200 528 420 548 640 538 S1100 530 1300 540 S1520 534 1600 540 V600 H0 Z" fill="#a9c96a" class="line" stroke-width="7" />
-                                    <rect x="-10" y="592" width="1620" height="190" fill="#7dbba5" class="line" stroke-width="7" />
-                                    <SceneDecor Skin="@sf.Id" />
-                                }
-                                else
-                                {
-                                    <Bear Preview Mode="FishingMode.Lure" Spot="new(0, 0)"
-                                          Character="@(sf.Category == SkinCategory.Character ? sf.Id : Equipped(SkinCategory.Character))"
-                                          Rod="@(sf.Category == SkinCategory.Rod ? sf.Id : Equipped(SkinCategory.Rod))"
-                                          Glove="@(sf.Category == SkinCategory.Glove ? sf.Id : Equipped(SkinCategory.Glove))" />
-                                }
-                            </svg>
-                            <div class="preview-side">
-                                <div class="nm">@Texts.SkinName(sf.Id)</div>
-                                @{ var wearing = Session.Play?.EquippedId(sf.Category) == sf.Id; }
-                                <div class="state" data-state="@(wearing ? "equipped" : owned ? "owned" : "locked")">@(wearing ? "装备中" : owned ? "已拥有" : "未拥有")</div>
-                                @if (wearing)
-                                {
-                                    <button class="btn equip" disabled>装备中</button>
-                                }
-                                else
-                                {
-                                    <button class="btn lime equip" disabled="@(!Session.CanPlay || !owned)" title="@(owned ? "装备" : Texts.SkinLocked)" @onclick="() => Session.EquipAsync(sf.Id)">装备</button>
-                                }
-                            </div>
-                        </div>
-                        <div class="skin-desc" data-desc="@sf.Id">@Texts.SkinDescription(sf.Id)</div>
-                        <div class="skin-notes">@Texts.EquipHelp @Texts.CosmeticOnly @Texts.ArtPlaceholder</div>
-                    }
                 </div>
-                <div class="draw">
+                <div class="skin-side draw">
                     <div class="wallet" data-stat="skin-coins" title="金币 @Coins"><span class="coin"></span>@Coins</div>
-                    @* 公示：单价与返还、当前实际适用的那一套概率（普通池或必新池，只显示一套）、连续重复（WU-06、04 §3、TXT-SKIN-005—009） *@
                     @{ var guaranteed = Session.Play?.NextDrawGuaranteed == true; }
                     <div class="odds" data-stat="odds">
-                        <div>@Texts.DrawPrice</div>
-                        <div data-stat="pool" data-pool="@(guaranteed ? "new" : "all")">@(guaranteed ? Texts.GuaranteedOdds(Unowned) : Texts.DrawOdds)</div>
-                        <div data-stat="streak">@Texts.Streak(Session.Play?.Profile.DuplicateStreak ?? 0)</div>
+                        @* 一句分两行（逗号后断开），免得只剩"币。"掉到第二行 *@
+                        <div data-stat="price">@foreach (var part in PriceLines) { <span class="ln">@part</span> }</div>
+                        <div data-stat="streak" data-streak="@(Session.Play?.Profile.DuplicateStreak ?? 0)">@Texts.Streak(Session.Play?.Profile.DuplicateStreak ?? 0)</div>
                         @if (guaranteed)
                         {
                             <div class="guarantee" data-stat="guaranteed">@Texts.NextIsNew</div>
@@ -319,21 +318,134 @@
                     </div>
                     @if (Session.Play?.AllOwned == true)
                     {
-                        <button class="btn big draw-btn" disabled data-all-owned="true" title="@Texts.AllOwned">已集齐</button>
-                        <div class="all-owned">@Texts.AllOwned</div>
+                        <button class="btn big draw-btn" disabled data-all-owned="true" title="@Texts.AllOwned">@Texts.AllOwnedTag</button>
+                        <div class="all-owned" data-stat="all-owned">@Texts.AllOwned</div>
                     }
                     else
                     {
-                        <button class="btn lime big draw-btn" disabled="@(!Session.CanPlay || Coins < SkinCatalog.DrawCost)" title="@(Coins < SkinCatalog.DrawCost ? Texts.NotEnough(SkinCatalog.DrawCost - Coins) : "抽取")" @onclick="Session.DrawAsync">抽取</button>
+                        <button class="btn lime big draw-btn" disabled="@(!Session.CanPlay || !Session.RigReady || Session.Drawing || Coins < SkinCatalog.DrawCost)"
+                                title="@(Coins < SkinCatalog.DrawCost ? Texts.NotEnough(SkinCatalog.DrawCost - Coins) : Texts.DrawConfirm(Coins) + Texts.DrawConfirmNote)" @onclick="Session.DrawAsync">@Texts.ActDraw</button>
+                        @if (Coins < SkinCatalog.DrawCost)
+                        {
+                            <div class="lack" data-stat="lack" data-lack="@(SkinCatalog.DrawCost - Coins)">@Texts.NotEnough(SkinCatalog.DrawCost - Coins)</div>
+                        }
+                        else if (!Session.RigReady)
+                        {
+                            <div class="lack" data-stat="art-not-ready">@Texts.ArtNotReady</div>
+                        }
+                        else if (Session.Drawing)
+                        {
+                            <div class="lack" data-stat="drawing">@Texts.Processing</div>
+                        }
                     }
-                    @if (Session.LastDraw is { } d)
+                    <button class="btn small odds-btn" data-act="odds" @onclick="() => _odds = true">@Texts.ActOdds</button>
+                </div>
+            </div>
+
+            @if (_odds)
+            {
+                @* 概率说明（B14-83）：显示这一抽实际生效的那一套——普通抽的品阶概率，或连续重复 4 次后的"只从未拥有里等概率"；状态和档里的计数一致 *@
+                <div class="skin-over odds-detail" data-pool="@(guaranteed ? "new" : "all")" data-streak="@(Session.Play?.Profile.DuplicateStreak ?? 0)" data-unowned="@Unowned">
+                    <div class="over-head"><b>@Texts.ActOdds</b><button class="x" title="关闭" @onclick="() => _odds = false"><Icon Name="close" /></button></div>
+                    <div class="over-body">
+                        @if (guaranteed)
+                        {
+                            <div class="guarantee" data-stat="guaranteed">@Texts.NextIsNew</div>
+                            <div data-stat="pool">@Texts.GuaranteedOdds(Unowned)</div>
+                        }
+                        else
+                        {
+                            <div data-stat="pool">@Texts.DrawOdds</div>
+                            <div class="tier-odds">
+                                @foreach (var t in Enum.GetValues<SkinTier>())
+                                {
+                                    <span class="tier-tag" data-tier="@t" data-percent="@SkinCatalog.TierWeight(t)">@Texts.Tier(t) @(SkinCatalog.TierWeight(t))%</span>
+                                }
+                            </div>
+                        }
+                        <div data-stat="rules">@Texts.DrawRules</div>
+                        <div data-stat="streak">@Texts.Streak(Session.Play?.Profile.DuplicateStreak ?? 0)</div>
+                        <div>@Texts.DrawPrice</div>
+                        <div class="skin-notes">@Texts.SkinShared @Texts.EquipHelp @Texts.CosmeticOnly</div>
+                    </div>
+                </div>
+            }
+
+            @if (Session.RolePickerOpen)
+            {
+                @* 选角色（WE-07、B14-80/81）：六位伙伴免费自由切换；点一位先在左边看穿着现在这身的样子，"就选这位"才换并保存 *@
+                var pick = Session.RolePick ?? CurrentRole;
+                <div class="skin-over role-picker" data-pick="@pick">
+                    <div class="over-head"><b>@Texts.RoleEntry</b><button class="x" title="关闭" @onclick="() => Session.RolePickerOpen = false"><Icon Name="close" /></button></div>
+                    <div class="role-body">
+                        <div class="role-stage">
+                            <svg class="skin-preview role-preview" viewBox="@PreviewBox" data-preview="@pick">
+                                <Bear Preview PreviewKey="role" Mode="FishingMode.Lure" Spot="new(0, 0)" Role="@pick"
+                                      Hat="@Session.Equipped(SkinCategory.Hat)" Cloth="@Session.Equipped(SkinCategory.Cloth)" Rod="@Session.Equipped(SkinCategory.Rod)" />
+                                <RigLayer X="@PreviewX" Y="@PreviewY" W="@PreviewW" H="@PreviewH" />
+                            </svg>
+                            <div class="role-intro" data-intro="@pick">@Texts.RoleIntro(pick)</div>
+                        </div>
+                        <div class="role-side">
+                            @if (Session.Play?.Profile.RoleChosen == false)
+                            {
+                                <div class="role-first">@Texts.RoleFirstTime</div>
+                            }
+                            <div class="role-list">
+                                @foreach (var r in SkinCatalog.Roles)
+                                {
+                                    var inUse = Session.Play?.Role == r;
+                                    <button class="role-cell @(pick == r ? "on" : "")" data-role="@r" data-in-use="@(inUse ? "true" : "false")" @onclick="() => Session.RolePick = r">
+                                        <span class="nm">@Texts.RoleName(r)</span>
+                                        @if (inUse) { <span class="tag">@Texts.RoleInUse</span> }
+                                    </button>
+                                }
+                            </div>
+                            <button class="btn lime role-confirm" data-act="role-confirm" disabled="@(!Session.CanPlay || (Session.Play?.Role == pick && Session.Play?.Profile.RoleChosen == true))" @onclick="() => Session.SelectRoleAsync(pick)">@Texts.RoleConfirm</button>
+                            <div class="skin-notes">@Texts.SkinShared</div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (Session.DrawResult is { } dr && dr.Receipt.SkinId is { } got)
+            {
+                @* 抽到后的结果页（B14-86）：揭晓动画可以跳过（这一抽早已存好，跳过不会多抽或少发）；装不装由玩家选，抽到不自动装备 *@
+                var gotDef = Session.Skins.Find(got);
+                var revealed = Session.DrawRevealed;
+                <div class="skin-over draw-result @(revealed ? "revealed" : "revealing")" data-skin="@got" data-duplicate="@(dr.Receipt.Duplicate ? "true" : "false")"
+                     data-guaranteed="@(dr.Receipt.Guaranteed ? "true" : "false")" data-tier="@gotDef?.Tier" data-seq="@dr.Seq" data-revealed="@(revealed ? "true" : "false")">
+                    @if (!revealed)
                     {
-                        <div class="last-draw" data-skin="@d.SkinId" data-duplicate="@(d.Duplicate ? "true" : "false")">
-                            @(d.Duplicate ? Texts.DrawDuplicate(d.SkinId!) : Texts.DrawNew(d.SkinId!))
+                        <div class="reveal-card tier-@(gotDef?.Tier?.ToString().ToLowerInvariant())" @key="dr.Seq"><span class="coin"></span></div>
+                        <button class="btn small skip" data-act="skip" @onclick="Session.SkipReveal">跳过</button>
+                    }
+                    else
+                    {
+                        <div class="result-main">
+                            <svg class="skin-preview result-preview" viewBox="@PreviewBox" data-preview="@got">
+                                <Bear Preview PreviewKey="result" Mode="FishingMode.Lure" Spot="new(0, 0)" Role="@CurrentRole"
+                                      Hat="@Look(SkinCategory.Hat, gotDef)" Cloth="@Look(SkinCategory.Cloth, gotDef)" Rod="@Look(SkinCategory.Rod, gotDef)" />
+                                <RigLayer X="@PreviewX" Y="@PreviewY" W="@PreviewW" H="@PreviewH" />
+                            </svg>
+                            <div class="result-side">
+                                <div class="item-head">
+                                    <span class="item-name">@Texts.SkinName(got)</span>
+                                    @if (gotDef?.Tier is { } gt) { <span class="tier-tag" data-tier="@gt">@Texts.Tier(gt)</span> }
+                                </div>
+                                <div class="result-line" data-stat="result">@(dr.Receipt.Duplicate ? Texts.DrawDuplicate(got) : Texts.DrawNew(got))</div>
+                                <div class="skin-desc">@Texts.SkinDescription(got)</div>
+                                <div class="result-actions">
+                                    @{ var wearingGot = Session.Play?.EquippedId(gotDef!.Category) == got; }
+                                    <button class="btn lime equip-drawn" data-act="equip-drawn" disabled="@(!Session.CanPlay || wearingGot)" @onclick="Session.EquipDrawnAsync">@(wearingGot ? Texts.StateEquipped : Texts.ActEquip)</button>
+                                    <button class="btn close-drawn" data-act="close-drawn" @onclick="Session.CloseDrawResult">关闭</button>
+                                </div>
+                                <div class="skin-notes">@Texts.EquipHelp</div>
+                            </div>
                         </div>
                     }
                 </div>
-            </div>
+            }
         </div>
         break;
 
@@ -525,10 +637,13 @@
                             @foreach (var m in room.Members)
                             {
                                 var host = m.Id == room.HostId;
-                                var (ch, rod, glove) = Outfit(m);
+                                var look = Outfit(m);
                                 <div class="member-row @(Session.SelectedMemberId == m.Id ? "on" : "")" data-member="@m.Id" data-self="@(m.IsSelf ? "true" : "false")" data-host="@(host ? "true" : "false")" data-mode="@m.Mode"
                                      @onclick="() => Session.SelectedMemberId = m.Id">
-                                    <svg viewBox="-180 -380 640 480" class="mini"><Bear Preview Mode="m.Mode" Spot="new(0, 0)" Character="@ch" Rod="@rod" Glove="@glove" /></svg>
+                                    <svg viewBox="@MiniBox" class="mini" data-member-look="@($"{look.Role} {look.Hat} {look.Cloth} {look.Rod}")">
+                                        <Bear Preview PreviewKey="@($"member-{m.Id}")" Mode="m.Mode" Spot="new(0, 0)" Role="@look.Role" Hat="@look.Hat" Cloth="@look.Cloth" Rod="@look.Rod" />
+                                        <RigLayer X="@MiniX" Y="@MiniY" W="@MiniW" H="@MiniH" />
+                                    </svg>
                                     <span class="who">
                                         <b class="nm">@m.Name</b>
                                         <span class="tags">
@@ -660,6 +775,29 @@
     </button>
 }
 
+@if ((Session.LegacyNotice || Session.RoleOffer) && Pet.State.Panel != Panel.Skin)
+{
+    @* 第一次进来的两条（B14）：旧档清退后的说明只提示一次（TXT-SKIN-022，B14-90）；还没选过角色时的选角色入口（TXT-ROLE-001/002，B14-80）。
+       放在左上角的天空里，不盖岸和水面、不拦选位；关掉以后这次不再出现 *@
+    <div class="first-notes">
+        @if (Session.LegacyNotice)
+        {
+            <div class="first-note solid" data-note="legacy-cleared">
+                <span class="txt">@Texts.LegacyCleared</span>
+                <button class="btn small" data-act="legacy-ok" @onclick="Session.DismissLegacyNotice">知道了</button>
+            </div>
+        }
+        @if (Session.RoleOffer)
+        {
+            <div class="first-note solid" data-note="role-offer">
+                <span class="txt">@Texts.RoleFirstTime</span>
+                <button class="btn small lime" data-act="role-offer" @onclick="OpenRoleOffer">@Texts.RoleEntry</button>
+                <button class="x" title="关闭" data-act="role-offer-close" @onclick="Session.DismissRoleOffer"><Icon Name="close" /></button>
+            </div>
+        }
+    </div>
+}
+
 @if (Session.Notice is { } notice)
 {
     <div class="notice solid @(Session.NoticeIsError ? "error" : "")" role="status" data-error="@(Session.NoticeIsError ? "true" : "false")">@notice</div>
@@ -728,16 +866,24 @@
 
     private int FoundCount => Session.FishCatalog.All.Count(s => Record(s.Id) != null);
 
-    private SkinDef? SkinFocus
+    private bool _odds;
+
+    /// <summary>皮肤页正在看的那件：选中的那件在当前页签里就是它，否则是这个页签装着的。</summary>
+    private SkinDef SkinFocus
     {
         get
         {
             var s = Session.Skins.Find(Session.SkinSelected);
-            return s != null && s.Category == Session.SkinTab ? s : Session.Skins.Find(Equipped(Session.SkinTab));
+            return s != null && s.Category == Session.SkinTab ? s : Session.Skins.Find(Equipped(Session.SkinTab)) ?? Session.Skins.BaseOf(Session.SkinTab);
         }
     }
 
-    private string Equipped(SkinCategory c) => Session.Play?.EquippedId(c) ?? Session.Skins.BaseOf(c).Id;
+    private string Equipped(SkinCategory c) => Session.Equipped(c);
+
+    private string CurrentRole => Session.Play?.Role ?? SkinCatalog.DefaultRole;
+
+    /// <summary>预览穿的：正在看的那件放到它的部位上（没拥有也能看，B14-85），其余两个部位是现在装着的。</summary>
+    private string Look(SkinCategory slot, SkinDef? focus) => focus != null && focus.Category == slot ? focus.Id : Equipped(slot);
 
 
     /// <summary>TXT-LEDGER-002</summary>
@@ -761,6 +907,7 @@
     /// <summary>鱼篓列表画出来以后，里面的新鱼算看过（02 §2.1）；账本页没显示列表，不算。</summary>
     protected override void OnAfterRender(bool firstRender)
     {
+        if (Session.DrawResult != null && !Session.DrawRevealed) Session.StartReveal();
         if (Pet.State.Panel != Panel.Basket || _ledger || Session.NewFishCount == 0) return;
         Session.MarkSeen(_shown);
     }
@@ -780,8 +927,17 @@
     private Task Close()
     {
         _ledger = false;
+        _odds = false;
+        Session.RolePickerOpen = false;
+        if (Session.DrawResult != null) Session.CloseDrawResult();
         Session.CancelSale();
         Pet.ClosePanel();
+        return OnChanged.InvokeAsync();
+    }
+
+    private Task OpenRoleOffer()
+    {
+        Session.OpenRolePicker();
         return OnChanged.InvokeAsync();
     }
 
@@ -812,10 +968,17 @@
 
     private bool SelectedSim => Session.SelectedMemberId is { } id && Session.Room?.Find(id) is { IsSimulated: true };
 
-    /// <summary>成员的外观：本人实时读自己的装备，模拟成员用样本（Q20）。</summary>
-    private (string Character, string Rod, string Glove) Outfit(RoomMember m) => m.IsSelf
-        ? (Equipped(SkinCategory.Character), Equipped(SkinCategory.Rod), Equipped(SkinCategory.Glove))
-        : (m.Character, m.Rod, m.Glove);
+    /// <summary>成员的外观（SIM-07）：本人读自己现在显示的（和场景里一致），别人读房间里的成员资料。</summary>
+    private (string Role, string Hat, string Cloth, string Rod) Outfit(RoomMember m) => m.IsSelf
+        ? (Session.ShownRole, Session.Shown(SkinCategory.Hat), Session.Shown(SkinCategory.Cloth), Session.Shown(SkinCategory.Rod))
+        : (m.Role, m.Hat, m.Cloth, m.Rod);
+
+    // 预览画框（场景单位，原点在脚点）：放下角色（约 260 高）、竿和默认水点
+    private static readonly string[] PriceLines = System.Text.RegularExpressions.Regex.Split(Texts.DrawPrice, "(?<=，)");
+    private const double PreviewX = -150, PreviewY = -260, PreviewW = 430, PreviewH = 300;
+    private static readonly string PreviewBox = $"{PreviewX} {PreviewY} {PreviewW} {PreviewH}";
+    private const double MiniX = -130, MiniY = -250, MiniW = 360, MiniH = 270;
+    private static readonly string MiniBox = $"{MiniX} {MiniY} {MiniW} {MiniH}";
 
     private static string ViewStateText(TankViewState? state) => state switch
     {

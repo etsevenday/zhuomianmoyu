@@ -106,18 +106,18 @@ public partial class B9CaseTests
         AssertConverged(lobby);
     }
 
-    [Test(Description = "B13-93 规则版本：版本串是构建号加 /r2；同一构建号下旧规则（/r1）或旧格式（只有构建号）进新房、新端进旧房都按版本不一致离开，房间不变")]
+    [Test(Description = "B13-93 规则版本：版本串是构建号加 /r 加规则版本（B13 是 r2，B14 起 r3，见 B14-103）；同一构建号下旧规则（/r1）或旧格式（只有构建号）进新房、新端进旧房都按版本不一致离开，房间不变")]
     public void Old_rules_cannot_share_a_room()
     {
-        Assert.That(Room.RulesVersion, Is.EqualTo(2));
+        Assert.That(Room.RulesVersion, Is.GreaterThanOrEqualTo(2));
         var now = RoomLink.WireVersion("b7");
-        Assert.That(now, Is.EqualTo("b7/r2"));
+        Assert.That(now, Is.EqualTo("b7/r" + Room.RulesVersion));
         Assert.That(RoomLink.WireVersion("b7", 1), Is.EqualTo("b7/r1"));
 
         var lobby = new Lobby();
         lobby.Enter("a", version: now);
         lobby.Enter("b", version: now);
-        Assert.That(lobby.Data["ver"], Is.EqualTo("b7/r2"));
+        Assert.That(lobby.Data["ver"], Is.EqualTo(now));
         var layout = Layout(lobby.Links["a"].Room!);
         foreach (var (id, old) in new[] { ("e", RoomLink.WireVersion("b7", 1)), ("g", "b7") })
         {

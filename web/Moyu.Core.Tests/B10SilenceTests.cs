@@ -142,8 +142,8 @@ public partial class B9CaseTests
         Assert.That(lobby.Sent.Where(s => s.From == "b").Select(s => s.Text).Distinct(), Is.EqualTo(new[] { "H" }));
         Assert.That(host.Find("b"), Is.Not.Null);
         // 这样回来的人以后换装，房主照样认
-        a.MemberData("b", ProfileOf("B", "CHAR_X"));
-        Assert.That(host.Find("b")!.Character, Is.EqualTo("CHAR_X"));
+        a.MemberData("b", ProfileOf("B", "F03"));
+        Assert.That(host.Find("b")!.Role, Is.EqualTo("F03"));
     }
 
     [Test(Description = "B10-44 好友动作：房里别人发来的出一条好友动作；不在房里的人、本人自己的不出")]

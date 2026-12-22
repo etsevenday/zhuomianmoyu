@@ -270,11 +270,11 @@ public class B3CaseTests
         Assert.That(room.SetMode("ghost", L), Is.EqualTo(RoomResult.NotFound));
     }
 
-    [Test(Description = "B3-14 成员默认显示基础人物、鱼竿、手套和场景，没设背景缸")]
+    [Test(Description = "B3-14 成员默认显示 F01、基础帽衣竿（B14 起，手套和场景已清退），没设背景缸")]
     public void Member_defaults_to_base_outfit()
     {
         var m = Sim("a");
-        Assert.That((m.Character, m.Rod, m.Glove, m.SceneSkin), Is.EqualTo(("BASE_CHAR", "BASE_ROD", "BASE_GLOVE", "BASE_SCENE")));
+        Assert.That((m.Role, m.Hat, m.Cloth, m.Rod), Is.EqualTo(("F01", "BASE_HAT", "BASE_CLOTH", "BASE_ROD")));
         Assert.That(m.Tank.TankId, Is.Null);
     }
 
@@ -303,14 +303,12 @@ public class B3CaseTests
     private static TankSnapshot ThreeFish() =>
         new("tank1", new[] { ("TMP_F001", 120), ("TMP_F002", 240), ("TMP_F005", 410) }, 20);
 
-    [Test(Description = "B3-12 共享主题和背景缸跟当前房主；迁移中没有；本人接任后是本人的")]
+    [Test(Description = "B3-12 共享背景缸跟当前房主（场景主题 B14 起清退，见 B14-77）；迁移中没有；本人接任后是本人的")]
     public void Shared_scene_follows_host()
     {
         var host = Sim("h");
-        host.SceneSkin = "WEB_SCENE_02";
         host.Tank = ThreeFish();
         var room = Room.Join(Maps, RoomKind.Simulated, host, M1, Me());
-        Assert.That(room.Host!.SceneSkin, Is.EqualTo("WEB_SCENE_02"));
         Assert.That(room.Host!.Tank.Fish, Has.Count.EqualTo(3));
         room.Remove("h");
         Assert.That(room.Host, Is.Null);

@@ -1,0 +1,3105 @@
+{
+ "schema": 1,
+ "batch": "B14",
+ "generated": "2026-12-18",
+ "source": {
+  "package": {
+   "name": "moyu-v11-art-review-2026-12-13.zip",
+   "bytes": 1927055323,
+   "sha256": "9625a185712b764b50dd0283e508668654ed407bb4d7c5505fe1b043b9826548"
+  },
+  "root": "G-wardrobe-v7/",
+  "loadOrder": [
+   "painted-data.js",
+   "painted-mixes.js",
+   "painted-solo.js",
+   "painted-previews.js",
+   "painted-eyes.js",
+   "painted-feet.js",
+   "round-v8/register.js",
+   "crane-v9/register.js"
+  ],
+  "logicFiles": {
+   "painted-rig.js": "c22c851ce1a059785bd3b58743c90709fedeeeba954814879b1f5646f6d2cb12",
+   "role-rig.js": "1228dc7cc31bd741ffa57d8cce9ed60c241da3ccb8b4fa4062d957ea3dc4c301",
+   "roles.js": "2153e414802b67bdcb50f0237b7564ce65c88f4ed096b5ee3ef6fb50b2859ebf",
+   "skins-data.js": "d9cd5b1651b9335fba2353dfe75bbbc09245b9749176bee21049ce39082eb098",
+   "skin-effects.js": "340ae9859c12fb740b33b228c77a69f7e6c96e17c82ecb0102f3eb5a02293c26",
+   "effects-gold.js": "479f97a656ee77f33863d3c63f79591598b78c86a12c38edcd9d412fba77bc36",
+   "effects-purple.js": "764578a6173f0f4a3732982d43a580bb8d2c39c5cec30df5fa4adf8a1aa775db",
+   "wardrobe-fit.js": "10202389c03fb691a6a9258b890c5575dc057d2a7f01f981a8a6b7a3a59bf096",
+   "round-v8/register.js": "49503d5af7ca7a9134ccebe23ef40ea7e89e6f5a40367d9e039ce76c4256d01e",
+   "crane-v9/register.js": "25d5435fe6a4d212c8f38253ae423a8b58ad5bcf424edb7b82e6fd51d20f49b4"
+  },
+  "notUsed": "见开发记录 B14 §2"
+ },
+ "tool": {
+  "script": "tools/art/b14-roles.py",
+  "encoder": "Pillow 12.2.0, libwebp 1.6.0",
+  "encode": "webp lossy quality 85, alpha_quality 100 (alpha lossless), method 6; pixel size unchanged; RGBA",
+  "fx": "effects-art sheets copied unchanged"
+ },
+ "paths": "所有 file 相对本清单所在目录 img/art/role/；文件名里的 10 位是内容 SHA-256 前缀",
+ "coords": {
+  "normalized": "ground/grip/eyes/nearPaw/feet/accents/hatAnchor/clothesAnchor/seatLine 是 0..1，相对 crop 区域（painted 状态 crop=整张图）",
+  "eyePatches": "[x,y,w,h,sx,sy,pad,ink]：原图像素坐标（转换后像素尺寸不变）。x,y,w,h 是瞳孔块，sx,sy 是取毛色盖眼的同尺寸源块，pad 是眼线到块边距，ink 是闭眼线色（role-rig.js paintedExpression L782-825）",
+  "scale": "role-rig.js L852：s=min(widthCap/crop.w, displayHeight/crop.h)，显示宽高=crop×s（设计像素）；脚点 ground 对齐钓位脚点",
+  "rodSkin": "rods[].grip/tip 是竿图像素；把图上 grip→握点、tip→程序算的竿尖（role-rig.js drawRodSkin L525-537、rodGeometry L473-488：竿尖=握点+rodScale×reach×(197 沿竿方向, 42×flex 法向)）",
+  "drawOrder": "接触阴影 → 水波 → (无近爪的成衣才先画竿) → 角色 → 竿 → 近爪（按 nearPaw 多边形裁出同一张变形后的角色图盖在竿柄上）→ 钓线 → 浮标/钩（role-rig.js draw L964-1121）",
+  "mounted": "mounted=true 的状态（坐具：衣装 fit=seat 的世界树/鹤庭/鲸背、萤市提灯 purple-firefly、或带 fixedBelow）身体不整体倾斜，seatLine 以下固定不动（role-rig.js L977-988、seatedShape L344-354）"
+ },
+ "roles": [
+  {
+   "id": "F01",
+   "artName": "墨豆",
+   "species": "企鹅",
+   "states": "states/F01.c2639ee98c.json",
+   "stateCount": 961,
+   "stateBytes": 1309573,
+   "imageBytes": 25219820,
+   "layers": {
+    "actors": 1,
+    "painted-solo": 55,
+    "painted-mix": 89,
+    "painted": 29,
+    "painted-preview": 756,
+    "crane-v9": 31
+   },
+   "fit": {
+    "brim": [
+     [
+      0.215,
+      0.133
+     ],
+     [
+      0.842,
+      0.147
+     ]
+    ],
+    "waist": [
+     [
+      0.09,
+      0.867
+     ],
+     [
+      0.935,
+      0.884
+     ]
+    ]
+   },
+   "pupilToGrip": 0.287,
+   "rolePivots": {
+    "ground": [
+     0.564,
+     0.9812
+    ],
+    "eyes": [
+     [
+      0.4728,
+      0.3258
+     ],
+     [
+      0.8099,
+      0.2826
+     ]
+    ],
+    "grip": [
+     0.69962,
+     0.6169
+    ],
+    "nearPaw": [
+     [
+      0.30292,
+      0.62535
+     ],
+     [
+      0.3853,
+      0.51455
+     ],
+     [
+      0.49556,
+      0.50423
+     ],
+     [
+      0.58809,
+      0.52488
+     ],
+     [
+      0.65019,
+      0.55023
+     ],
+     [
+      0.69075,
+      0.58028
+     ],
+     [
+      0.70849,
+      0.60469
+     ],
+     [
+      0.7199,
+      0.6338
+     ],
+     [
+      0.71229,
+      0.66197
+     ],
+     [
+      0.68821,
+      0.6939
+     ],
+     [
+      0.63878,
+      0.71455
+     ],
+     [
+      0.54246,
+      0.7277
+     ],
+     [
+      0.45247,
+      0.72207
+     ],
+     [
+      0.35488,
+      0.69765
+     ],
+     [
+      0.30292,
+      0.66854
+     ]
+    ],
+    "feet": [
+     {
+      "center": [
+       0.337,
+       0.938
+      ],
+      "radius": [
+       0.127,
+       0.078
+      ]
+     },
+     {
+      "center": [
+       0.807,
+       0.937
+      ],
+      "radius": [
+       0.13,
+       0.079
+      ]
+     }
+    ]
+   },
+   "roleAccents": [
+    {
+     "part": "左脚蹼",
+     "center": [
+      0.33,
+      0.944
+     ],
+     "radius": [
+      0.25,
+      0.12
+     ],
+     "direction": 1,
+     "delay": 0,
+     "lift": 1.35,
+     "catch": 3.65
+    },
+    {
+     "part": "右脚蹼",
+     "center": [
+      0.82,
+      0.947
+     ],
+     "radius": [
+      0.23,
+      0.12
+     ],
+     "direction": -1,
+     "delay": 49,
+     "lift": 1.35,
+     "catch": 3.65
+    }
+   ],
+   "eyeStyle": null
+  },
+  {
+   "id": "F02",
+   "artName": "糯耳",
+   "species": "垂耳兔",
+   "states": "states/F02.40a5e45a73.json",
+   "stateCount": 961,
+   "stateBytes": 1319311,
+   "imageBytes": 31267618,
+   "layers": {
+    "round-v8": 930,
+    "crane-v9": 31
+   },
+   "fit": {
+    "brim": [
+     [
+      0.396,
+      0.127
+     ],
+     [
+      0.826,
+      0.145
+     ]
+    ],
+    "waist": [
+     [
+      0.109,
+      0.857
+     ],
+     [
+      0.858,
+      0.881
+     ]
+    ]
+   },
+   "pupilToGrip": 0.279,
+   "rolePivots": {
+    "ground": [
+     0.5507,
+     0.9809
+    ],
+    "eyes": [
+     [
+      0.5815,
+      0.3441
+     ],
+     [
+      0.7879,
+      0.3154
+     ]
+    ],
+    "grip": [
+     0.66933,
+     0.68459
+    ],
+    "nearPaw": [
+     [
+      0.4561,
+      0.64158
+     ],
+     [
+      0.50855,
+      0.60454
+     ],
+     [
+      0.57355,
+      0.59618
+     ],
+     [
+      0.62486,
+      0.61768
+     ],
+     [
+      0.6545,
+      0.64516
+     ],
+     [
+      0.67503,
+      0.66906
+     ],
+     [
+      0.68415,
+      0.70012
+     ],
+     [
+      0.66819,
+      0.73596
+     ],
+     [
+      0.63512,
+      0.76225
+     ],
+     [
+      0.58495,
+      0.77419
+     ],
+     [
+      0.54048,
+      0.76941
+     ],
+     [
+      0.49373,
+      0.75747
+     ],
+     [
+      0.46066,
+      0.7264
+     ]
+    ],
+    "feet": [
+     {
+      "center": [
+       0.415,
+       0.922
+      ],
+      "radius": [
+       0.133,
+       0.07
+      ]
+     },
+     {
+      "center": [
+       0.745,
+       0.924
+      ],
+      "radius": [
+       0.11,
+       0.071
+      ]
+     }
+    ]
+   },
+   "roleAccents": [
+    {
+     "part": "近耳尖",
+     "center": [
+      0.33,
+      0.575
+     ],
+     "radius": [
+      0.22,
+      0.24
+     ],
+     "direction": 1,
+     "delay": 27,
+     "lift": 2.05,
+     "catch": 4.47
+    },
+    {
+     "part": "远耳尖",
+     "center": [
+      0.904,
+      0.562
+     ],
+     "radius": [
+      0.155,
+      0.235
+     ],
+     "direction": -1,
+     "delay": 61,
+     "lift": 1.67,
+     "catch": 3.78
+    }
+   ],
+   "eyeStyle": null
+  },
+  {
+   "id": "F03",
+   "artName": "圆尾",
+   "species": "水獭",
+   "states": "states/F03.700f1f95df.json",
+   "stateCount": 961,
+   "stateBytes": 1315180,
+   "imageBytes": 27038390,
+   "layers": {
+    "actors": 1,
+    "painted-solo": 55,
+    "painted-mix": 54,
+    "painted": 29,
+    "painted-preview": 791,
+    "crane-v9": 31
+   },
+   "fit": {
+    "brim": [
+     [
+      0.288,
+      0.166
+     ],
+     [
+      0.828,
+      0.147
+     ]
+    ],
+    "waist": [
+     [
+      0.27,
+      0.871
+     ],
+     [
+      0.883,
+      0.85
+     ]
+    ]
+   },
+   "pupilToGrip": 0.34,
+   "rolePivots": {
+    "ground": [
+     0.6538,
+     0.9824
+    ],
+    "eyes": [
+     [
+      0.6459,
+      0.2771
+     ],
+     [
+      0.882,
+      0.2449
+     ]
+    ],
+    "grip": [
+     0.74347,
+     0.63415
+    ],
+    "nearPaw": [
+     [
+      0.48695,
+      0.60683
+     ],
+     [
+      0.53916,
+      0.56293
+     ],
+     [
+      0.5891,
+      0.53951
+     ],
+     [
+      0.64699,
+      0.55707
+     ],
+     [
+      0.68899,
+      0.57366
+     ],
+     [
+      0.7185,
+      0.59512
+     ],
+     [
+      0.74347,
+      0.61463
+     ],
+     [
+      0.7605,
+      0.63512
+     ],
+     [
+      0.76277,
+      0.65756
+     ],
+     [
+      0.74347,
+      0.6878
+     ],
+     [
+      0.71283,
+      0.70634
+     ],
+     [
+      0.66629,
+      0.71805
+     ],
+     [
+      0.60953,
+      0.71902
+     ],
+     [
+      0.55278,
+      0.70732
+     ],
+     [
+      0.50511,
+      0.67415
+     ],
+     [
+      0.48922,
+      0.64293
+     ]
+    ],
+    "feet": [
+     {
+      "center": [
+       0.515,
+       0.926
+      ],
+      "radius": [
+       0.124,
+       0.066
+      ]
+     },
+     {
+      "center": [
+       0.845,
+       0.922
+      ],
+      "radius": [
+       0.115,
+       0.066
+      ]
+     }
+    ]
+   },
+   "roleAccents": [
+    {
+     "part": "尾梢",
+     "center": [
+      0.117,
+      0.895
+     ],
+     "radius": [
+      0.22,
+      0.16
+     ],
+     "direction": 1,
+     "delay": 30,
+     "lift": 1.8,
+     "catch": 4.66
+    }
+   ],
+   "eyeStyle": null
+  },
+  {
+   "id": "F04",
+   "artName": "团爪",
+   "species": "猫咪",
+   "states": "states/F04.6541945f60.json",
+   "stateCount": 961,
+   "stateBytes": 1318599,
+   "imageBytes": 27614758,
+   "layers": {
+    "actors": 1,
+    "painted-solo": 55,
+    "painted-mix": 52,
+    "painted": 29,
+    "painted-preview": 793,
+    "crane-v9": 31
+   },
+   "fit": {
+    "brim": [
+     [
+      0.344,
+      0.213
+     ],
+     [
+      0.854,
+      0.197
+     ]
+    ],
+    "waist": [
+     [
+      0.304,
+      0.852
+     ],
+     [
+      0.836,
+      0.882
+     ]
+    ]
+   },
+   "pupilToGrip": 0.294,
+   "rolePivots": {
+    "ground": [
+     0.6099,
+     0.9805
+    ],
+    "eyes": [
+     [
+      0.6658,
+      0.3823
+     ],
+     [
+      0.8919,
+      0.3484
+     ]
+    ],
+    "grip": [
+     0.72919,
+     0.68859
+    ],
+    "nearPaw": [
+     [
+      0.48323,
+      0.70298
+     ],
+     [
+      0.52298,
+      0.65879
+     ],
+     [
+      0.58012,
+      0.62384
+     ],
+     [
+      0.63975,
+      0.61973
+     ],
+     [
+      0.68447,
+      0.63412
+     ],
+     [
+      0.71429,
+      0.65673
+     ],
+     [
+      0.73789,
+      0.67523
+     ],
+     [
+      0.74658,
+      0.6999
+     ],
+     [
+      0.73292,
+      0.72559
+     ],
+     [
+      0.71553,
+      0.75437
+     ],
+     [
+      0.67453,
+      0.77184
+     ],
+     [
+      0.61988,
+      0.77801
+     ],
+     [
+      0.55776,
+      0.75848
+     ],
+     [
+      0.50062,
+      0.7369
+     ]
+    ],
+    "feet": [
+     {
+      "center": [
+       0.526,
+       0.937
+      ],
+      "radius": [
+       0.118,
+       0.061
+      ]
+     },
+     {
+      "center": [
+       0.751,
+       0.937
+      ],
+      "radius": [
+       0.109,
+       0.061
+      ]
+     }
+    ]
+   },
+   "roleAccents": [
+    {
+     "part": "近耳尖",
+     "center": [
+      0.361,
+      0.12
+     ],
+     "radius": [
+      0.18,
+      0.175
+     ],
+     "direction": 1,
+     "delay": 17,
+     "lift": 1.56,
+     "catch": 3.78
+    },
+    {
+     "part": "远耳尖",
+     "center": [
+      0.759,
+      0.073
+     ],
+     "radius": [
+      0.16,
+      0.146
+     ],
+     "direction": -1,
+     "delay": 52,
+     "lift": 1.34,
+     "catch": 3.28
+    }
+   ],
+   "eyeStyle": null
+  },
+  {
+   "id": "F05",
+   "artName": "栗团",
+   "species": "小熊猫",
+   "states": "states/F05.5ef8ca7ccf.json",
+   "stateCount": 961,
+   "stateBytes": 1325598,
+   "imageBytes": 27778688,
+   "layers": {
+    "actors": 1,
+    "painted-solo": 55,
+    "painted-mix": 64,
+    "painted": 29,
+    "painted-preview": 781,
+    "crane-v9": 31
+   },
+   "fit": {
+    "brim": [
+     [
+      0.303,
+      0.189
+     ],
+     [
+      0.872,
+      0.164
+     ]
+    ],
+    "waist": [
+     [
+      0.285,
+      0.844
+     ],
+     [
+      0.878,
+      0.862
+     ]
+    ]
+   },
+   "pupilToGrip": 0.302,
+   "rolePivots": {
+    "ground": [
+     0.6406,
+     0.9811
+    ],
+    "eyes": [
+     [
+      0.5998,
+      0.3252
+     ],
+     [
+      0.7923,
+      0.3199
+     ]
+    ],
+    "grip": [
+     0.72695,
+     0.69182
+    ],
+    "nearPaw": [
+     [
+      0.45041,
+      0.67655
+     ],
+     [
+      0.50525,
+      0.64241
+     ],
+     [
+      0.56359,
+      0.61186
+     ],
+     [
+      0.61494,
+      0.60737
+     ],
+     [
+      0.67095,
+      0.62713
+     ],
+     [
+      0.71062,
+      0.6496
+     ],
+     [
+      0.73396,
+      0.66846
+     ],
+     [
+      0.74912,
+      0.69362
+     ],
+     [
+      0.74329,
+      0.71788
+     ],
+     [
+      0.72579,
+      0.74304
+     ],
+     [
+      0.68028,
+      0.7637
+     ],
+     [
+      0.63594,
+      0.75382
+     ],
+     [
+      0.5811,
+      0.75382
+     ],
+     [
+      0.52392,
+      0.73495
+     ],
+     [
+      0.47958,
+      0.70979
+     ]
+    ],
+    "feet": [
+     {
+      "center": [
+       0.557,
+       0.928
+      ],
+      "radius": [
+       0.117,
+       0.06
+      ]
+     },
+     {
+      "center": [
+       0.82,
+       0.925
+      ],
+      "radius": [
+       0.109,
+       0.06
+      ]
+     }
+    ]
+   },
+   "roleAccents": [
+    {
+     "part": "尾梢",
+     "center": [
+      0.15,
+      0.86
+     ],
+     "radius": [
+      0.25,
+      0.17
+     ],
+     "direction": 1,
+     "delay": 32,
+     "lift": 1.53,
+     "catch": 3.78
+    }
+   ],
+   "eyeStyle": null
+  },
+  {
+   "id": "F06",
+   "artName": "薯伯",
+   "species": "水豚",
+   "states": "states/F06.0f2efbb695.json",
+   "stateCount": 961,
+   "stateBytes": 1345663,
+   "imageBytes": 27042494,
+   "layers": {
+    "actors": 1,
+    "painted-solo": 55,
+    "painted-mix": 143,
+    "painted": 29,
+    "painted-preview": 702,
+    "crane-v9": 31
+   },
+   "fit": {
+    "brim": [
+     [
+      0.329,
+      0.175
+     ],
+     [
+      0.881,
+      0.151
+     ]
+    ],
+    "waist": [
+     [
+      0.117,
+      0.835
+     ],
+     [
+      0.827,
+      0.867
+     ]
+    ]
+   },
+   "pupilToGrip": 0.383,
+   "rolePivots": {
+    "ground": [
+     0.4689,
+     0.9792
+    ],
+    "eyes": [
+     [
+      0.583,
+      0.228
+     ],
+     [
+      0.789,
+      0.205
+     ]
+    ],
+    "grip": [
+     0.67761,
+     0.71403
+    ],
+    "nearPaw": [
+     [
+      0.46542,
+      0.70588
+     ],
+     [
+      0.51934,
+      0.68054
+     ],
+     [
+      0.56741,
+      0.66606
+     ],
+     [
+      0.61665,
+      0.65973
+     ],
+     [
+      0.6483,
+      0.67783
+     ],
+     [
+      0.67526,
+      0.69231
+     ],
+     [
+      0.6905,
+      0.71584
+     ],
+     [
+      0.68816,
+      0.73937
+     ],
+     [
+      0.66237,
+      0.76109
+     ],
+     [
+      0.6272,
+      0.77557
+     ],
+     [
+      0.57796,
+      0.77466
+     ],
+     [
+      0.53224,
+      0.7638
+     ],
+     [
+      0.49355,
+      0.75294
+     ],
+     [
+      0.46542,
+      0.7276
+     ]
+    ],
+    "feet": [
+     {
+      "center": [
+       0.35,
+       0.947
+      ],
+      "radius": [
+       0.129,
+       0.054
+      ]
+     },
+     {
+      "center": [
+       0.653,
+       0.947
+      ],
+      "radius": [
+       0.125,
+       0.054
+      ]
+     }
+    ]
+   },
+   "roleAccents": [
+    {
+     "part": "近耳",
+     "center": [
+      0.33,
+      0.123
+     ],
+     "radius": [
+      0.155,
+      0.127
+     ],
+     "direction": 1,
+     "delay": 16,
+     "lift": 1.24,
+     "catch": 3
+    },
+    {
+     "part": "远耳",
+     "center": [
+      0.647,
+      0.059
+     ],
+     "radius": [
+      0.133,
+      0.13
+     ],
+     "direction": -1,
+     "delay": 49,
+     "lift": 1.09,
+     "catch": 2.65
+    }
+   ],
+   "eyeStyle": "half-lidded"
+  }
+ ],
+ "slots": {
+  "keys": [
+   "base",
+   "white-dawn",
+   "white-knit",
+   "white-ferry",
+   "white-market",
+   "white-birch",
+   "white-linen",
+   "green-frog",
+   "green-orange",
+   "green-ginkgo",
+   "green-courier",
+   "green-tea",
+   "green-heron",
+   "blue-porcelain",
+   "blue-frostwood",
+   "blue-swallow",
+   "blue-chart",
+   "blue-festival",
+   "blue-glaze",
+   "purple-kite",
+   "purple-moth",
+   "purple-ink",
+   "purple-quartz",
+   "purple-firefly",
+   "purple-aurora",
+   "gold-sun",
+   "gold-crane",
+   "gold-whale",
+   "gold-hour",
+   "gold-wish",
+   "gold-koi"
+  ],
+  "empty": "base"
+ },
+ "items": [
+  {
+   "id": "HAT_white-dawn",
+   "slot": "hat",
+   "theme": "white-dawn",
+   "tier": "white",
+   "artName": "麦穗软包巾",
+   "fit": "band",
+   "effect": null
+  },
+  {
+   "id": "CLOTH_white-dawn",
+   "slot": "clothes",
+   "theme": "white-dawn",
+   "tier": "white",
+   "artName": "晨耕褶纹罩衫",
+   "fit": "smock",
+   "effect": null
+  },
+  {
+   "id": "ROD_white-dawn",
+   "slot": "rod",
+   "theme": "white-dawn",
+   "tier": "white",
+   "artName": "白桦晨钓竿",
+   "fit": null,
+   "effect": null
+  },
+  {
+   "id": "HAT_white-knit",
+   "slot": "hat",
+   "theme": "white-knit",
+   "tier": "white",
+   "artName": "炭栗发球帽",
+   "fit": "cap",
+   "effect": null
+  },
+  {
+   "id": "CLOTH_white-knit",
+   "slot": "clothes",
+   "theme": "white-knit",
+   "tier": "white",
+   "artName": "火塘费尔岛毛衫",
+   "fit": "knit",
+   "effect": null
+  },
+  {
+   "id": "ROD_white-knit",
+   "slot": "rod",
+   "theme": "white-knit",
+   "tier": "white",
+   "artName": "烟棕木把竿",
+   "fit": null,
+   "effect": null
+  },
+  {
+   "id": "HAT_white-ferry",
+   "slot": "hat",
+   "theme": "white-ferry",
+   "tier": "white",
+   "artName": "南风长后檐",
+   "fit": "broad",
+   "effect": null
+  },
+  {
+   "id": "CLOTH_white-ferry",
+   "slot": "clothes",
+   "theme": "white-ferry",
+   "tier": "white",
+   "artName": "渡头油布长衣",
+   "fit": "longcoat",
+   "effect": null
+  },
+  {
+   "id": "ROD_white-ferry",
+   "slot": "rod",
+   "theme": "white-ferry",
+   "tier": "white",
+   "artName": "芦梗轻木竿",
+   "fit": null,
+   "effect": null
+  },
+  {
+   "id": "HAT_white-market",
+   "slot": "hat",
+   "theme": "white-market",
+   "tier": "white",
+   "artName": "砂锅店折厨帽",
+   "fit": "tall",
+   "effect": null
+  },
+  {
+   "id": "CLOTH_white-market",
+   "slot": "clothes",
+   "theme": "white-market",
+   "tier": "white",
+   "artName": "豆汤交叉围裙",
+   "fit": "apron",
+   "effect": null
+  },
+  {
+   "id": "ROD_white-market",
+   "slot": "rod",
+   "theme": "white-market",
+   "tier": "white",
+   "artName": "细麻旧木竿",
+   "fit": null,
+   "effect": null
+  },
+  {
+   "id": "HAT_white-birch",
+   "slot": "hat",
+   "theme": "white-birch",
+   "tier": "white",
+   "artName": "刨花护目镜",
+   "fit": "goggles",
+   "effect": null
+  },
+  {
+   "id": "CLOTH_white-birch",
+   "slot": "clothes",
+   "theme": "white-birch",
+   "tier": "white",
+   "artName": "刨木背带工装",
+   "fit": "overalls",
+   "effect": null
+  },
+  {
+   "id": "ROD_white-birch",
+   "slot": "rod",
+   "theme": "white-birch",
+   "tier": "white",
+   "artName": "楔纹练习竿",
+   "fit": null,
+   "effect": null
+  },
+  {
+   "id": "HAT_white-linen",
+   "slot": "hat",
+   "theme": "white-linen",
+   "tier": "white",
+   "artName": "盐白平顶草帽",
+   "fit": "flat",
+   "effect": null
+  },
+  {
+   "id": "CLOTH_white-linen",
+   "slot": "clothes",
+   "theme": "white-linen",
+   "tier": "white",
+   "artName": "蓝边水手领衫",
+   "fit": "sailor",
+   "effect": null
+  },
+  {
+   "id": "ROD_white-linen",
+   "slot": "rod",
+   "theme": "white-linen",
+   "tier": "white",
+   "artName": "蒲草细柄竿",
+   "fit": null,
+   "effect": null
+  },
+  {
+   "id": "HAT_green-frog",
+   "slot": "hat",
+   "theme": "green-frog",
+   "tier": "green",
+   "artName": "蛙眼泳盔",
+   "fit": "hood",
+   "effect": null
+  },
+  {
+   "id": "CLOTH_green-frog",
+   "slot": "clothes",
+   "theme": "green-frog",
+   "tier": "green",
+   "artName": "荷叶侧扣救生衣",
+   "fit": "padded",
+   "effect": null
+  },
+  {
+   "id": "ROD_green-frog",
+   "slot": "rod",
+   "theme": "green-frog",
+   "tier": "green",
+   "artName": "莲脉听雨",
+   "fit": null,
+   "effect": null
+  },
+  {
+   "id": "HAT_green-orange",
+   "slot": "hat",
+   "theme": "green-orange",
+   "tier": "green",
+   "artName": "橘叶斜贝雷",
+   "fit": "slouch",
+   "effect": null
+  },
+  {
+   "id": "CLOTH_green-orange",
+   "slot": "clothes",
+   "theme": "green-orange",
+   "tier": "green",
+   "artName": "木柑包裹采果裙",
+   "fit": "skirt",
+   "effect": null
+  },
+  {
+   "id": "ROD_green-orange",
+   "slot": "rod",
+   "theme": "green-orange",
+   "tier": "green",
+   "artName": "柑枝打潮",
+   "fit": null,
+   "effect": null
+  },
+  {
+   "id": "HAT_green-ginkgo",
+   "slot": "hat",
+   "theme": "green-ginkgo",
+   "tier": "green",
+   "artName": "卷叶钟形帽",
+   "fit": "bell",
+   "effect": null
+  },
+  {
+   "id": "CLOTH_green-ginkgo",
+   "slot": "clothes",
+   "theme": "green-ginkgo",
+   "tier": "green",
+   "artName": "秋汀大袖短襦",
+   "fit": "wrap",
+   "effect": null
+  },
+  {
+   "id": "ROD_green-ginkgo",
+   "slot": "rod",
+   "theme": "green-ginkgo",
+   "tier": "green",
+   "artName": "金扇叶骨",
+   "fit": null,
+   "effect": null
+  },
+  {
+   "id": "HAT_green-courier",
+   "slot": "hat",
+   "theme": "green-courier",
+   "tier": "green",
+   "artName": "蜜苔双翼盔",
+   "fit": "earflap",
+   "effect": null
+  },
+  {
+   "id": "CLOTH_green-courier",
+   "slot": "clothes",
+   "theme": "green-courier",
+   "tier": "green",
+   "artName": "水路邮差斜挎袋",
+   "fit": "sling",
+   "effect": null
+  },
+  {
+   "id": "ROD_green-courier",
+   "slot": "rod",
+   "theme": "green-courier",
+   "tier": "green",
+   "artName": "河驿折尺",
+   "fit": null,
+   "effect": null
+  },
+  {
+   "id": "HAT_green-tea",
+   "slot": "hat",
+   "theme": "green-tea",
+   "tier": "green",
+   "artName": "结绳茶布额带",
+   "fit": "band",
+   "effect": null
+  },
+  {
+   "id": "CLOTH_green-tea",
+   "slot": "clothes",
+   "theme": "green-tea",
+   "tier": "green",
+   "artName": "茶焙斜门窄袖衫",
+   "fit": "tunic",
+   "effect": null
+  },
+  {
+   "id": "ROD_green-tea",
+   "slot": "rod",
+   "theme": "green-tea",
+   "tier": "green",
+   "artName": "焙茶千丝竹",
+   "fit": null,
+   "effect": null
+  },
+  {
+   "id": "HAT_green-heron",
+   "slot": "hat",
+   "theme": "green-heron",
+   "tier": "green",
+   "artName": "苇心尖顶箬笠",
+   "fit": "cone",
+   "effect": null
+  },
+  {
+   "id": "CLOTH_green-heron",
+   "slot": "clothes",
+   "theme": "green-heron",
+   "tier": "green",
+   "artName": "盐泥连身涉水裤",
+   "fit": "overalls",
+   "effect": null
+  },
+  {
+   "id": "ROD_green-heron",
+   "slot": "rod",
+   "theme": "green-heron",
+   "tier": "green",
+   "artName": "滩涂苇笔",
+   "fit": null,
+   "effect": null
+  },
+  {
+   "id": "HAT_blue-porcelain",
+   "slot": "hat",
+   "theme": "blue-porcelain",
+   "tier": "blue",
+   "artName": "白釉花簪",
+   "fit": "sidePin",
+   "effect": null
+  },
+  {
+   "id": "CLOTH_blue-porcelain",
+   "slot": "clothes",
+   "theme": "blue-porcelain",
+   "tier": "blue",
+   "artName": "浪纹围湛工服",
+   "fit": "apron",
+   "effect": null
+  },
+  {
+   "id": "ROD_blue-porcelain",
+   "slot": "rod",
+   "theme": "blue-porcelain",
+   "tier": "blue",
+   "artName": "釉龙吐线杖",
+   "fit": null,
+   "effect": null
+  },
+  {
+   "id": "HAT_blue-frostwood",
+   "slot": "hat",
+   "theme": "blue-frostwood",
+   "tier": "blue",
+   "artName": "霜杉护耳帽",
+   "fit": "earflap",
+   "effect": null
+  },
+  {
+   "id": "CLOTH_blue-frostwood",
+   "slot": "clothes",
+   "theme": "blue-frostwood",
+   "tier": "blue",
+   "artName": "雪木牛角扣短外套",
+   "fit": "jacket",
+   "effect": null
+  },
+  {
+   "id": "ROD_blue-frostwood",
+   "slot": "rod",
+   "theme": "blue-frostwood",
+   "tier": "blue",
+   "artName": "鹿角霜叉",
+   "fit": null,
+   "effect": null
+  },
+  {
+   "id": "HAT_blue-swallow",
+   "slot": "hat",
+   "theme": "blue-swallow",
+   "tier": "blue",
+   "artName": "轻翼飞行耳麦",
+   "fit": "visor",
+   "effect": null
+  },
+  {
+   "id": "CLOTH_blue-swallow",
+   "slot": "clothes",
+   "theme": "blue-swallow",
+   "tier": "blue",
+   "artName": "青燕滑翔背架",
+   "fit": "back",
+   "effect": null
+  },
+  {
+   "id": "ROD_blue-swallow",
+   "slot": "rod",
+   "theme": "blue-swallow",
+   "tier": "blue",
+   "artName": "雨燕滑翼尺",
+   "fit": null,
+   "effect": null
+  },
+  {
+   "id": "HAT_blue-chart",
+   "slot": "hat",
+   "theme": "blue-chart",
+   "tier": "blue",
+   "artName": "海图船长三角帽",
+   "fit": "broad",
+   "effect": null
+  },
+  {
+   "id": "CLOTH_blue-chart",
+   "slot": "clothes",
+   "theme": "blue-chart",
+   "tier": "blue",
+   "artName": "海雾手摇风机",
+   "fit": "side",
+   "effect": null
+  },
+  {
+   "id": "ROD_blue-chart",
+   "slot": "rod",
+   "theme": "blue-chart",
+   "tier": "blue",
+   "artName": "潮向量规",
+   "fit": null,
+   "effect": null
+  },
+  {
+   "id": "HAT_blue-festival",
+   "slot": "hat",
+   "theme": "blue-festival",
+   "tier": "blue",
+   "artName": "潮鼓薄纱额冠",
+   "fit": "tiara",
+   "effect": null
+  },
+  {
+   "id": "CLOTH_blue-festival",
+   "slot": "clothes",
+   "theme": "blue-festival",
+   "tier": "blue",
+   "artName": "岛祭宽袖法被",
+   "fit": "wrap",
+   "effect": null
+  },
+  {
+   "id": "ROD_blue-festival",
+   "slot": "rod",
+   "theme": "blue-festival",
+   "tier": "blue",
+   "artName": "潮鼓耳木槌",
+   "fit": null,
+   "effect": null
+  },
+  {
+   "id": "HAT_blue-glaze",
+   "slot": "hat",
+   "theme": "blue-glaze",
+   "tier": "blue",
+   "artName": "莓汽透明防护面屏",
+   "fit": "visor",
+   "effect": null
+  },
+  {
+   "id": "CLOTH_blue-glaze",
+   "slot": "clothes",
+   "theme": "blue-glaze",
+   "tier": "blue",
+   "artName": "软糖管线工具腰封",
+   "fit": "belt",
+   "effect": null
+  },
+  {
+   "id": "ROD_blue-glaze",
+   "slot": "rod",
+   "theme": "blue-glaze",
+   "tier": "blue",
+   "artName": "莓汽糖管",
+   "fit": null,
+   "effect": null
+  },
+  {
+   "id": "HAT_purple-kite",
+   "slot": "hat",
+   "theme": "purple-kite",
+   "tier": "purple",
+   "artName": "缎鸢木翼发扣",
+   "fit": "sidePin",
+   "effect": "雾丝"
+  },
+  {
+   "id": "CLOTH_purple-kite",
+   "slot": "clothes",
+   "theme": "purple-kite",
+   "tier": "purple",
+   "artName": "云轨折叠翼架",
+   "fit": "back",
+   "effect": "雾丝"
+  },
+  {
+   "id": "ROD_purple-kite",
+   "slot": "rod",
+   "theme": "purple-kite",
+   "tier": "purple",
+   "artName": "折骨纸鸢",
+   "fit": null,
+   "effect": "雾丝"
+  },
+  {
+   "id": "HAT_purple-moth",
+   "slot": "hat",
+   "theme": "purple-moth",
+   "tier": "purple",
+   "artName": "灯蛾触角头箍",
+   "fit": "tiara",
+   "effect": "蛾粉"
+  },
+  {
+   "id": "CLOTH_purple-moth",
+   "slot": "clothes",
+   "theme": "purple-moth",
+   "tier": "purple",
+   "artName": "双翅绒领大衣",
+   "fit": "longcoat",
+   "effect": "蛾粉"
+  },
+  {
+   "id": "ROD_purple-moth",
+   "slot": "rod",
+   "theme": "purple-moth",
+   "tier": "purple",
+   "artName": "灯蛾触须钩",
+   "fit": null,
+   "effect": "蛾粉"
+  },
+  {
+   "id": "HAT_purple-ink",
+   "slot": "hat",
+   "theme": "purple-ink",
+   "tier": "purple",
+   "artName": "磁流焊接面罩",
+   "fit": "visor",
+   "effect": "电弧引流"
+  },
+  {
+   "id": "CLOTH_purple-ink",
+   "slot": "clothes",
+   "theme": "purple-ink",
+   "tier": "purple",
+   "artName": "炉口耐热护身装",
+   "fit": "armor",
+   "effect": "电弧引流"
+  },
+  {
+   "id": "ROD_purple-ink",
+   "slot": "rod",
+   "theme": "purple-ink",
+   "tier": "purple",
+   "artName": "铸钢雷纹竿",
+   "fit": null,
+   "effect": "电弧引流"
+  },
+  {
+   "id": "HAT_purple-quartz",
+   "slot": "hat",
+   "theme": "purple-quartz",
+   "tier": "purple",
+   "artName": "石英裂壳工盔",
+   "fit": "helmet",
+   "effect": "晶屑"
+  },
+  {
+   "id": "CLOTH_purple-quartz",
+   "slot": "clothes",
+   "theme": "purple-quartz",
+   "tier": "purple",
+   "artName": "晶核载物箱",
+   "fit": "back",
+   "effect": "晶屑"
+  },
+  {
+   "id": "ROD_purple-quartz",
+   "slot": "rod",
+   "theme": "purple-quartz",
+   "tier": "purple",
+   "artName": "晶洞错节矿杖",
+   "fit": null,
+   "effect": "晶屑"
+  },
+  {
+   "id": "HAT_purple-firefly",
+   "slot": "hat",
+   "theme": "purple-firefly",
+   "tier": "purple",
+   "artName": "栖萤提灯簪",
+   "fit": "sidePin",
+   "effect": "幽萤"
+  },
+  {
+   "id": "CLOTH_purple-firefly",
+   "slot": "clothes",
+   "theme": "purple-firefly",
+   "tier": "purple",
+   "artName": "夜摊三足营灯",
+   "fit": "side",
+   "effect": "幽萤"
+  },
+  {
+   "id": "ROD_purple-firefly",
+   "slot": "rod",
+   "theme": "purple-firefly",
+   "tier": "purple",
+   "artName": "萤茧采光勺",
+   "fit": null,
+   "effect": "幽萤"
+  },
+  {
+   "id": "HAT_purple-aurora",
+   "slot": "hat",
+   "theme": "purple-aurora",
+   "tier": "purple",
+   "artName": "星野针织巴拉克拉瓦",
+   "fit": "hood",
+   "effect": "极光"
+  },
+  {
+   "id": "CLOTH_purple-aurora",
+   "slot": "clothes",
+   "theme": "purple-aurora",
+   "tier": "purple",
+   "artName": "极地绗缝连身服",
+   "fit": "overalls",
+   "effect": "极光"
+  },
+  {
+   "id": "ROD_purple-aurora",
+   "slot": "rod",
+   "theme": "purple-aurora",
+   "tier": "purple",
+   "artName": "极光雪橇刃梢",
+   "fit": null,
+   "effect": "极光"
+  },
+  {
+   "id": "HAT_gold-sun",
+   "slot": "hat",
+   "theme": "gold-sun",
+   "tier": "gold",
+   "artName": "曙翼天使环",
+   "fit": "halo",
+   "effect": "万枝破晓"
+  },
+  {
+   "id": "CLOTH_gold-sun",
+   "slot": "clothes",
+   "theme": "gold-sun",
+   "tier": "gold",
+   "artName": "年轮根座",
+   "fit": "seat",
+   "effect": "万枝破晓"
+  },
+  {
+   "id": "ROD_gold-sun",
+   "slot": "rod",
+   "theme": "gold-sun",
+   "tier": "gold",
+   "artName": "世界树初枝",
+   "fit": null,
+   "effect": "万枝破晓"
+  },
+  {
+   "id": "HAT_gold-crane",
+   "slot": "hat",
+   "theme": "gold-crane",
+   "tier": "gold",
+   "artName": "鹤羽前庭礼冠",
+   "fit": "tiara",
+   "effect": "云丝"
+  },
+  {
+   "id": "CLOTH_gold-crane",
+   "slot": "clothes",
+   "theme": "gold-crane",
+   "tier": "gold",
+   "artName": "纸鹤仪仗圆台",
+   "fit": "seat",
+   "effect": "云丝"
+  },
+  {
+   "id": "ROD_gold-crane",
+   "slot": "rod",
+   "theme": "gold-crane",
+   "tier": "gold",
+   "artName": "丹顶纸羽折骨",
+   "fit": null,
+   "effect": "云丝"
+  },
+  {
+   "id": "HAT_gold-whale",
+   "slot": "hat",
+   "theme": "gold-whale",
+   "tier": "gold",
+   "artName": "鱼群水镜圆盔",
+   "fit": "dome",
+   "effect": "鲸潮环"
+  },
+  {
+   "id": "CLOTH_gold-whale",
+   "slot": "clothes",
+   "theme": "gold-whale",
+   "tier": "gold",
+   "artName": "鲸腹浮舱",
+   "fit": "seat",
+   "effect": "鲸潮环"
+  },
+  {
+   "id": "ROD_gold-whale",
+   "slot": "rod",
+   "theme": "gold-whale",
+   "tier": "gold",
+   "artName": "沉鲸弧肋",
+   "fit": null,
+   "effect": "鲸潮环"
+  },
+  {
+   "id": "HAT_gold-hour",
+   "slot": "hat",
+   "theme": "gold-hour",
+   "tier": "gold",
+   "artName": "齿轮钟塔高礼帽",
+   "fit": "tall",
+   "effect": "时砂"
+  },
+  {
+   "id": "CLOTH_gold-hour",
+   "slot": "clothes",
+   "theme": "gold-hour",
+   "tier": "gold",
+   "artName": "时砂维修束带",
+   "fit": "belt",
+   "effect": "时砂"
+  },
+  {
+   "id": "ROD_gold-hour",
+   "slot": "rod",
+   "theme": "gold-hour",
+   "tier": "gold",
+   "artName": "逆刻擒纵长臂",
+   "fit": null,
+   "effect": "时砂"
+  },
+  {
+   "id": "HAT_gold-wish",
+   "slot": "hat",
+   "theme": "gold-wish",
+   "tier": "gold",
+   "artName": "柿枝云肩蝶发冠",
+   "fit": "tiara",
+   "effect": "瑞芒"
+  },
+  {
+   "id": "CLOTH_gold-wish",
+   "slot": "clothes",
+   "theme": "gold-wish",
+   "tier": "gold",
+   "artName": "柿绣圆领节衣",
+   "fit": "tunic",
+   "effect": "瑞芒"
+  },
+  {
+   "id": "ROD_gold-wish",
+   "slot": "rod",
+   "theme": "gold-wish",
+   "tier": "gold",
+   "artName": "熟柿走马灯挑杆",
+   "fit": null,
+   "effect": "瑞芒"
+  },
+  {
+   "id": "HAT_gold-koi",
+   "slot": "hat",
+   "theme": "gold-koi",
+   "tier": "gold",
+   "artName": "鲤旗转轴顶饰",
+   "fit": "sidePin",
+   "effect": "锦纹波"
+  },
+  {
+   "id": "CLOTH_gold-koi",
+   "slot": "clothes",
+   "theme": "gold-koi",
+   "tier": "gold",
+   "artName": "朱鲤醒狮巡游甲",
+   "fit": "armor",
+   "effect": "锦纹波"
+  },
+  {
+   "id": "ROD_gold-koi",
+   "slot": "rod",
+   "theme": "gold-koi",
+   "tier": "gold",
+   "artName": "飞鲤招潮旗",
+   "fit": null,
+   "effect": "锦纹波"
+  }
+ ],
+ "defaults": {
+  "BASE_HAT": "帽位空：状态键里 hat=base",
+  "BASE_CLOTH": "衣位空：状态键里 body=base",
+  "BASE_ROD": {
+   "procedural": true,
+   "note": "没有竿图：role-rig.js drawRod L502-523 程序画的竿（柄 -18..20 宽 11.6/7.2 色 #795c49，绕线轮 point(22,7.6) 半径 5.4 色 #d0a66f，竿身三次贝塞尔 point(14)→point(65)→point(143,-15×flex)→竿尖，宽 6.7/3.35 色 #b8926d，描边 #362b26）"
+  },
+  "bareWithoutPaintedBase": "只有 F02 有成衣登记的裸装；其余五只的 base_base 是 roles.js 的整角图（painted=false，按 crop 裁，眼睛按 eyes 程序画，F06 eyeStyle=half-lidded）"
+ },
+ "rods": {
+  "white-dawn": {
+   "id": "ROD_white-dawn",
+   "file": "rod/white-dawn.b66a71fd3a.webp",
+   "size": [
+    1377,
+    385
+   ],
+   "grip": [
+    161,
+    216
+   ],
+   "tip": [
+    1366,
+    25
+   ],
+   "kind": "traditional",
+   "material": "传统竿",
+   "reach": 1,
+   "reachDefault": true
+  },
+  "white-knit": {
+   "id": "ROD_white-knit",
+   "file": "rod/white-knit.fa1acb44f4.webp",
+   "size": [
+    1364,
+    362
+   ],
+   "grip": [
+    160,
+    215.5
+   ],
+   "tip": [
+    1353,
+    26
+   ],
+   "kind": "traditional",
+   "material": "传统竿",
+   "reach": 1,
+   "reachDefault": true
+  },
+  "white-ferry": {
+   "id": "ROD_white-ferry",
+   "file": "rod/white-ferry.f4013cd127.webp",
+   "size": [
+    1401,
+    370
+   ],
+   "grip": [
+    164,
+    202
+   ],
+   "tip": [
+    1390,
+    27.5
+   ],
+   "kind": "traditional",
+   "material": "传统竿",
+   "reach": 1,
+   "reachDefault": true
+  },
+  "white-market": {
+   "id": "ROD_white-market",
+   "file": "rod/white-market.10542b7a3f.webp",
+   "size": [
+    1404,
+    365
+   ],
+   "grip": [
+    164,
+    218.5
+   ],
+   "tip": [
+    1393,
+    25.5
+   ],
+   "kind": "traditional",
+   "material": "传统竿",
+   "reach": 1,
+   "reachDefault": true
+  },
+  "white-birch": {
+   "id": "ROD_white-birch",
+   "file": "rod/white-birch.58d21c08ac.webp",
+   "size": [
+    1405,
+    376
+   ],
+   "grip": [
+    164,
+    195.5
+   ],
+   "tip": [
+    1394,
+    26.5
+   ],
+   "kind": "traditional",
+   "material": "传统竿",
+   "reach": 1,
+   "reachDefault": true
+  },
+  "white-linen": {
+   "id": "ROD_white-linen",
+   "file": "rod/white-linen.74d6108785.webp",
+   "size": [
+    1402,
+    365
+   ],
+   "grip": [
+    164,
+    212.5
+   ],
+   "tip": [
+    1391,
+    27
+   ],
+   "kind": "traditional",
+   "material": "传统竿",
+   "reach": 1,
+   "reachDefault": true
+  },
+  "green-frog": {
+   "id": "ROD_green-frog",
+   "file": "rod/green-frog.644a474d2b.webp",
+   "size": [
+    2058,
+    480
+   ],
+   "grip": [
+    284,
+    382.5
+   ],
+   "tip": [
+    2033,
+    216.5
+   ],
+   "kind": "distinct",
+   "material": "荷茎",
+   "reach": 0.93,
+   "reachDefault": false
+  },
+  "green-orange": {
+   "id": "ROD_green-orange",
+   "file": "rod/green-orange.688c93cf2a.webp",
+   "size": [
+    2063,
+    496
+   ],
+   "grip": [
+    284,
+    265
+   ],
+   "tip": [
+    2038,
+    181
+   ],
+   "kind": "distinct",
+   "material": "果枝",
+   "reach": 0.96,
+   "reachDefault": false
+  },
+  "green-ginkgo": {
+   "id": "ROD_green-ginkgo",
+   "file": "rod/green-ginkgo.511b629621.webp",
+   "size": [
+    2017,
+    457
+   ],
+   "grip": [
+    278,
+    238.5
+   ],
+   "tip": [
+    1992,
+    120.5
+   ],
+   "kind": "distinct",
+   "material": "叶骨",
+   "reach": 0.9,
+   "reachDefault": false
+  },
+  "green-courier": {
+   "id": "ROD_green-courier",
+   "file": "rod/green-courier.ce66e2d3cc.webp",
+   "size": [
+    2045,
+    306
+   ],
+   "grip": [
+    282,
+    167
+   ],
+   "tip": [
+    2020,
+    100.5
+   ],
+   "kind": "distinct",
+   "material": "折尺",
+   "reach": 0.89,
+   "reachDefault": false
+  },
+  "green-tea": {
+   "id": "ROD_green-tea",
+   "file": "rod/green-tea.f28b1c2184.webp",
+   "size": [
+    2022,
+    509
+   ],
+   "grip": [
+    279,
+    282
+   ],
+   "tip": [
+    1997,
+    236
+   ],
+   "kind": "distinct",
+   "material": "茶筅",
+   "reach": 0.93,
+   "reachDefault": false
+  },
+  "green-heron": {
+   "id": "ROD_green-heron",
+   "file": "rod/green-heron.ada127f6fe.webp",
+   "size": [
+    1966,
+    438
+   ],
+   "grip": [
+    271,
+    296
+   ],
+   "tip": [
+    1942,
+    151.5
+   ],
+   "kind": "distinct",
+   "material": "芦苇",
+   "reach": 0.88,
+   "reachDefault": false
+  },
+  "blue-porcelain": {
+   "id": "ROD_blue-porcelain",
+   "file": "rod/blue-porcelain.b9ea5065ca.webp",
+   "size": [
+    2042,
+    435
+   ],
+   "grip": [
+    281,
+    266.5
+   ],
+   "tip": [
+    2017,
+    167
+   ],
+   "kind": "distinct",
+   "material": "陶烧",
+   "reach": 0.86,
+   "reachDefault": false
+  },
+  "blue-frostwood": {
+   "id": "ROD_blue-frostwood",
+   "file": "rod/blue-frostwood.ba8d8a794a.webp",
+   "size": [
+    2031,
+    468
+   ],
+   "grip": [
+    280,
+    304
+   ],
+   "tip": [
+    2006,
+    257
+   ],
+   "kind": "distinct",
+   "material": "鹿角",
+   "reach": 0.9,
+   "reachDefault": false
+  },
+  "blue-swallow": {
+   "id": "ROD_blue-swallow",
+   "file": "rod/blue-swallow.58ae232714.webp",
+   "size": [
+    2101,
+    462
+   ],
+   "grip": [
+    289,
+    273.5
+   ],
+   "tip": [
+    2075,
+    170.5
+   ],
+   "kind": "distinct",
+   "material": "机翼",
+   "reach": 0.88,
+   "reachDefault": false
+  },
+  "blue-chart": {
+   "id": "ROD_blue-chart",
+   "file": "rod/blue-chart.6942c4e470.webp",
+   "size": [
+    2076,
+    511
+   ],
+   "grip": [
+    286,
+    296
+   ],
+   "tip": [
+    2051,
+    174
+   ],
+   "kind": "distinct",
+   "material": "量规",
+   "reach": 0.89,
+   "reachDefault": false
+  },
+  "blue-festival": {
+   "id": "ROD_blue-festival",
+   "file": "rod/blue-festival.4cdba56e86.webp",
+   "size": [
+    2033,
+    478
+   ],
+   "grip": [
+    280,
+    257.5
+   ],
+   "tip": [
+    2008,
+    196
+   ],
+   "kind": "distinct",
+   "material": "鼓槌",
+   "reach": 0.83,
+   "reachDefault": false
+  },
+  "blue-glaze": {
+   "id": "ROD_blue-glaze",
+   "file": "rod/blue-glaze.4c5823c567.webp",
+   "size": [
+    2063,
+    393
+   ],
+   "grip": [
+    284,
+    220.5
+   ],
+   "tip": [
+    2038,
+    144
+   ],
+   "kind": "distinct",
+   "material": "糖管",
+   "reach": 0.87,
+   "reachDefault": false
+  },
+  "purple-kite": {
+   "id": "ROD_purple-kite",
+   "file": "rod/purple-kite.6b484ebc84.webp",
+   "size": [
+    1987,
+    409
+   ],
+   "grip": [
+    274,
+    243.5
+   ],
+   "tip": [
+    1963,
+    212.5
+   ],
+   "kind": "distinct",
+   "material": "纸鸢",
+   "reach": 0.88,
+   "reachDefault": false
+  },
+  "purple-moth": {
+   "id": "ROD_purple-moth",
+   "file": "rod/purple-moth.09b8f709a5.webp",
+   "size": [
+    2142,
+    545
+   ],
+   "grip": [
+    295,
+    291
+   ],
+   "tip": [
+    2116,
+    243
+   ],
+   "kind": "distinct",
+   "material": "触须",
+   "reach": 0.85,
+   "reachDefault": false
+  },
+  "purple-ink": {
+   "id": "ROD_purple-ink",
+   "file": "rod/purple-ink.d452494345.webp",
+   "size": [
+    1987,
+    428
+   ],
+   "grip": [
+    252,
+    107
+   ],
+   "tip": [
+    1963,
+    87
+   ],
+   "kind": "distinct",
+   "material": "用过的螺纹钢",
+   "reach": 1,
+   "reachDefault": true
+  },
+  "purple-quartz": {
+   "id": "ROD_purple-quartz",
+   "file": "rod/purple-quartz.7f92514cf9.webp",
+   "size": [
+    2047,
+    498
+   ],
+   "grip": [
+    282,
+    296
+   ],
+   "tip": [
+    2022,
+    248.5
+   ],
+   "kind": "distinct",
+   "material": "矿晶",
+   "reach": 0.87,
+   "reachDefault": false
+  },
+  "purple-firefly": {
+   "id": "ROD_purple-firefly",
+   "file": "rod/purple-firefly.65c59c6c23.webp",
+   "size": [
+    2021,
+    560
+   ],
+   "grip": [
+    278,
+    353
+   ],
+   "tip": [
+    1996,
+    290.5
+   ],
+   "kind": "distinct",
+   "material": "萤茧",
+   "reach": 0.87,
+   "reachDefault": false
+  },
+  "purple-aurora": {
+   "id": "ROD_purple-aurora",
+   "file": "rod/purple-aurora.91db1a154b.webp",
+   "size": [
+    2006,
+    365
+   ],
+   "grip": [
+    276,
+    185.5
+   ],
+   "tip": [
+    1981,
+    62.5
+   ],
+   "kind": "distinct",
+   "material": "滑板",
+   "reach": 0.89,
+   "reachDefault": false
+  },
+  "gold-sun": {
+   "id": "ROD_gold-sun",
+   "file": "rod/gold-sun.65e4550a40.webp",
+   "size": [
+    2076,
+    469
+   ],
+   "grip": [
+    264,
+    231
+   ],
+   "tip": [
+    2051,
+    162
+   ],
+   "kind": "distinct",
+   "material": "世界树枝",
+   "reach": 1,
+   "reachDefault": true
+  },
+  "gold-crane": {
+   "id": "ROD_gold-crane",
+   "file": "rod/gold-crane.28f9376d45.webp",
+   "size": [
+    2098,
+    449
+   ],
+   "grip": [
+    289,
+    273.5
+   ],
+   "tip": [
+    2072,
+    210.5
+   ],
+   "kind": "distinct",
+   "material": "纸羽",
+   "reach": 0.85,
+   "reachDefault": false
+  },
+  "gold-whale": {
+   "id": "ROD_gold-whale",
+   "file": "rod/gold-whale.2411e8be8a.webp",
+   "size": [
+    2021,
+    506
+   ],
+   "grip": [
+    278,
+    349
+   ],
+   "tip": [
+    1996,
+    76
+   ],
+   "kind": "distinct",
+   "material": "鲸肋",
+   "reach": 0.89,
+   "reachDefault": false
+  },
+  "gold-hour": {
+   "id": "ROD_gold-hour",
+   "file": "rod/gold-hour.5fa270bd9a.webp",
+   "size": [
+    2063,
+    585
+   ],
+   "grip": [
+    284,
+    357
+   ],
+   "tip": [
+    2038,
+    336.5
+   ],
+   "kind": "distinct",
+   "material": "钟械",
+   "reach": 0.84,
+   "reachDefault": false
+  },
+  "gold-wish": {
+   "id": "ROD_gold-wish",
+   "file": "rod/gold-wish.b6bb0bb946.webp",
+   "size": [
+    2053,
+    487
+   ],
+   "grip": [
+    283,
+    261
+   ],
+   "tip": [
+    2028,
+    145
+   ],
+   "kind": "distinct",
+   "material": "灯挑",
+   "reach": 0.86,
+   "reachDefault": false
+  },
+  "gold-koi": {
+   "id": "ROD_gold-koi",
+   "file": "rod/gold-koi.976a923f89.webp",
+   "size": [
+    2086,
+    469
+   ],
+   "grip": [
+    287,
+    241.5
+   ],
+   "tip": [
+    2060,
+    54
+   ],
+   "kind": "distinct",
+   "material": "鲤旗",
+   "reach": 0.86,
+   "reachDefault": false
+  }
+ },
+ "motion": {
+  "clipsMs": {
+   "lift": 290,
+   "catch": 1540,
+   "miss": 3160
+  },
+  "missHoldMs": 2000,
+  "missSeatAtMs": 488,
+  "source": "role-rig.js clips L27-79"
+ },
+ "effects": {
+  "sheets": {
+   "gold-soft": {
+    "tiles": {
+     "petal": [
+      634,
+      37,
+      765,
+      173
+     ],
+     "bubble": [
+      224,
+      220,
+      379,
+      376
+     ],
+     "gear": [
+      418,
+      220,
+      581,
+      376
+     ],
+     "hourglass": [
+      631,
+      215,
+      766,
+      381
+     ],
+     "lantern": [
+      33,
+      404,
+      180,
+      588
+     ],
+     "blossom": [
+      218,
+      414,
+      382,
+      568
+     ],
+     "scale": [
+      620,
+      433,
+      770,
+      558
+     ]
+    },
+    "proofWidth": 800,
+    "alphaFloor": 0,
+    "size": [
+     1448,
+     1086
+    ],
+    "file": "fx/gold-soft.21ba6942a8.webp"
+   },
+   "breeze": {
+    "tiles": {
+     "wing": [
+      166,
+      80,
+      280,
+      256
+     ],
+     "thorax": [
+      149,
+      139,
+      166,
+      223
+     ],
+     "kite": [
+      363,
+      42,
+      551,
+      276
+     ],
+     "windleaf": [
+      656,
+      68,
+      859,
+      250
+     ],
+     "whale": [
+      19,
+      372,
+      282,
+      553
+     ],
+     "koi": [
+      319,
+      369,
+      577,
+      529
+     ],
+     "lamp": [
+      674,
+      334,
+      828,
+      572
+     ],
+     "leaf": [
+      69,
+      647,
+      249,
+      856
+     ],
+     "feather": [
+      347,
+      635,
+      553,
+      856
+     ],
+     "crane": [
+      607,
+      667,
+      862,
+      840
+     ]
+    },
+    "proofWidth": 900,
+    "alphaFloor": 76,
+    "size": [
+     1254,
+     1254
+    ],
+    "file": "fx/breeze.10fea98011.webp"
+   }
+  },
+  "palettes": {
+   "gold-sun": [
+    "#bb731c",
+    "#ffc350",
+    "#fff5bf"
+   ],
+   "gold-crane": [
+    "#bb7068",
+    "#f0c6a2",
+    "#fff9e9"
+   ],
+   "gold-whale": [
+    "#57adc4",
+    "#a5eaf0",
+    "#f4ffff"
+   ],
+   "gold-hour": [
+    "#c07839",
+    "#eec076",
+    "#fff3b6"
+   ],
+   "gold-wish": [
+    "#be4633",
+    "#ff9a4b",
+    "#ffef9f"
+   ],
+   "gold-koi": [
+    "#c45235",
+    "#ff9c68",
+    "#fff0cc"
+   ],
+   "purple-kite": [
+    "#94719e",
+    "#daaddf",
+    "#fff3f8"
+   ],
+   "purple-moth": [
+    "#b06f91",
+    "#f1add5",
+    "#ffebe2"
+   ],
+   "purple-ink": [
+    "#416bd2",
+    "#81d7ff",
+    "#f5ffff"
+   ],
+   "purple-quartz": [
+    "#9465bc",
+    "#dcb7ff",
+    "#fff4ff"
+   ],
+   "purple-firefly": [
+    "#669f4f",
+    "#c3e86a",
+    "#ffffc3"
+   ],
+   "purple-aurora": [
+    "#72bbd6",
+    "#9eefe0",
+    "#e2b5ff"
+   ]
+  },
+  "slotDelayMs": {
+   "hat": 0,
+   "body": 65,
+   "rod": 30,
+   "tip": 110,
+   "water": 205
+  },
+  "liftLengthMs": 2100,
+  "idleLagMs": {
+   "hat": 0,
+   "clothes": 517,
+   "rod": 1081
+  },
+  "goldLift": {
+   "waterStart": 180,
+   "waterSpan": 1920,
+   "tipSpan": 1180
+  },
+  "anchors": "特效锚点（role-rig.js L989-1016）：hat=hatAnchor（缺省按 fit.brim 中点）、body=clothesAnchor（缺省按衣型）、grip、tip、water、head、hip（fit.waist）；gold-sun 帽另有 haloLeft/Right/Crown/Base",
+  "duration": "skin-effects.js duration L277-279：装了特效竿 = slotDelay.water + liftLength；只有衣 = slotDelay.body + liftLength；只有帽 = liftLength",
+  "sets": [
+   {
+    "id": "purple-kite",
+    "tier": "purple",
+    "artName": "鸢林巡轨人",
+    "effectName": "雾丝",
+    "palette": [
+     "#94719e",
+     "#daaddf",
+     "#fff3f8"
+    ],
+    "idle": [],
+    "lift": [
+     "hat",
+     "body",
+     "rod",
+     "tip",
+     "water"
+    ],
+    "liftDurationMs": {
+     "full": 2305,
+     "hatOnly": 2100,
+     "clothesOnly": 2165,
+     "rodOnly": 2305,
+     "hatAndClothes": 2165
+    },
+    "logic": "四色拼布纸鸢从背架与竿身升起，转向时两条尾带依次弯曲，水边暖光；风叶散落",
+    "source": "effects-purple.js kites L66-102、streamers L43-65"
+   },
+   {
+    "id": "purple-moth",
+    "tier": "purple",
+    "artName": "夜蛾观灯所",
+    "effectName": "蛾粉",
+    "palette": [
+     "#b06f91",
+     "#f1add5",
+     "#ffebe2"
+    ],
+    "idle": [],
+    "lift": [
+     "hat",
+     "body",
+     "rod",
+     "tip",
+     "water"
+    ],
+    "liftDurationMs": {
+     "full": 2305,
+     "hatOnly": 2100,
+     "clothesOnly": 2165,
+     "rodOnly": 2305,
+     "hatAndClothes": 2165
+    },
+    "logic": "杏粉圆翼蝴蝶从衣侧和竿梢先后升起，两翼错时开合（wing/thorax 贴图），拍翅后滑翔；羽毛散落",
+    "source": "effects-purple.js moths L103-163"
+   },
+   {
+    "id": "purple-ink",
+    "tier": "purple",
+    "artName": "紫电钢工",
+    "effectName": "电弧引流",
+    "palette": [
+     "#416bd2",
+     "#81d7ff",
+     "#f5ffff"
+    ],
+    "idle": [],
+    "lift": [
+     "hat",
+     "body",
+     "rod",
+     "tip",
+     "water"
+    ],
+    "liftDurationMs": {
+     "full": 2305,
+     "hatOnly": 2100,
+     "clothesOnly": 2165,
+     "rodOnly": 2305,
+     "hatAndClothes": 2165
+    },
+    "logic": "面罩蓄光，细蓝紫电弧分三跳沿竿递进（逐帧程序画线，不盖竿身），竿尖短分叉与余光，最后浮标回应；bounce 对 purple-ink 跳过粒子",
+    "source": "effects-purple.js steel L164-250"
+   },
+   {
+    "id": "purple-quartz",
+    "tier": "purple",
+    "artName": "晶洞采样班",
+    "effectName": "晶屑",
+    "palette": [
+     "#9465bc",
+     "#dcb7ff",
+     "#fff4ff"
+    ],
+    "idle": [],
+    "lift": [
+     "hat",
+     "body",
+     "rod",
+     "tip",
+     "water"
+    ],
+    "liftDurationMs": {
+     "full": 2305,
+     "hatOnly": 2100,
+     "clothesOnly": 2165,
+     "rodOnly": 2305,
+     "hatAndClothes": 2165
+    },
+    "logic": "无叶托的双尖紫晶沿竿依次折光（程序画六棱晶体，切面明暗随旋转变），碎晶飘散",
+    "source": "effects-purple.js prism L251-281、quartz L282-326"
+   },
+   {
+    "id": "purple-firefly",
+    "tier": "purple",
+    "artName": "萤市守夜摊",
+    "effectName": "幽萤",
+    "palette": [
+     "#669f4f",
+     "#c3e86a",
+     "#ffffc3"
+    ],
+    "idle": [],
+    "lift": [
+     "hat",
+     "body",
+     "rod",
+     "tip",
+     "water"
+    ],
+    "liftDurationMs": {
+     "full": 2305,
+     "hatOnly": 2100,
+     "clothesOnly": 2165,
+     "rodOnly": 2305,
+     "hatAndClothes": 2165
+    },
+    "logic": "衣角与水边萤光缓缓明灭，竿梢升起一盏暖黄提灯（lamp 贴图）",
+    "source": "effects-purple.js market L327-389"
+   },
+   {
+    "id": "purple-aurora",
+    "tier": "purple",
+    "artName": "极光远足队",
+    "effectName": "极光",
+    "palette": [
+     "#72bbd6",
+     "#9eefe0",
+     "#e2b5ff"
+    ],
+    "idle": [],
+    "lift": [
+     "hat",
+     "body",
+     "rod",
+     "tip",
+     "water"
+    ],
+    "liftDurationMs": {
+     "full": 2305,
+     "hatOnly": 2100,
+     "clothesOnly": 2165,
+     "rodOnly": 2305,
+     "hatAndClothes": 2165
+    },
+    "logic": "青紫光雾在竿梢上方分段浮现、亮处断开、光粒随风散去（逐帧程序画）；冰蓝雪花六枝",
+    "source": "effects-purple.js northernLights L390-458、flake L459-465、polar L466-490"
+   },
+   {
+    "id": "gold-sun",
+    "tier": "gold",
+    "artName": "世界树晨辉",
+    "effectName": "万枝破晓",
+    "palette": [
+     "#bb731c",
+     "#ffc350",
+     "#fff5bf"
+    ],
+    "idle": [
+     "hat",
+     "body",
+     "rod"
+    ],
+    "lift": [
+     "tip",
+     "water"
+    ],
+    "liftDurationMs": {
+     "full": 2305,
+     "hatOnly": 2100,
+     "clothesOnly": 2165,
+     "rodOnly": 2305,
+     "hatAndClothes": 2165
+    },
+    "logic": "帽：实体翼环上金粒子聚散（haloParticles 24 粒，4150ms 一轮），翼片按 5700ms 周期偶尔轻颤（改的是角色贴图本身）；衣：叶片绕根座远近错落；竿：枝叶随翻面明灭；提竿竿尖、浮标落叶",
+    "source": "effects-gold.js L73-110；skin-effects.js haloParticles L48-76；role-rig.js angelCirclet/flexCirclet L288-340、updateEquipmentMotion L926-951"
+   },
+   {
+    "id": "gold-crane",
+    "tier": "gold",
+    "artName": "鹤庭值日",
+    "effectName": "云丝",
+    "palette": [
+     "#bb7068",
+     "#f0c6a2",
+     "#fff9e9"
+    ],
+    "idle": [
+     "hat",
+     "body",
+     "rod"
+    ],
+    "lift": [
+     "tip",
+     "water"
+    ],
+    "liftDurationMs": {
+     "full": 2305,
+     "hatOnly": 2100,
+     "clothesOnly": 2165,
+     "rodOnly": 2305,
+     "hatAndClothes": 2165
+    },
+    "logic": "帽：羽冠受风；衣：圆台两侧放纸鹤；竿尖、浮标花瓣 shower，提竿后一只纸鹤从浮标旁滑过",
+    "source": "effects-gold.js L111-146"
+   },
+   {
+    "id": "gold-whale",
+    "tier": "gold",
+    "artName": "鲸背潜航所",
+    "effectName": "鲸潮环",
+    "palette": [
+     "#57adc4",
+     "#a5eaf0",
+     "#f4ffff"
+    ],
+    "idle": [
+     "hat",
+     "body",
+     "rod"
+    ],
+    "lift": [
+     "tip",
+     "water"
+    ],
+    "liftDurationMs": {
+     "full": 2305,
+     "hatOnly": 2100,
+     "clothesOnly": 2165,
+     "rodOnly": 2305,
+     "hatAndClothes": 2165
+    },
+    "logic": "蓝鲸在浮舱背面游弋，提竿后从水面跃出；盔边、浮舱、竿身分散冒泡，在各自高度破开（bounce 光斑对 gold-whale 跳过粒子）",
+    "source": "effects-gold.js L147-201；role-rig.js L927、L1043（竿装鲸背时不画水波）"
+   },
+   {
+    "id": "gold-hour",
+    "tier": "gold",
+    "artName": "缝时修理局",
+    "effectName": "时砂",
+    "palette": [
+     "#c07839",
+     "#eec076",
+     "#fff3b6"
+    ],
+    "idle": [
+     "hat",
+     "body",
+     "rod"
+    ],
+    "lift": [
+     "tip",
+     "water"
+    ],
+    "liftDurationMs": {
+     "full": 2305,
+     "hatOnly": 2100,
+     "clothesOnly": 2165,
+     "rodOnly": 2305,
+     "hatAndClothes": 2165
+    },
+    "logic": "大小齿轮成对转动、沙漏随节拍翻面，常驻时钟 time/5300 统一节拍（帽 +.43、竿 +.56 错拍）；提竿时浮标上方再显一枚沙漏",
+    "source": "effects-gold.js L202-257"
+   },
+   {
+    "id": "gold-wish",
+    "tier": "gold",
+    "artName": "柿灯盛礼",
+    "effectName": "瑞芒",
+    "palette": [
+     "#be4633",
+     "#ff9a4b",
+     "#ffef9f"
+    ],
+    "idle": [
+     "hat",
+     "body",
+     "rod"
+    ],
+    "lift": [
+     "tip",
+     "water"
+    ],
+    "liftDurationMs": {
+     "full": 2305,
+     "hatOnly": 2100,
+     "clothesOnly": 2165,
+     "rodOnly": 2305,
+     "hatAndClothes": 2165
+    },
+    "logic": "花瓣翻飞，暖色柿灯沿衣襟与花枝上飘，各自摇摆幅度不同；提竿另有一段（L272 起）",
+    "source": "effects-gold.js L258-289"
+   },
+   {
+    "id": "gold-koi",
+    "tier": "gold",
+    "artName": "跃门巡游队",
+    "effectName": "锦纹波",
+    "palette": [
+     "#c45235",
+     "#ff9c68",
+     "#fff0cc"
+    ],
+    "idle": [
+     "hat",
+     "body",
+     "rod"
+    ],
+    "lift": [
+     "tip",
+     "water"
+    ],
+    "liftDurationMs": {
+     "full": 2305,
+     "hatOnly": 2100,
+     "clothesOnly": 2165,
+     "rodOnly": 2305,
+     "hatAndClothes": 2165
+    },
+    "logic": "小鲤自衣袖游出；提竿后一尾锦鲤沿弧线从浮标上方跃过，鳞片 shower",
+    "source": "effects-gold.js L290-327"
+   }
+  ],
+  "code": {
+   "skin-effects.js": "340ae9859c12fb740b33b228c77a69f7e6c96e17c82ecb0102f3eb5a02293c26",
+   "effects-gold.js": "479f97a656ee77f33863d3c63f79591598b78c86a12c38edcd9d412fba77bc36",
+   "effects-purple.js": "764578a6173f0f4a3732982d43a580bb8d2c39c5cec30df5fa4adf8a1aa775db"
+  }
+ },
+ "totals": {
+  "files": 5806,
+  "bytes": 179707625,
+  "imageBytes": 169542288,
+  "roleImages": 5766,
+  "rodImages": 30,
+  "fxSheets": 2
+ }
+}

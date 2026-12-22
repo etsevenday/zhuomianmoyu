@@ -3,14 +3,15 @@
    原画透明处没有命中区，等于留白（网页点了不选位、不拖窗；PC 穿透开时落到桌面）。不透明处的轮廓由 js/art.js 按整张图的 alpha 算，
    岸区也裁在这个轮廓里。竿线、浮漂、上钩的鱼、名字牌都不接指针。
    图和区域是同一个版本（PetSession.Scene.cs）：新图解码好之前，画面、命中区和角色都停在上一张图。
-   同图房间里：场景主题和底层鱼缸跟房主（Q20），好友的熊也不接指针，点到它们等于点到下面的岸（09 §5）。
-   场景外观（WEB_SCENE_01—03）从 B13 起不再往图上叠装饰，持有和装备照旧。 *@
+   同图房间里：底层鱼缸跟房主（Q20），好友也不接指针，点到它们等于点到下面的岸（09 §5）。
+   角色（B14）：g.bear 只是命中区和数据，角色、竿、线、浮漂和特效由 js/rig.js 画在 RigLayer 的画布上（在角色命中区之上、上钩的鱼和名字牌之下）。
+   场景外观已在 B14 清退（Q34），不再有 data-scene。 *@
 @{
     var frame = Session.Frame();
     var map = frame.Map;
     var rect = map?.ImageRect;
 }
-<svg class="scene" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" data-scene="@SceneSkin" data-map="@Pet.State.MapId"
+<svg class="scene" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" data-map="@Pet.State.MapId"
      data-scene-map="@map?.Id" data-scene-src="@frame.Src" data-scene-ready="@(frame.InSync ? "true" : "false")"
      data-shallow="@(map != null ? Points(map.Shallow) : null)"
      data-scene-rect="@(rect is { } r0 ? $"{FishArt.F(r0.Left)},{FishArt.F(r0.Top)},{FishArt.F(r0.Right - r0.Left)},{FishArt.F(r0.Bottom - r0.Top)}" : null)">
@@ -31,7 +32,7 @@
                 @for (int i = 0; i < bg.Count; i++)
                 {
                     var f = bg[i];
-                    var (x, y) = SwimSpot(i);
+                    var (x, y) = SwimSpot(i, f.LengthMm * bgScale);
                     <g class="bg-fish" @key="f.Id" data-fish="@f.Id" data-len="@f.LengthMm" data-mm-scale="@FishArt.F(bgScale)" style="animation-duration:@(9 + i % 5)s;animation-delay:-@(i * 1.7 % 9)s">
                         <Fish Species="@f.SpeciesId" X="x" Y="y" Length="@(f.LengthMm * bgScale)" Anim="swim" />
                     </g>
@@ -58,16 +59,18 @@
 
     @foreach (var a in frame.Actors.Where(a => !a.IsSelf))
     {
-        @* 好友各穿各的（Q20）；一直有个轻微的待机起伏，收到动作或收获时再播一下短动作 *@
+        @* 好友各穿各的（角色、帽、衣、竿，SIM-07）；一直有个轻微的待机起伏（rig.js 读 g.friend 的位移跟着画），收到动作或收获时再播一下短动作 *@
         <g class="friend nohit" @key="a.Id" data-member="@a.Id" style="animation-delay:-@(a.JoinOrder * 0.7 % 2.6)s">
-            <Bear Preview Mode="a.Mode" Spot="a.Spot" Float="FloatOf(map!, a.Spot)" Character="@a.Character" Rod="@a.Rod" Glove="@a.Glove" />
+            <Bear Friend ActorId="@a.Id" Mode="a.Mode" Spot="a.Spot" Float="FloatOf(map!, a.Spot)" Role="@a.Role" Hat="@a.Hat" Cloth="@a.Cloth" Rod="@a.Rod" />
         </g>
     }
 
     @foreach (var a in frame.Actors.Where(a => a.IsSelf))
     {
-        <Bear Mode="a.Mode" Spot="a.Spot" Float="FloatOf(map!, a.Spot)" Character="@a.Character" Rod="@a.Rod" Glove="@a.Glove" />
+        <Bear ActorId="@a.Id" Mode="a.Mode" Spot="a.Spot" Float="FloatOf(map!, a.Spot)" Role="@a.Role" Hat="@a.Hat" Cloth="@a.Cloth" Rod="@a.Rod" />
     }
+
+    <RigLayer />
 
     @* 钓中：鱼挂在那个角色的线头（浮漂）上，嘴对钩位，播一次上钩帧（02 §3.2、§3.3）；只作展示 *@
     @foreach (var a in frame.Actors)
@@ -124,9 +127,7 @@
 
     private PetController Pet => Session.Pet;
 
-    private string SceneSkin => Session.ShownSceneSkin;
-
-    /// <summary>上钩的鱼画多长（场景单位）：和小熊（约 180 宽）比例相当，小窗里看得清。</summary>
+    /// <summary>上钩的鱼画多长（场景单位）：小窗里看得清。</summary>
     private const double HookLength = 150;
 
     /// <summary>缸框离画幅边界多远：框的粗描边整个落在画幅里面。</summary>
@@ -148,7 +149,20 @@
     /// <summary>
     /// 第 i 条鱼游的位置：按编号固定，刷新不乱跳。放在场景图上方的透明处（再往下会被场景图盖住，这是 03 §3 要的遮挡）。
     /// </summary>
-    private static (double X, double Y) SwimSpot(int i) => (220 + (i * 337) % 1160, 190 + (i * 71) % 220);
+    /// <summary>
+    /// 背景缸里第 i 条鱼的游动中心（鱼身中心）。鱼会从这里往左游 <see cref="SwimShift"/> 再折返（app.css 的 swim），
+    /// 所以按这条鱼画出来的身长把中心夹在缸里：往左游到头、掉头时鱼身也不出缸框（B2-20；原来最长的鱼在第 0 个位置会游出左边框）。
+    /// </summary>
+    private static (double X, double Y) SwimSpot(int i, double length)
+    {
+        double x = 220 + (i * 337) % 1160, y = 190 + (i * 71) % 220;
+        double lo = TankInset + length / 2 + SwimShift + SwimMargin, hi = SceneCanvas.Width - TankInset - length / 2 - SwimMargin;
+        return (lo > hi ? SceneCanvas.Width / 2.0 : Math.Clamp(x, lo, hi), y);
+    }
+    /// <summary>app.css @keyframes swim 往左游的距离（两边要一起改）。</summary>
+    private const double SwimShift = 90;
+    /// <summary>掉头（scaleX(-1) 绕整帧中心翻）时鱼身会偏一点，留的余量。</summary>
+    private const double SwimMargin = 40;
 
     /// <summary>落漂点：内核按地图浅水多边形和脚点算（02 §2.3）。</summary>
     private static ScenePoint FloatOf(MapDef map, ScenePoint feet) => SpotPlanner.FloatPoint(map, feet);

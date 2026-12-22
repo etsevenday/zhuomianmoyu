@@ -16,7 +16,7 @@ public class B1CaseTests
     private const string M3 = MapCatalog.Bay;
     // 每次现造：变异测试按用例切换变异，静态缓存的目录只会在第一次用时建一次，目录里的变异就测不到
     private static FishCatalog Fish => FishCatalog.CreateTemporary();
-    private static SkinCatalog Skins => SkinCatalog.CreateFirstBatch();
+    private static SkinCatalog Skins => SkinCatalog.CreateWardrobe();
 
     private static PlayEngine NewEngine(ulong seed = 1) =>
         new PlayEngine(PlayEngine.NewProfile("test", seed, Skins), Fish, Skins);
@@ -302,7 +302,7 @@ public class B1CaseTests
 
     // ---------- 存档 ----------
 
-    [Test(Description = "B1-21 WA-01：新档 1 个 20 条鱼缸、金币 0、空鱼篓空纪录、四类默认外观已装备")]
+    [Test(Description = "B1-21 WA-01：新档 1 个 20 条鱼缸、金币 0、空鱼篓空纪录、基础帽衣竿已装备（B14 起，原来的四类外观见 B14-71）")]
     public void New_profile_defaults()
     {
         var p = PlayEngine.NewProfile("abc", 99, Skins);
@@ -316,10 +316,10 @@ public class B1CaseTests
         Assert.That(p.Records, Is.Empty);
         Assert.That(p.Ledger, Is.Empty);
         Assert.That(p.BackgroundTankId, Is.Null);
-        Assert.That(p.OwnedSkins, Is.EquivalentTo(new[] { "BASE_CHAR", "BASE_ROD", "BASE_GLOVE", "BASE_SCENE" }));
+        Assert.That(p.OwnedSkins, Is.Empty);
         Assert.That(p.Equipped, Is.EquivalentTo(new Dictionary<string, string>
         {
-            ["Character"] = "BASE_CHAR", ["Rod"] = "BASE_ROD", ["Glove"] = "BASE_GLOVE", ["Scene"] = "BASE_SCENE",
+            ["Hat"] = "BASE_HAT", ["Cloth"] = "BASE_CLOTH", ["Rod"] = "BASE_ROD",
         }));
         Assert.That(PlayEngine.Validate(p, Fish, Skins), Is.Null);
     }
@@ -368,8 +368,9 @@ public class B1CaseTests
         // 原因会显示在底栏"读档失败"的悬停提示里
         var cases = new (string, Action<Profile>, string)[]
         {
-            ("版本", p => p.Schema = 3, "存档版本不认识"),
+            ("版本", p => p.Schema = 4, "存档版本不认识"),
             ("旧版本没升级", p => p.Schema = 1, "存档版本不认识"),
+            ("B13 版本没升级", p => p.Schema = 2, "存档版本不认识"),
             ("缺鱼表", p => p.Fish = null!, "存档缺字段"),
             ("缺纪录", p => p.Records = null!, "存档缺字段"),
             ("缺鱼缸表", p => p.Tanks = null!, "存档缺字段"),
@@ -388,7 +389,7 @@ public class B1CaseTests
             ("体长越界", p => p.Fish[0].LengthMm = 5000, "鱼的数据无效"),
             ("鱼为空", p => p.Fish[0] = null!, "鱼的数据无效"),
             ("鱼在不存在的缸", p => { p.Fish[0].Place = FishPlace.Tank; p.Fish[0].TankId = "tank9"; }, "鱼在不存在的鱼缸里"),
-            ("外观不认识", p => p.OwnedSkins.Add("NOPE"), "外观不认识"),
+            // "外观不认识"不再拒绝整份档：B14 起读档时逐项回落，见 B14-72
         };
         foreach (var (name, breakIt, reason) in cases)
         {
@@ -622,8 +623,8 @@ public class B1CaseTests
     /// <summary>已拥有 owned 里的外观、金币 coins，并且下一抽（普通抽）的结果满足 want。</summary>
     private static PlayEngine EngineForDraw(int coins, string[] owned, Func<SkinDef, bool> want)
     {
-        var pool = Skins.Pool;
-        var seed = SeedWhere(s => want(pool[Dice.Below(s, "draw|1", pool.Count)]));
+        var cat = Skins;
+        var seed = SeedWhere(s => want(cat.PickOrdinary(Dice.Below(s, "draw|1", cat.TotalWeight))));
         var e = NewEngine(seed);
         e.Profile.OwnedSkins.AddRange(owned);
         e.Profile.Coins = coins;
@@ -640,7 +641,7 @@ public class B1CaseTests
         Assert.That(poor.Profile.DrawSeq, Is.EqualTo(0));
         Assert.That(poor.Profile.Ledger, Is.Empty);
 
-        var dup = EngineForDraw(120, new[] { "WEB_ROD_01" }, s => s.Id == "WEB_ROD_01");
+        var dup = EngineForDraw(120, new[] { "ROD_white-dawn" }, s => s.Id == "ROD_white-dawn");
         dup.Profile.DuplicateStreak = 2;
         var r = dup.Draw("d", 5);
         Assert.That(r.Status, Is.EqualTo(TradeStatus.Ok));
@@ -648,47 +649,47 @@ public class B1CaseTests
         Assert.That(r.Receipt!.Duplicate, Is.True);
         Assert.That(r.Receipt.Delta, Is.EqualTo(-80));
         Assert.That(r.Receipt.BalanceAfter, Is.EqualTo(40));
-        Assert.That(r.Receipt.SkinId, Is.EqualTo("WEB_ROD_01"));
+        Assert.That(r.Receipt.SkinId, Is.EqualTo("ROD_white-dawn"));
         Assert.That(r.Receipt.Kind, Is.EqualTo(LedgerKind.Draw));
-        Assert.That(dup.Profile.OwnedSkins.Count(id => id == "WEB_ROD_01"), Is.EqualTo(1));
+        Assert.That(dup.Profile.OwnedSkins.Count(id => id == "ROD_white-dawn"), Is.EqualTo(1));
         Assert.That(dup.Profile.DuplicateStreak, Is.EqualTo(3));
 
-        var fresh = EngineForDraw(120, Array.Empty<string>(), s => s.Id == "WEB_SCENE_02");
+        var fresh = EngineForDraw(120, Array.Empty<string>(), s => s.Id == "CLOTH_green-frog");
         fresh.Profile.DuplicateStreak = 3;
         var n = fresh.Draw("n", 0);
         Assert.That(fresh.Profile.Coins, Is.EqualTo(20));
         Assert.That(n.Receipt!.Duplicate, Is.False);
         Assert.That(n.Receipt.Delta, Is.EqualTo(-100));
-        Assert.That(fresh.Owns("WEB_SCENE_02"));
+        Assert.That(fresh.Owns("CLOTH_green-frog"));
         Assert.That(fresh.Profile.DuplicateStreak, Is.EqualTo(0));
 
         var exact = EngineForDraw(100, Array.Empty<string>(), _ => true);
         Assert.That(exact.Draw("e", 0).Status, Is.EqualTo(TradeStatus.Ok), "正好 100 能抽");
     }
 
-    [Test(Description = "B1-41 WE-06：普通抽 12 款各约 1/12")]
-    public void Draw_is_uniform_over_twelve()
+    [Test(Description = "B1-41 WE-06：普通抽（B14 起 90 件按品阶权重）2 万个种子的品阶频率接近 44/30/20/5/1%")]
+    public void Draw_follows_tier_weights()
     {
-        const int n = 60000;
-        var counts = new Dictionary<string, int>();
+        const int n = 20000;
+        var counts = new Dictionary<SkinTier, int>();
         for (ulong s = 1; s <= n; s++)
         {
             var e = NewEngine(s);
             e.Profile.Coins = 100;
-            var id = e.Draw("x", 0).Receipt!.SkinId!;
-            counts[id] = counts.GetValueOrDefault(id) + 1;
+            var tier = Skins.Find(e.Draw("x", 0).Receipt!.SkinId)!.Tier!.Value;
+            counts[tier] = counts.GetValueOrDefault(tier) + 1;
         }
-        Assert.That(counts.Keys, Is.EquivalentTo(Skins.Pool.Select(p => p.Id)));
-        foreach (var (id, c) in counts) Assert.That(c / (double)n, Is.EqualTo(1 / 12.0).Within(0.004), id);
+        foreach (SkinTier t in Enum.GetValues(typeof(SkinTier)))
+            Assert.That(counts.GetValueOrDefault(t) / (double)n, Is.EqualTo(SkinCatalog.TierWeight(t) / 100.0).Within(0.01), t.ToString());
     }
 
     [Test(Description = "B1-42 WE-08：连续重复 3 次不触发；第 4 次重复只把计数记成 4；第 5 抽只从未拥有里抽、必新、归零")]
     public void Duplicate_streak_guarantees_new()
     {
-        // 拥有 11 款，只差 WEB_GLOVE_03：普通抽 11/12 是重复，找一个前 4 抽都重复的种子
-        var owned = Skins.Pool.Where(s => s.Id != "WEB_GLOVE_03").Select(s => s.Id).ToArray();
-        var pool = Skins.Pool;
-        var seed = SeedWhere(s => Enumerable.Range(1, 4).All(i => pool[Dice.Below(s, $"draw|{i}", 12)].Id != "WEB_GLOVE_03"));
+        // 拥有 89 件，只差 HAT_gold-crane：普通抽几乎都是重复，找一个前 4 抽都重复的种子
+        var owned = Skins.Pool.Where(s => s.Id != "HAT_gold-crane").Select(s => s.Id).ToArray();
+        var cat = Skins;
+        var seed = SeedWhere(s => Enumerable.Range(1, 4).All(i => cat.PickOrdinary(Dice.Below(s, $"draw|{i}", 1800)).Id != "HAT_gold-crane"));
         var e = NewEngine(seed);
         e.Profile.OwnedSkins.AddRange(owned);
         e.Profile.Coins = 1000;
@@ -707,15 +708,15 @@ public class B1CaseTests
         var fifth = e.Draw("d5", 0).Receipt!;
         Assert.That(fifth.Guaranteed, Is.True);
         Assert.That(fifth.Duplicate, Is.False);
-        Assert.That(fifth.SkinId, Is.EqualTo("WEB_GLOVE_03"));
+        Assert.That(fifth.SkinId, Is.EqualTo("HAT_gold-crane"));
         Assert.That(e.Profile.DuplicateStreak, Is.EqualTo(0));
         Assert.That(e.Profile.Coins, Is.EqualTo(1000 - 4 * 80 - 100));
     }
 
-    [Test(Description = "B1-42 WE-08：必新抽在剩下的几款里等概率")]
+    [Test(Description = "B1-42 WE-08：必新抽在剩下的几款里等概率，不看品阶（白、紫、金各约 1/3）")]
     public void Guaranteed_draw_is_uniform_over_unowned()
     {
-        var left = new[] { "WEB_CHAR_02", "WEB_ROD_03", "WEB_SCENE_01" };
+        var left = new[] { "HAT_white-dawn", "CLOTH_purple-moth", "ROD_gold-koi" };
         var counts = left.ToDictionary(x => x, _ => 0);
         for (ulong s = 1; s <= 3000; s++)
         {
@@ -728,7 +729,7 @@ public class B1CaseTests
         foreach (var c in counts.Values) Assert.That(c / 3000.0, Is.EqualTo(1 / 3.0).Within(0.03));
     }
 
-    [Test(Description = "B1-43 WE-06：12 款都有时不能抽、不扣币")]
+    [Test(Description = "B1-43 WE-06：池里的都有时（B14 起 90 件）不能抽、不扣币")]
     public void All_owned_stops_drawing()
     {
         var e = NewEngine();
@@ -756,26 +757,6 @@ public class B1CaseTests
         Assert.That(e.Profile.DrawSeq, Is.EqualTo(1));
         foreach (SkinCategory c in Enum.GetValues(typeof(SkinCategory)))
             Assert.That(e.EquippedId(c), Is.EqualTo(Skins.BaseOf(c).Id));
-    }
-
-    [Test(Description = "B1-45 WE-07：未拥有/不认识的不能装、原装备不变；四类各自独立；能换回默认")]
-    public void Equip_rules()
-    {
-        var e = NewEngine();
-        e.Profile.OwnedSkins.AddRange(new[] { "WEB_CHAR_01", "WEB_ROD_02", "WEB_GLOVE_03", "WEB_SCENE_01" });
-        Assert.That(e.Equip("WEB_CHAR_02"), Is.False);
-        Assert.That(e.Equip("NOPE"), Is.False);
-        Assert.That(e.EquippedId(SkinCategory.Character), Is.EqualTo("BASE_CHAR"));
-        Assert.That(e.Equip("WEB_CHAR_01") && e.Equip("WEB_ROD_02") && e.Equip("WEB_GLOVE_03") && e.Equip("WEB_SCENE_01"), Is.True);
-        Assert.That(e.EquippedId(SkinCategory.Character), Is.EqualTo("WEB_CHAR_01"));
-        Assert.That(e.EquippedId(SkinCategory.Rod), Is.EqualTo("WEB_ROD_02"));
-        Assert.That(e.EquippedId(SkinCategory.Glove), Is.EqualTo("WEB_GLOVE_03"));
-        Assert.That(e.EquippedId(SkinCategory.Scene), Is.EqualTo("WEB_SCENE_01"));
-        Assert.That(e.Equip("BASE_ROD"), Is.True);
-        Assert.That(e.EquippedId(SkinCategory.Rod), Is.EqualTo("BASE_ROD"));
-        Assert.That(e.EquippedId(SkinCategory.Character), Is.EqualTo("WEB_CHAR_01"), "换竿不动角色");
-        e.Profile.Equipped.Remove("Glove");
-        Assert.That(e.EquippedId(SkinCategory.Glove), Is.EqualTo("BASE_GLOVE"), "缺这一类时按默认");
     }
 
     [Test(Description = "B1-46 WL-07：换外观、设背景前后同样的输入出同样的鱼，鱼价和容量不变")]
@@ -818,22 +799,6 @@ public class B1CaseTests
         e.Sell("s", all, e.QuoteSale(all).Total, 0);
         Assert.That(JsonSerializer.Serialize(e.Profile.Records), Is.EqualTo(before));
         Assert.That(e.Profile.Records.Keys, Is.SubsetOf(Fish.Pool(M1).Select(s => s.Id)));
-    }
-
-    [Test(Description = "B1-21 04 §4：外观表 12 件可抽（四类各 3）+ 4 件默认；常量 100/20/4")]
-    public void Skin_catalog()
-    {
-        Assert.That(Skins.Pool, Has.Count.EqualTo(12));
-        Assert.That(Skins.Bases, Has.Count.EqualTo(4));
-        foreach (SkinCategory c in Enum.GetValues(typeof(SkinCategory)))
-        {
-            Assert.That(Skins.Pool.Count(s => s.Category == c), Is.EqualTo(3), c.ToString());
-            Assert.That(Skins.BaseOf(c).IsBase, Is.True);
-        }
-        Assert.That(Skins.Pool.Select(s => s.Id).Take(4), Is.EqualTo(new[] { "WEB_CHAR_01", "WEB_CHAR_02", "WEB_CHAR_03", "WEB_ROD_01" }));
-        Assert.That(Skins.Find("WEB_SCENE_03")!.Category, Is.EqualTo(SkinCategory.Scene));
-        Assert.That(Skins.Find(null), Is.Null);
-        Assert.That((SkinCatalog.DrawCost, SkinCatalog.DuplicateRefund, SkinCatalog.StreakForGuarantee), Is.EqualTo((100, 20, 4)));
     }
 
     [Test(Description = "B1-40 账本：开发加币记为开发来源，余额与回执一致")]

@@ -26,15 +26,17 @@ window.moyuPlay = (() => {
 
   function work() {
     if (!dotnet) return;
-    dotnet.invokeMethodAsync('OnWorkInput').then(accepted => { if (accepted) act(); }).catch(() => { });
+    dotnet.invokeMethodAsync('OnWorkInput').then(clip => { if (clip) act(clip); }).catch(() => { });
   }
 
-  // 小熊的短动作：每次重新播放，高频时互相打断，停下就停，不排队补播（02 §2）
-  function act() {
+  // 角色的短动作：每次重新播放，高频时互相打断，停下就停，不排队补播（02 §2）。
+  // clip：lift 提竿；miss 到随机节点判了没出鱼的落空（B14，终姿停约 2 秒，js/rig.js 里提竿不打断落空和钓中）
+  function act(clip = 'lift') {
     acts++;
     const pet = document.getElementById('pet');
     if (pet) pet.dataset.acts = String(acts);
     replay(document.querySelector('#pet svg.scene g.bear[data-hit="character"]'));
+    window.moyuRig?.play('self', clip === 'miss' ? 'miss' : 'lift');
   }
 
   function replay(bear) {
@@ -188,7 +190,7 @@ window.moyuPlay = (() => {
     save,
     acquireWriter,
     act,
-    friendAct: id => replay(document.querySelector(`#pet svg.scene g.friend[data-member="${id}"] g.bear`)),
+    friendAct: id => { replay(document.querySelector(`#pet svg.scene g.friend[data-member="${id}"] g.bear`)); window.moyuRig?.play(id, 'lift'); },
     chime,
     now: () => Date.now(),
     // 新档的随机上下文：64 位，十进制字符串交给 .NET（JS 数字装不下 64 位整数）
@@ -215,6 +217,21 @@ window.moyuPlay = (() => {
         roomFill: n => ref.invokeMethodAsync('DevRoomFill', n),
         // B13：让某位模拟成员换模式（Lure / Pole / Wade），返回房间结果：Ok / Unchanged（摸鱼被拒）/ Migrating / NotFound
         roomMode: (id, mode) => ref.invokeMethodAsync('DevRoomMode', id, String(mode)),
+        // ── B14 角色与外观 ──
+        // 直接造外观档：{ own: ['HAT_gold-crane', …] | 'all' | 'none', role, roleChosen, hat, cloth, rod, streak, coins }，返回存成功没有
+        wardrobe: spec => ref.invokeMethodAsync('DevWardrobe', JSON.stringify(spec ?? {})),
+        // 试穿任意一身（不要求拥有、不存档）：tryOn({ role, hat, cloth, rod })，给的项换、没给的照装备；tryOn() 取消。返回"角色 帽 衣 竿"
+        tryOn: (look) => ref.invokeMethodAsync('DevTryOn', look?.role ?? null, look?.hat ?? null, look?.cloth ?? null, look?.rod ?? null),
+        // 给模拟成员换一身：roomLook('sim1', { role, hat, cloth, rod })，返回"角色 帽 衣 竿"，没有这个模拟成员返回空串
+        roomLook: (id, look) => ref.invokeMethodAsync('DevRoomLook', id, look?.role ?? null, look?.hat ?? null, look?.cloth ?? null, look?.rod ?? null),
+        // 让场景里的角色播一个动作（'lift' / 'catch' / 'miss'，不计输入、不动存档）：id 是 g.bear 的 data-actor，本人可写 'self'；返回播了没有
+        play: (clip, id = 'self') => window.moyuRig.play(id, clip),
+        // 角色渲染的探针：实际画出来的握点、竿柄、竿尖、钓线两端、浮漂、近爪、眼位、坐具、绘制顺序、特效……（见开发记录 B14 §3）
+        rig: id => window.moyuRig.probe(id ?? 'self'),
+        // 解析一个帽衣状态（不画）：rigResolve('F02', 'gold-hour', 'base') 或用物品 ID，返回状态记录和图地址
+        rigResolve: (role, hat, cloth) => window.moyuRig.resolve(role, hat, cloth),
+        // 卡住状态文件的加载（只加载基础数据），看角色会不会先被创建：rigHold(true) / rigHold(false)
+        rigHold: on => window.moyuRig.hold(on),
         // B13：写入存档夹具再刷新。prefs 是小窗设置（localStorage，PetPrefs 的字段），profile 是玩法档（IndexedDB，moyuDev.profile() 的格式）；
         // 不给的那份不动。写入后本页不再保存，刷新后按夹具载入
         writeSave: async ({ prefs, profile, reload = true } = {}) => {

@@ -36,12 +36,21 @@ function hash(seed, key) {
   return h ^ (h >> 31n);
 }
 const below = (seed, key, n) => Math.floor(Number(hash(seed, key) >> 11n) / 2 ** 53 * n);
-const POOL = ['CHAR', 'ROD', 'GLOVE', 'SCENE'].flatMap(c => [1, 2, 3].map(i => `WEB_${c}_0${i}`));
-const BASES = ['BASE_CHAR', 'BASE_ROD', 'BASE_GLOVE', 'BASE_SCENE'];
+// B14 起按 Q34：抽奖池是帽、衣、竿三类 90 件，普通抽按品阶权重（参数 JSON 顺序累加），连续重复 4 次后从未拥有里等概率
+const PARAMS = JSON.parse(fs.readFileSync(path.join(REPO, 'doc/策划案/网页核心循环 v0.1/assets/网页核心循环参数 v0.1.json'), 'utf8'));
+const POOL = PARAMS.skins.unlockables.map(u => ({ id: u.id, w: u.ordinary_weight }));
+const POOL_IDS = POOL.map(s => s.id);
 function nextDraw(seed, drawSeq, owned, streak) {
-  const cands = streak >= 4 ? POOL.filter(s => !owned.includes(s)) : POOL;
-  return cands[below(seed, `draw|${drawSeq + 1}`, cands.length)];
+  const key = `draw|${drawSeq + 1}`;
+  if (streak >= 4) { const left = POOL_IDS.filter(s => !owned.includes(s)); return left[below(seed, key, left.length)]; }
+  let r = below(seed, key, POOL.reduce((a, s) => a + s.w, 0));
+  for (const s of POOL) { if (r < s.w) return s.id; r -= s.w; }
+  return null;
 }
+/** 06 定稿 Q34 的外观名和描述（"| ID | 名 | 描述 |" 行）。 */
+const COPY06 = fs.readFileSync(path.join(REPO, 'doc/策划案/文案交接 v0.1/06 Q31与Q34界面及外观文案定稿.md'), 'utf8');
+const ROWS06 = Object.fromEntries(COPY06.slice(COPY06.indexOf('## Q34')).split('\n').map(l => /^\| ((?:BASE|HAT|CLOTH|ROD)_[A-Za-z-]+|TXT-SKIN-\d+) \|(.*)\|\s*$/.exec(l)).filter(Boolean).map(m => [m[1], m[2].split('|').map(c => c.trim())]));
+const skinName = id => ROWS06[id][0], skinDesc = id => ROWS06[id][1];
 const cm = mm => `${Math.floor(mm / 10)}.${mm % 10} cm`;
 const setCount = (p, g, n) => { p.Groups[g] = { ...p.Groups[g], Count: n, Cycle: p.Groups[g]?.Cycle ?? 0 }; };
 const HOUR = 1800000, STEP = 290000;
@@ -69,7 +78,7 @@ const T_ = {
   moreTanks: '更多鱼缸尚未开放。',
   tankFull: '鱼缸满了（20/20），鱼还在鱼篓里。',
   drawPrice: '每抽100金币，重复返20金币。',
-  drawOdds: '12款外观各有1/12机会，允许重复。分类页签只筛选浏览，不改变抽取池。',
+  drawOdds: '共90件外观，白色44%、绿色30%、蓝色20%、紫色5%、金色1%。每个品阶有18件，同品阶内每件机会相同。普通抽取可能重复，切换页签不会改变抽取范围。', // TXT-SKIN-006，B14 按 Q34 定稿换
   allOwned: '已拥有全部可抽外观，不再扣除金币。',
   cosmetic: '外观只改变样子，不影响出鱼、售价或鱼缸容量。',
   equipHelp: '新外观不会自动装备，可以在这里主动更换。',
@@ -209,23 +218,20 @@ await runBatch({
     await load();
     setBuild(await ev(`document.querySelector('meta[name=app-build]')?.content`));
 
-    // ───── B2-25 静态：6 鱼 16 外观的名称、描述和定稿表逐字一致 ─────
+    // ───── B2-25 静态：6 鱼的名称、描述和定稿表逐字一致 ─────
+    // B14 起外观按 Q34 换成 90 件 + 默认三件，§9 的 16 件旧外观清退：外观那一半作废，改由 B14-93 对 06 定稿逐字比
     {
       const block = name => { const i = TEXTS.indexOf(`public static string ${name}(`); return TEXTS.slice(i, TEXTS.indexOf('};', i)); };
       const arm = (body, id) => new RegExp(`"${id}"(?: or "\\w+")* => "([^"]*)"`).exec(body)?.[1];
       const section = (n, next) => COPY.slice(COPY.indexOf(`## ${n}.`), COPY.indexOf(`## ${next}.`));
-      const rows = sec => sec.split('\n').filter(l => /^\| (TMP|BASE|WEB)_/.test(l)).map(l => l.split('|').slice(1, -1).map(c => c.trim()));
+      const rows = sec => sec.split('\n').filter(l => /^\| TMP_/.test(l)).map(l => l.split('|').slice(1, -1).map(c => c.trim()));
       const bad = [];
-      const fish = rows(section(8, 9)), skins = rows(section(9, 10));
+      const fish = rows(section(8, 9));
       for (const [id, name, desc] of fish) {
         if (arm(block('FishName'), id) !== name) bad.push([id, 'name', arm(block('FishName'), id), name]);
         if (arm(block('FishDescription'), id) !== desc) bad.push([id, 'desc']);
       }
-      for (const [id, , name, desc] of skins) {
-        if (arm(block('SkinName'), id) !== name) bad.push([id, 'name', arm(block('SkinName'), id), name]);
-        if (arm(block('SkinDescription'), id) !== desc) bad.push([id, 'desc']);
-      }
-      check('B2-25 定稿表 §8 的 6 种鱼、§9 的 16 件外观：名称和描述在 Texts.cs 里逐字一致', fish.length === 6 && skins.length === 16 && bad.length === 0, { fish: fish.length, skins: skins.length, bad });
+      check('B2-25 定稿表 §8 的 6 种鱼：名称和描述在 Texts.cs 里逐字一致（B14 起外观那一半作废，改由 B14-93 测）', fish.length === 6 && bad.length === 0, { fish: fish.length, bad });
     }
 
     // ───── B2-19 新档没有鱼缸层 ─────
@@ -654,43 +660,68 @@ await runBatch({
     }
 
     // ═════════════ 皮肤原句（B2-28） ═════════════
+    // B14 起按 Q34 改：概率说明放在"查看内容"里（普通抽是 TXT-SKIN-006 的品阶概率，必新时只写 TXT-SKIN-009，未拥有数按 90 件算）；
+    // 外观名和描述用 06 定稿；抽到后先出结果页（揭晓可跳过），结果句在结果页的 [data-stat=result]；纯外观、装备说明在概率说明的备注里
     {
-      const skinName = id => new RegExp(`"${id}"(?: or "\\w+")* => "([^"]*)"`).exec(TEXTS.slice(TEXTS.indexOf('SkinName(')))[1];
-      const odds = () => ev(`(() => { const o = document.querySelector('[data-stat=odds]'); const pool = o.querySelector('[data-stat=pool]'); return { text: o.innerText, pool: pool.dataset.pool, poolText: pool.innerText.trim() }; })()`);
+      const odds = async () => {
+        await clickSel('#pet [data-act=odds]', 200);
+        const r = await ev(`(() => { const o = document.querySelector('#pet .odds-detail'); const pool = o.querySelector('[data-stat=pool]'); return { text: o.innerText, pool: o.dataset.pool, poolText: pool?.innerText.trim(), notes: o.querySelector('.skin-notes')?.innerText.trim() }; })()`);
+        await ev(`document.querySelector('#pet .odds-detail .x')?.click(); true`);
+        await sleep(200);
+        return r;
+      };
+      const side = () => ev(`document.querySelector('#pet .skin-side [data-stat=odds]').innerText`);
+      const rigReady = () => waitFor(`document.querySelector('#pet svg.scene g.bear[data-hit=character]')?.dataset.ready === 'true'`, 20000);
+      async function draw() {
+        await clickSel('#pet .draw-btn', 200);
+        if (!(await waitFor(`!!document.querySelector('#pet .draw-result')`, 6000))) return null;
+        if (await ev(`!!document.querySelector('#pet .draw-result [data-act=skip]')`)) await clickSel('#pet .draw-result [data-act=skip]', 150);
+        await waitFor(`document.querySelector('#pet .draw-result')?.dataset.revealed === 'true'`, 4000);
+        const r = await ev(`(() => { const d = document.querySelector('#pet .draw-result'); return { id: d.dataset.skin, dup: d.dataset.duplicate === 'true', text: d.querySelector('[data-stat=result]')?.innerText.trim() }; })()`);
+        await clickSel('#pet [data-act=close-drawn]', 300);
+        await waitFor(`!document.querySelector('#pet .draw-result')`, 6000);
+        await settle();
+        return r;
+      }
       await ev('window.moyuDev.addCoins(100)');
-      await patch(p => { p.Coins = 500; p.OwnedSkins = [...BASES, 'WEB_CHAR_01', 'WEB_ROD_01']; p.DuplicateStreak = 0; });
+      const owned = ['HAT_white-dawn', 'ROD_white-dawn'];
+      await patch(p => { p.Coins = 500; p.OwnedSkins = [...owned]; p.DuplicateStreak = 0; });
+      await rigReady();
       await openPanel('皮肤');
-      await clickSel('.skin .tabpill[data-tab=Rod]', 150);
-      await clickSel('.skin-cell[data-skin=WEB_ROD_02]', 150);
-      const look = await ev(`({ desc: document.querySelector('.skin-desc')?.innerText.trim(), notes: document.querySelector('.skin-notes')?.innerText.trim(), state: document.querySelector('.preview-side .state')?.innerText.trim() })`);
-      const normal = await odds();
+      await clickSel('#pet .skin .tabpill[data-tab=Rod]', 150);
+      await clickSel('#pet .skin-cell[data-skin="ROD_green-tea"]', 150);
+      const look = await ev(`({ desc: document.querySelector('#pet .skin-desc')?.innerText.trim(), name: document.querySelector('#pet .item-name')?.innerText.trim(), state: document.querySelector('#pet .item-state')?.innerText.trim() })`);
+      const normal = { ...(await odds()), side: await side() };
       await patch(p => { p.DuplicateStreak = 4; });
+      await rigReady();
       await openPanel('皮肤');
-      const sure = await odds();
-      check('B2-28 皮肤页"每抽100金币，重复返20金币。"；普通时写 12 款各 1/12 那套，必新时只写"本次只从尚未拥有的外观中等概率抽取，每款机会为1/10。"（两套不同时出现）；外观描述、纯外观说明、装备说明',
-        normal.text.includes(T_.drawPrice) && normal.pool === 'all' && normal.poolText === T_.drawOdds && !normal.text.includes('尚未拥有的外观')
-        && sure.pool === 'new' && sure.poolText === '本次只从尚未拥有的外观中等概率抽取，每款机会为1/10。' && !sure.text.includes('12款外观各有') && sure.text.includes('下一抽必出新款。')
-        && look.desc === '竹节纹样的竿身，缠着一小段红线。' && look.notes.includes(T_.cosmetic) && look.notes.includes(T_.equipHelp) && look.state === '未拥有', { normal, sure, look });
+      const sure = { ...(await odds()), side: await side() };
+      const k = 90 - owned.length;
+      check('B2-28 皮肤页"每抽100金币，重复返20金币。"；概率说明普通时写 90 件品阶概率那句，必新时只写"本次只从尚未拥有的外观中等概率抽取，每款机会为1/88。"（两套不同时出现）；外观名和描述（06 定稿）、纯外观说明、装备说明（B14 按 Q34 改，原 12 款各 1/12）',
+        normal.side.replace(/\s+/g, '').includes(T_.drawPrice) && normal.pool === 'all' && normal.poolText === T_.drawOdds && !normal.text.includes('尚未拥有的外观')
+        && sure.pool === 'new' && sure.poolText === `本次只从尚未拥有的外观中等概率抽取，每款机会为1/${k}。` && !sure.text.includes('白色44%') && sure.side.includes('下一抽必出新款。')
+        && look.name === skinName('ROD_green-tea') && look.desc === skinDesc('ROD_green-tea') && normal.notes.includes(T_.cosmetic) && normal.notes.includes(T_.equipHelp) && look.state === '未拥有', { normal, sure, look, k });
 
       // 抽新款、抽重复、余额不足、集齐
-      await patch(p => { p.Coins = 200; p.OwnedSkins = [...BASES]; p.DuplicateStreak = 0; });
+      await patch(p => { p.Coins = 200; p.OwnedSkins = []; p.DuplicateStreak = 0; });
+      await rigReady();
       await openPanel('皮肤');
-      await clickSel('.draw-btn', 700);
-      const got = await ev(`(() => { const d = document.querySelector('.last-draw'); return { id: d.dataset.skin, dup: d.dataset.duplicate === 'true', text: d.innerText.trim() }; })()`);
+      const got = await draw();
       const r = await raw(), pr = parse(r.json);
-      const dupSkin = nextDraw(r.seed, pr.DrawSeq, pr.OwnedSkins.filter(s => !BASES.includes(s)), pr.DuplicateStreak);
+      const dupSkin = nextDraw(r.seed, pr.DrawSeq, pr.OwnedSkins, pr.DuplicateStreak);
       await patch(p => { p.OwnedSkins = [...new Set([...p.OwnedSkins, dupSkin])]; p.Coins = 100; });
+      await rigReady();
       await openPanel('皮肤');
-      await clickSel('.draw-btn', 700);
-      const dup = await ev(`(() => { const d = document.querySelector('.last-draw'); return { id: d.dataset.skin, dup: d.dataset.duplicate === 'true', text: d.innerText.trim() }; })()`);
-      const poor = await ev(`(() => { const b = document.querySelector('.draw-btn'); return { disabled: b.disabled, title: b.title }; })()`);
+      const dup = await draw();
+      const poor = await ev(`(() => { const b = document.querySelector('#pet .draw-btn'); return { disabled: b.disabled, title: b.title }; })()`);
       const coins = (await P()).Coins;
-      await patch(p => { p.OwnedSkins = [...BASES, ...POOL]; });
+      await patch(p => { p.OwnedSkins = [...POOL_IDS]; });
+      await rigReady();
       await openPanel('皮肤');
-      const all = await ev(`({ text: document.querySelector('.all-owned')?.innerText.trim(), title: document.querySelector('.draw-btn').title })`);
+      const all = await ev(`({ text: document.querySelector('#pet .all-owned')?.innerText.trim(), title: document.querySelector('#pet .draw-btn').title })`);
       await closePanels();
-      check('B2-28 抽到新款"获得新外观：名。"；抽到重复"重复外观：名，返还20金币。"；余额不足时抽取按钮悬停"金币不够，还差 n。"；集齐"已拥有全部可抽外观，不再扣除金币。"',
-        !got.dup && got.text === `获得新外观：${skinName(got.id)}。` && dup.dup && dup.id === dupSkin && dup.text === `重复外观：${skinName(dupSkin)}，返还20金币。`
+      check('B2-28 抽到新款结果页写"获得新外观：名。"；抽到重复"重复外观：名，返还20金币。"（名用 06 定稿）；余额不足时抽取按钮悬停"金币不够，还差 n。"；集齐"已拥有全部可抽外观，不再扣除金币。"',
+        got && !got.dup && got.text === `获得新外观：${skinName(got.id)}。` && dup?.dup && dup.id === dupSkin && dup.text === `重复外观：${skinName(dupSkin)}，返还20金币。`
         && poor.disabled && coins === 20 && poor.title === '金币不够，还差 80。' && all.text === T_.allOwned && all.title === T_.allOwned, { got, dup, poor, coins, all });
     }
 
@@ -821,8 +852,9 @@ await runBatch({
       });
       const old = await P();
       const layer = await ev(`[...document.querySelectorAll('svg.scene .bg-tank .bg-fish')].map(g => g.dataset.fish)`);
-      check('B2-23 B1 版存档（Schema 1，设过背景）：读得进、升到 2、背景仍设着，鱼在底层鱼缸里',
-        old.Schema === 2 && old.RulesVersion === 'web_core_0.2' && old.BackgroundTankId === 'tank1' && layer.length === 2 && old.NewFishIds.length === 0 && (await T('save()')) === '已保存', { schema: old.Schema, layer });
+      // B14 起档的版本到 3（Q34 旧外观清退那一步，WE-09）：B1 版的档一路升到当前版本 3，判"升级了、背景还在"不变
+      check('B2-23 B1 版存档（Schema 1，设过背景）：读得进、升到当前版本（B14 起是 3，原写 2）、背景仍设着，鱼在底层鱼缸里',
+        old.Schema === 3 && old.RulesVersion === 'web_core_0.2' && old.BackgroundTankId === 'tank1' && layer.length === 2 && old.NewFishIds.length === 0 && (await T('save()')) === '已保存', { schema: old.Schema, layer });
 
       // ───── B2-28 收藏原句；20 条满 ─────
       await ev('window.moyuDev.injectFish(21)');
@@ -847,12 +879,14 @@ await runBatch({
     {
       await settle();
       const good = await T(`idb('get')`);
-      await T(`idb('put', ${JSON.stringify({ revision: good.revision + 5, json: '{"Schema":2,"Fish":[' })})`);
+      await T(`idb('put', ${JSON.stringify({ revision: good.revision + 5, json: '{"Schema":3,"Fish":[' })})`);
       await load(['读档失败']);
       const broken = { save: await T('save()'), title: await statTitle('save') };
-      await T(`idb('put', ${JSON.stringify({ revision: good.revision + 6, json: good.json.replace('"Schema":2', '"Schema":3') })})`);
+      // "不认识的版本"取当前版本 + 1（B14 起当前是 3，原来改成 3 当未来版本）
+      const cur = +/"Schema":(\d+)/.exec(good.json)[1], next = `"Schema":${cur + 1}`;
+      await T(`idb('put', ${JSON.stringify({ revision: good.revision + 6, json: good.json.replace(`"Schema":${cur}`, next) })})`);
       await load(['读档失败']);
-      const future = { save: await T('save()'), title: await statTitle('save'), kept: (await T(`idb('get')`)).json.includes('"Schema":3') };
+      const future = { save: await T('save()'), title: await statTitle('save'), kept: (await T(`idb('get')`)).json.includes(next), cur };
       await T(`idb('put', ${JSON.stringify({ revision: good.revision + 10, json: good.json })})`);
       await load();
       check('B2-26 存档坏了悬停"读档失败，现有存档未被覆盖。请重试。"；版本不认识悬停"当前存档版本无法读取，现有数据未被覆盖。"且存档原样',

@@ -214,8 +214,11 @@ await runBatch({
               if (g.hit(T, N, 0)) bad.push('标签压名字 ' + nm.innerText);
               if (T.t < (C.t + C.b) / 2) bad.push('标签太高 ' + nm.innerText); }
           }
-          for (const sel of ['.preview-row', '.preview-side .nm', '.preview-side .state', '.preview-side .btn']) {
-            const e = document.querySelector('#pet .skin ' + sel); if (e && g.R(e).t < gridB) bad.push('压卡片行 ' + sel);
+          // B14 起预览（角色、名字、状态、装备按钮）挪到卡片区左边（B14-95）：改成量它们和卡片区（页签 + 卡片，含标签）不相交
+          const list = document.querySelector('#pet .skin .skin-list'), L = list && g.R(list);
+          if (!L || gridB > L.b + 1) bad.push('卡片出卡片区');
+          for (const sel of ['.skin-preview', '.item-name', '.item-state', '.item-row .btn']) {
+            const e = document.querySelector('#pet .skin ' + sel); if (!e) bad.push('没有 ' + sel); else if (L && g.hit(g.R(e), L, 0)) bad.push('压卡片区 ' + sel);
           }
           for (const e of panel.querySelectorAll('*')) {
             if (e.closest('svg') && e.tagName.toLowerCase() !== 'svg') continue;
@@ -226,7 +229,8 @@ await runBatch({
           }
           return { tab: ${JSON.stringify(tab)}, bad: [...new Set(bad)] }; })()`));
       }
-      check('B8-06 皮肤四个分类：卡片名字一行、标签不压名字、预览在卡片行下面、说明公示在面板里不截断', res.length === 4 && res.every(r => r.bad.length === 0), res);
+      // B14 起三个页签（头饰、衣服、鱼竿，Q34 / TXT-SKIN-001），预览在卡片区左边
+      check('B8-06 皮肤三个页签：卡片名字一行、标签不压名字、预览不压卡片区、说明公示在面板里不截断', res.length === 3 && res.every(r => r.bad.length === 0), res);
       await close();
     }
 

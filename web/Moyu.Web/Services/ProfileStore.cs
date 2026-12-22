@@ -14,7 +14,8 @@ public enum LoadStatus
     Error,
 }
 
-public sealed record LoadResult(LoadStatus Status, Profile? Profile, string? Error);
+/// <summary>Migrated：读到的是旧版本的档、这次读的时候升级过（B14 起清退旧外观，WE-09）；升级后的档还没存回去。</summary>
+public sealed record LoadResult(LoadStatus Status, Profile? Profile, string? Error, bool Migrated = false);
 
 /// <summary>
 /// 玩法档存在本浏览器的 IndexedDB（js/play.js），和 localStorage 里的窗口偏好分开（03 §5）。
@@ -59,11 +60,12 @@ public sealed class ProfileStore
         {
             return new LoadResult(LoadStatus.Error, null, "存档内容损坏");
         }
-        PlayEngine.Upgrade(p); // B1 的档升到当前版本；升级后的档下次保存时写回
+        int schema = p?.Schema ?? 0;
+        PlayEngine.Upgrade(p, skins); // 旧档逐级升到当前版本（B14 起清退旧外观）、修好坏外观；升级后的档马上写回（PetSession.LoadProfileAsync）
         var problem = PlayEngine.Validate(p, fish, skins);
         if (problem != null) return new LoadResult(LoadStatus.Error, null, problem);
         p!.Revision = r.Revision;
-        return new LoadResult(LoadStatus.Ok, p, null);
+        return new LoadResult(LoadStatus.Ok, p, null, schema < Profile.CurrentSchema);
     }
 
     /// <summary>把档案存成 Revision+1；记录里的修订号不是 Revision（别处写过）就失败。成功后 Revision 前进。</summary>

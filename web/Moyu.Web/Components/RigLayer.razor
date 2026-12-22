@@ -1,0 +1,18 @@
+@* 角色画布（B14）：js/rig.js 在这里画同一个 svg 里所有 g.bear 的角色、竿、线、浮漂和特效。铺满 svg 的 viewBox，不接指针。
+   .fx-nodes 由 rig.js 维护：每个正在画的部位特效一个空的 i 元素（data-actor、data-slot、data-set、data-tier、data-kind、data-start），给验收数特效层节点；
+   页面这里从不往里放东西。 *@
+<foreignObject class="rig-layer nohit" x="@F(X)" y="@F(Y)" width="@F(W)" height="@F(H)">
+    <div class="rig-host">
+        <canvas class="rig"></canvas>
+        <div class="fx-nodes" hidden></div>
+    </div>
+</foreignObject>
+
+@code {
+    [Parameter] public double X { get; set; }
+    [Parameter] public double Y { get; set; }
+    [Parameter] public double W { get; set; } = 1600;
+    [Parameter] public double H { get; set; } = 900;
+
+    private static string F(double v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+}

@@ -361,10 +361,10 @@ public sealed partial class PetSession
     {
         Name = _netName,
         Mode = Pet.State.Mode,
-        Character = Play?.EquippedId(SkinCategory.Character) ?? "BASE_CHAR",
+        Role = Play?.Role ?? SkinCatalog.DefaultRole,
+        Hat = Play?.EquippedId(SkinCategory.Hat) ?? "BASE_HAT",
+        Cloth = Play?.EquippedId(SkinCategory.Cloth) ?? "BASE_CLOTH",
         Rod = Play?.EquippedId(SkinCategory.Rod) ?? "BASE_ROD",
-        Glove = Play?.EquippedId(SkinCategory.Glove) ?? "BASE_GLOVE",
-        SceneSkin = Play?.EquippedId(SkinCategory.Scene) ?? "BASE_SCENE",
         Tank = OwnTank(),
     };
 }

@@ -24,7 +24,7 @@ public class B13WadeTests
     /// <summary>一份旧玩法档：三张图都有摸鱼进度（map1 137/200），路亚 map1 42、手竿 map2 10 分钟，有鱼有币。</summary>
     private static Profile OldProfile()
     {
-        var e = new PlayEngine(PlayEngine.NewProfile("p1", 7, SkinCatalog.CreateFirstBatch()), FishCatalog.CreateTemporary(), SkinCatalog.CreateFirstBatch());
+        var e = new PlayEngine(PlayEngine.NewProfile("p1", 7, SkinCatalog.CreateWardrobe()), FishCatalog.CreateTemporary(), SkinCatalog.CreateWardrobe());
         e.DevInjectFish(M1, 1000);
         e.DevAddCoins(350, 1000);
         var p = e.Profile;
@@ -46,9 +46,9 @@ public class B13WadeTests
     private static (PetController Pet, PlayEngine Play) Load(PetPrefs prefs, string profileJson)
     {
         var profile = Back<Profile>(profileJson);
-        PlayEngine.Upgrade(profile);
-        Assert.That(PlayEngine.Validate(profile, FishCatalog.CreateTemporary(), SkinCatalog.CreateFirstBatch()), Is.Null);
-        return (PetController.FromPrefs(Layout, Maps, prefs), new PlayEngine(profile, FishCatalog.CreateTemporary(), SkinCatalog.CreateFirstBatch()));
+        PlayEngine.Upgrade(profile, SkinCatalog.CreateWardrobe());
+        Assert.That(PlayEngine.Validate(profile, FishCatalog.CreateTemporary(), SkinCatalog.CreateWardrobe()), Is.Null);
+        return (PetController.FromPrefs(Layout, Maps, prefs), new PlayEngine(profile, FishCatalog.CreateTemporary(), SkinCatalog.CreateWardrobe()));
     }
 
     private static (long Count, long Cycle) Group(Profile p, string key) => p.Groups.TryGetValue(key, out var g) ? (g.Count, g.Cycle) : (0, 0);

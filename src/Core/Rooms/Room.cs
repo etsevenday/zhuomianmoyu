@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Moyu.Core.Play;
 using Moyu.Core.Scene;
 
 namespace Moyu.Core.Rooms
@@ -66,11 +67,12 @@ namespace Moyu.Core.Rooms
         public FishingMode Mode { get; internal set; }
         /// <summary>地图空间里的已确认落点（09 §3），和桌面窗口位置无关；安排失败为 null。</summary>
         public ScenePoint? Spot { get; internal set; }
-        // 外观和展示缸：本人的这几项由网页实时读档案，房间里只给模拟成员存样本（Q20、Q21）
-        public string Character { get; set; } = "BASE_CHAR";
+        // 角色、帽衣竿和展示缸：本人的这几项由网页实时读档案，房间里只给模拟成员存样本（01 §4.5、Q21、Q34）。
+        // 手套和场景主题从 B14 起不再有（Q34 清退）。
+        public string Role { get; set; } = SkinCatalog.DefaultRole;
+        public string Hat { get; set; } = "BASE_HAT";
+        public string Cloth { get; set; } = "BASE_CLOTH";
         public string Rod { get; set; } = "BASE_ROD";
-        public string Glove { get; set; } = "BASE_GLOVE";
-        public string SceneSkin { get; set; } = "BASE_SCENE";
         public TankSnapshot Tank { get; set; } = TankSnapshot.NotSet;
 
         public RoomMember(string id, string name, bool isSelf, bool isSimulated, FishingMode mode)
@@ -127,9 +129,10 @@ namespace Moyu.Core.Rooms
 
         /// <summary>
         /// 房间规则版本：人数、可选模式这类各端必须一致的规则变了就加 1。拼进联机版本串（RoomLink.WireVersion），
-        /// 新旧规则同房走"版本不一致"。1：4 人、三种模式（B3—B12）；2：5 人、只有路亚和手竿（B13，Q35）。
+        /// 新旧规则同房走"版本不一致"。1：4 人、三种模式（B3—B12）；2：5 人、只有路亚和手竿（B13，Q35）；
+        /// 3：成员资料改成角色和帽、衣、竿，不再带手套和场景主题（B14，Q34）。
         /// </summary>
-        public const int RulesVersion = 2;
+        public const int RulesVersion = 3;
 
         private readonly MapCatalog _maps;
         private readonly SpotPlanner _planner = new SpotPlanner();

@@ -13,8 +13,8 @@ public partial class B9CaseTests
 
     private static readonly Dictionary<string, string> NoProfiles = new();
 
-    private static string ProfileOf(string name, string character = "BASE_CHAR") =>
-        RoomWire.Profile(new MemberProfile { Name = name, Character = character });
+    private static string ProfileOf(string name, string role = "F01") =>
+        RoomWire.Profile(new MemberProfile { Name = name, Role = role });
 
     [Test(Description = "B9-02 建房：房主写版本、资料、首份快照，出一次进房；成员在快照里见到自己之前不算进房、不发收获和动作；只认一次进房，不把首份快照当换房主")]
     public void Create_and_enter_order()
@@ -50,14 +50,14 @@ public partial class B9CaseTests
         Assert.That(Notes(b, LinkNoteKind.Rejoined), Is.Empty, "第一次见到的人不是重新加入");
         // 还没收到 a 的资料：名字空、基础外观；联机房里没有模拟成员
         var aSeen = b.Room.Find("a")!;
-        Assert.That((aSeen.Name, aSeen.Character, aSeen.Rod, aSeen.Glove, aSeen.SceneSkin), Is.EqualTo(("", "BASE_CHAR", "BASE_ROD", "BASE_GLOVE", "BASE_SCENE")));
+        Assert.That((aSeen.Name, aSeen.Role, aSeen.Hat, aSeen.Cloth, aSeen.Rod), Is.EqualTo(("", "F01", "BASE_HAT", "BASE_CLOTH", "BASE_ROD")));
         Assert.That(b.Room.Members.Any(m => m.IsSimulated), Is.False);
         // 坏资料不认；好资料随即改上、出一次变化
         b.Notes.Clear();
         b.MemberData("a", "P1|坏");
         Assert.That(aSeen.Name, Is.EqualTo(""));
-        b.MemberData("a", ProfileOf("小A", "WEB_CHAR_02"));
-        Assert.That((aSeen.Name, aSeen.Character), Is.EqualTo(("小A", "WEB_CHAR_02")));
+        b.MemberData("a", ProfileOf("小A", "F02"));
+        Assert.That((aSeen.Name, aSeen.Role), Is.EqualTo(("小A", "F02")));
         Assert.That(Notes(b, LinkNoteKind.Changed).Count(), Is.EqualTo(1));
         // 后面的快照不再出进房
         a.Notes.Clear();
@@ -201,16 +201,17 @@ public partial class B9CaseTests
             Assert.That(RoomWire.ParseSnapshot(bad), Is.Null, bad);
 
         var bare = RoomWire.ParseProfile(RoomWire.Profile(new MemberProfile { Name = "小|C:,", Mode = FishingMode.Pole }))!;
-        Assert.That((bare.Name, bare.Mode, bare.Character, bare.SceneSkin), Is.EqualTo(("小|C:,", FishingMode.Pole, "BASE_CHAR", "BASE_SCENE")));
+        Assert.That((bare.Name, bare.Mode, bare.Role, bare.Hat), Is.EqualTo(("小|C:,", FishingMode.Pole, "F01", "BASE_HAT")));
         Assert.That(bare.Tank, Is.SameAs(TankSnapshot.NotSet), "没设背景缸往返后还是没设");
-        var full = new MemberProfile { Name = "C", Rod = "R2", Glove = "G3", Tank = new TankSnapshot("缸|1", new[] { ("TMP_F001", 84), ("TMP:F2", 163) }, 20) };
+        var full = new MemberProfile { Name = "C", Role = "F06", Cloth = "CLOTH_white-dawn", Rod = "ROD_gold-koi", Tank = new TankSnapshot("缸|1", new[] { ("TMP_F001", 84), ("TMP:F2", 163) }, 20) };
         var t = RoomWire.ParseProfile(RoomWire.Profile(full))!;
-        Assert.That((t.Rod, t.Glove, t.Tank.TankId, t.Tank.Capacity), Is.EqualTo(("R2", "G3", "缸|1", 20)));
+        Assert.That((t.Role, t.Cloth, t.Rod, t.Tank.TankId, t.Tank.Capacity), Is.EqualTo(("F06", "CLOTH_white-dawn", "ROD_gold-koi", "缸|1", 20)));
         Assert.That(t.Tank.Fish, Is.EqualTo(full.Tank.Fish));
         // 空缸（设了缸、没鱼）不是没设
         Assert.That(RoomWire.ParseProfile(RoomWire.Profile(new MemberProfile { Tank = new TankSnapshot("t", Array.Empty<(string, int)>(), 20) }))!.Tank.TankId, Is.EqualTo("t"));
 
-        foreach (var bad in new[] { "P2|a|Lure|c|r|g|s||0|", "P1|a|Fly|c|r|g|s||0|", "P1|a|Lure|c|r|g|s||x|", "P1|a|Lure|c|r|g|s|t|20|F1", "P1|a|Lure|c|r|g|s|t|20|F1:x" })
+        // 第一条是 B13 以前的 P1 格式（B14-103），其余是 P2 里某一段坏了
+        foreach (var bad in new[] { "P1|a|Lure|c|r|g|s||0|", "P3|a|Lure|c|r|g|s||0|", "P2|a|Fly|c|r|g|s||0|", "P2|a|Lure|c|r|g|s||x|", "P2|a|Lure|c|r|g|s|t|20|F1", "P2|a|Lure|c|r|g|s|t|20|F1:x", "P2|a|Lure|c|r|g|s||0" })
             Assert.That(RoomWire.ParseProfile(bad), Is.Null, bad);
     }
 }

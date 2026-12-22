@@ -18,7 +18,7 @@ public class B2CaseTests
     private const long Interval = CaptureRules.PoleIntervalMs;
     private const long Gap = CaptureRules.PoleMaxCheckGapMs;
     private static FishCatalog Fish => FishCatalog.CreateTemporary();
-    private static SkinCatalog Skins => SkinCatalog.CreateFirstBatch();
+    private static SkinCatalog Skins => SkinCatalog.CreateWardrobe();
     private static readonly JsonSerializerOptions Json = new() { Converters = { new JsonStringEnumConverter() } };
 
     private static PlayEngine NewEngine(ulong seed = 1) =>
@@ -194,21 +194,28 @@ public class B2CaseTests
         node["Schema"] = 1;
         node["RulesVersion"] = "web_core_0.1";
         node.Remove("NewFishIds");
+        // B1 时的外观是旧的四类（B14 起清退），没有角色字段
+        node.Remove("Role");
+        node.Remove("RoleChosen");
+        node["OwnedSkins"] = new System.Text.Json.Nodes.JsonArray("BASE_CHAR", "BASE_ROD", "BASE_GLOVE", "BASE_SCENE", "WEB_ROD_02");
+        node["Equipped"] = new System.Text.Json.Nodes.JsonObject { ["Character"] = "BASE_CHAR", ["Rod"] = "WEB_ROD_02", ["Glove"] = "BASE_GLOVE", ["Scene"] = "BASE_SCENE" };
+        node["Ledger"]!.AsArray().Last(l => l!["Kind"]!.GetValue<string>() == "Draw")!["SkinId"] = "WEB_ROD_02";
         foreach (var g in node["Groups"]!.AsObject()) g.Value!.AsObject().Remove("ElapsedMs");
         return node.ToJsonString();
     }
 
-    [Test(Description = "B2-06 WC-09、WA-10：B1 的档读进来升到版本 2，手竿各图 0 毫秒、新鱼 0，其余资产与背景原样")]
+    [Test(Description = "B2-06 WC-09、WA-10：B1 的档读进来逐级升到当前版本（B14 起是 3，旧外观按 B14-67 清退），手竿各图 0 毫秒、新鱼 0，其余资产与背景原样")]
     public void Old_b1_profile_upgrades()
     {
         var json = B1ProfileJson();
         var p = JsonSerializer.Deserialize<Profile>(json, Json)!;
         var before = JsonSerializer.Serialize(p, Json);
         Assert.That(PlayEngine.Validate(p, Fish, Skins), Is.EqualTo("存档版本不认识"), "升级前不能直接用");
-        PlayEngine.Upgrade(p);
+        PlayEngine.Upgrade(p, Skins);
         Assert.That(PlayEngine.Validate(p, Fish, Skins), Is.Null);
-        Assert.That(p.Schema, Is.EqualTo(2));
+        Assert.That(p.Schema, Is.EqualTo(3));
         Assert.That(p.RulesVersion, Is.EqualTo("web_core_0.2"));
+        Assert.That((p.OwnedSkins.Count, p.Equipped["Rod"], p.Role, p.RoleChosen), Is.EqualTo((0, "BASE_ROD", "F01", false)), "旧外观清退");
         Assert.That(p.NewFishIds, Is.Empty, "旧鱼不补标新");
         var e = new PlayEngine(p, Fish, Skins);
         Assert.That(e.PoleElapsed(M1), Is.EqualTo(0));
@@ -216,13 +223,14 @@ public class B2CaseTests
         Assert.That(p.BackgroundTankId, Is.EqualTo(PlayEngine.FirstTankId));
         Assert.That(e.InTank(PlayEngine.FirstTankId).Count(), Is.EqualTo(1));
         Assert.That(e.CycleCount(FishingMode.Wade, M2), Is.EqualTo(77));
-        // 除了版本号和两个新字段，其余逐字段不变
+        // 除了版本号、两个新字段和 B14 清退的外观，其余逐字段不变
         string Strip(Profile x)
         {
             var n = System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(x, Json))!.AsObject();
             n.Remove("Schema");
             n.Remove("RulesVersion");
             n.Remove("NewFishIds");
+            foreach (var k in new[] { "OwnedSkins", "Equipped", "Role", "RoleChosen" }) n.Remove(k);
             foreach (var g in n["Groups"]!.AsObject()) g.Value!.AsObject().Remove("ElapsedMs");
             return n.ToJsonString();
         }
@@ -230,14 +238,15 @@ public class B2CaseTests
 
         // 当前版本和不认识的版本都不动
         var cur = NewEngine().Profile;
-        PlayEngine.Upgrade(cur);
-        Assert.That(cur.Schema, Is.EqualTo(2));
+        PlayEngine.Upgrade(cur, Skins);
+        Assert.That(cur.Schema, Is.EqualTo(3));
         var future = NewEngine().Profile;
-        future.Schema = 3;
+        future.Schema = 4;
         future.RulesVersion = "x";
-        PlayEngine.Upgrade(future);
-        Assert.That((future.Schema, future.RulesVersion), Is.EqualTo((3, "x")));
-        PlayEngine.Upgrade(null);
+        future.OwnedSkins.Add("NOPE");
+        PlayEngine.Upgrade(future, Skins);
+        Assert.That((future.Schema, future.RulesVersion, future.OwnedSkins.Single()), Is.EqualTo((4, "x", "NOPE")), "不认识的版本连外观也不修");
+        PlayEngine.Upgrade(null, Skins);
     }
 
     [Test(Description = "B2-06 03 §5：手竿时间越界、新鱼表为空的档拒绝；边界 0 和 1799999 合法")]
