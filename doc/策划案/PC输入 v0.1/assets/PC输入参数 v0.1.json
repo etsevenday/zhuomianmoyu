@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "document_only": true,
-  "rules_version": "pc_input_0.3",
-  "date": "2026-12-07",
-  "status": "Q23—Q25已答且B5已接入；Q31 已确认按需授权流程，待实现与复测。Q30 已有开发回稿，待验收",
+  "rules_version": "pc_input_0.4",
+  "date": "2026-12-22",
+  "status": "Q23—Q25 已答且 B5 已接入。Q31、Q43、Q44 已确认，B17 待实现与复测。Q30 已有开发回稿，待验收",
   "platform": "Windows PC",
   "decision_sources": {
     "source": "Q23系统级计数默认开及手竿规则，Q24总控文案及缩放光标，Q25系统模拟输入口径，Q29用户后续要求支持管理员程序输入取代原B，Q30A先评估解锁前台处理",
@@ -48,6 +48,7 @@
   },
   "administrator_app_input": {
     "source": "user_Q31_A",
+    "clarifications": ["user_Q43_B", "user_Q44_A"],
     "desired_support": true,
     "implementation_verified": false,
     "current_handoff": "optional_counting_component_with_explicit_consent",
@@ -57,7 +58,26 @@
     "whole_game_elevation_approved": false,
     "default_enabled": false,
     "consent_on_enable_and_each_launch_while_enabled": true,
+    "consent_requires_background_input_enabled": true,
+    "while_background_input_off": {
+      "keep_and_display_preference": true,
+      "editable": false,
+      "counting_active": false,
+      "request_consent": false,
+      "message_id": "TXT-PC-031"
+    },
+    "on_background_input_enabled": "request_once_immediately_if_preference_on_and_integrity_passes",
     "integrity_check_required": true,
+    "check_before_each_consent_request": true,
+    "on_integrity_failure": "keep_enabled_no_prompt_no_start",
+    "on_start_failure_after_consent": "keep_enabled_no_administrator_counting",
+    "retry_on_next_launch_after_failure_when_both_enabled": true,
+    "manual_retry_id": "TXT-PC-032",
+    "message_ids_by_result": {
+      "denied": {"ordinary_active": "TXT-PC-027", "ordinary_unavailable": "TXT-PC-033"},
+      "start_failed": {"ordinary_active": "TXT-PC-028", "ordinary_unavailable": "TXT-PC-034"},
+      "integrity_failed": {"ordinary_active": "TXT-PC-029", "ordinary_unavailable": "TXT-PC-035"}
+    },
     "on_denial": "disable_preference_and_notify_allow_manual_retry",
     "inactive_notice": "first_reliable_detection_once_per_session_non_modal",
     "new_privilege_user_flow_requires_concrete_user_decision": false,
@@ -116,12 +136,13 @@
   },
   "copy": {
     "source": "文案交接 v0.1/05 PC输入与设置文案定稿.md",
-    "id_count": 24,
+    "administrator_source": "文案交接 v0.1/06 Q31与Q34界面及外观文案定稿.md",
+    "id_count": 35,
     "user_authorized_total_control": true
   },
   "acceptance": {
     "prefix": "PCI",
-    "count": 15,
+    "count": 18,
     "real_os_external_app_evidence_required": true,
     "browser_or_game_simulation_alone_is_insufficient": true
   }
